@@ -5,7 +5,7 @@ Use the [Crate Map](ROUTER.md) to shortlist compatible alternatives. For a stabl
 ## Build-time selection
 
 1. Profile a representative release job on the deployment hardware. Use a sampling profiler or focused timings to identify expensive operations. Record input sizes, distributions, output semantics and memory limits. The scanner below suggests candidates. The agent must confirm the bottleneck.
-2. Put each compatible alternative behind a local Cargo feature. Use mutually exclusive `#[cfg]` implementations so the original remains the default and the selected call is direct. Test each configuration, including outliers, errors and any supported fallback. Check feature unification and the default feature set with Cargo. See the [runnable example](samples/build-select/).
+2. Put each compatible alternative behind a local Cargo feature. Use mutually exclusive `#[cfg]` implementations so the original remains the default and the selected call is direct. Test each configuration, including outliers, errors and any supported fallback. Check feature unification and the default feature set with Cargo. See the [record reuse demo](samples/record-reuse/).
 3. [Install the tuner](USAGE.md#try-the-tuner). From a trusted target with a current lockfile, use a new output directory and two independent, deterministic read-only jobs.
 
 ```sh

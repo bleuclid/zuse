@@ -24,16 +24,3 @@ We compressed each file once at level 3 and gave both decoders the same bytes. B
 | Geometric mean | **3.50×** | **3.46×** |
 
 Each cell is the median of 24 paired ratios of ruzstd time divided by zstd time after two warmups. The second run reversed file order and which decoder went first. zstd won all 240 pairs on this machine. Inputs ranged from 6,987 to 115,479 uncompressed bytes. Large streams, reused decoder contexts, dictionaries and compression speed were outside this test.
-
-## Reproduce
-
-[Source](../../docs/samples/router/zstd/src/main.rs) · [Forward timings](../../docs/samples/router/zstd/forward.csv) · [Reverse timings](../../docs/samples/router/zstd/reverse.csv)
-
-Run from the repository root with Rust and a native C toolchain. The recorded run used Rust 1.100.1 and zstd-sys 2.2.0 with Zstandard 1.6.0. The following commands preserve the checked-in samples.
-
-```sh
-cd docs/samples/router/zstd
-cargo run --locked --manifest-path ../../../../scripts/Cargo.toml -- router zstd
-cargo run --release --locked
-cargo run --release --locked -- reverse
-```

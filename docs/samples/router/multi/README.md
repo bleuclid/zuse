@@ -1,33 +1,17 @@
 # Matching any of several literals
 
-A fixed list of nonempty case-sensitive ASCII literals is checked against each complete line. Return true if any literal occurs as a substring anywhere. Pattern index, position and match enumeration are outside scope. memchr 2.8.4 uses a vector of borrowed Finder objects and stops at the first success. aho-corasick 1.1.5 uses default AhoCorasick::new and is_match. Mac aarch64-apple-darwin, rustc 1.100.1, release defaults, one thread, unpinned.
+Build the searchers once. Time matching separately from construction and vary the number of literals, overlap and hit position.
 
-## Reproduce
+## Any of four fixed literals
 
-Use a Zuse checkout. The original benchmark snapshot is archived.
+**Reuse a list of Finders** against aho-corasick 1.1.5 default search.
 
-```sh
-cargo run --release --locked -- ../../../.. flip > check-flip.csv
-cargo run --release --locked -- ../../../.. > check-repeat.csv
-cargo run --quiet --locked --manifest-path ../../../../scripts/Cargo.toml -- router multi check-repeat.csv
-cargo run --quiet --locked --manifest-path ../../../../scripts/Cargo.toml -- router multi check-flip.csv
-```
+2.53–2.62× vs default Aho-Corasick on 7,162 lines. Boolean match only. Put likely hits first.
 
-The final executable produced flip.csv and repeat.csv with corresponding summaries. An earlier pilot is excluded.
+## Any of 16 fixed literals
 
-## Method
+**Aho-Corasick** against a list of memchr 2.8.4 Finders.
 
-Each batch joins the lines of order8, text8 and radix8 in docs/samples/coverage/api using either all -forward.csv or all -reverse.csv files, excluding terminators. These are related benchmark traces with different ordering and timings. They are not independent production datasets. Literal sets are the first 1, 4 and 16 names in PATTERNS in src/main.rs, optionally reversed within each set. Hit counts were 576, 1,762 and 4,832 out of 7,162, respectively. Differences across sets also reflect different hit frequencies and literal lengths.
+Reused Aho-Corasick reached 1.08–1.34× vs a Finder list. With setup included, original order reached only 0.95–0.97×.
 
-Both implementations check every row against str::contains over the pattern list before timing. Each timed count must match the expected result. Reuse compiles before timing. Setup compiles once and drops the matcher per 7,162-row batch inside timing. File reads, query selection and row preparation are excluded. Three warmups per mode precede 12 rounds of 12 batches per timed sample. A balanced four-way rotation reverses across input splits. Timing columns record elapsed ns for the 12 batches. Summaries report median µs per batch and median paired Finder time divided by Aho-Corasick time per round. Ratios above one favor Aho-Corasick.
-
-## Findings
-
-| Pattern count and order | AC vs Finder reuse | AC vs Finder including setup |
-|---|---|---|
-| 1, both | 0.496–0.501× | 0.426–0.443× |
-| 4, both | 0.381–0.395× | 0.360–0.378× |
-| 16, original | 1.084–1.089× | 0.953–0.969× |
-| 16, flipped | 1.338–1.343× | 1.196–1.197× |
-
-For short lists on these short lines, start with a reused Finder list. For larger sets measure both approaches, keeping likely hits early in the Finder list when possible. Avoid setting a fixed threshold based on these traces. Absolute one-literal times varied between runs. No CPU pinning, cross-platform confirmation, production workload or custom automaton settings.
+[Crate Map](../../../ROUTER.md) · [Measurement scope](../../../BASELINES.md)

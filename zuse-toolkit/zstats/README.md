@@ -25,13 +25,13 @@ One rank copies and selects. For multiple ranks the algorithm checks the actual 
 
 Count values when you need many exact percentiles and the integers span a narrow range.
 
-The test used 300,001 synthetic readings spanning 4,096 possible values. The selector counts occurrences of each value and walks those counts to find the requested ranks. With the same range and three random seeds it reached [7.80×](../../docs/samples/rank-33437.txt), [7.84×](../../docs/samples/rank-71983.txt) and [7.73×](../../docs/samples/rank-349983.txt) against full sorting. A different data distribution can favor ordinary selection. In a web handler computing two percentiles, the margin over median-first Rust selection was only 0.6–1.5%.
+The test used 300,001 synthetic readings spanning 4,096 possible values. The selector counts occurrences of each value and walks those counts to find the requested ranks. With the same range and three random seeds it reached 7.80×, 7.84× and 7.73× against full sorting. A different data distribution can favor ordinary selection. In a web handler computing two percentiles, the margin over median-first Rust selection was only 0.6–1.5%.
 
-On three fresh runs of that synthetic case, copying and sorting took 2.80–2.86 ms. The adaptive selector took 0.36–0.38 ms. Counting directly took 0.24–0.25 ms when the code first had to find the range and 0.14–0.15 ms with known bounds. When the range is small and the ranks arrive in order, benchmark simple counting first. [Timing samples](../../docs/samples/counting.json).
+On three fresh runs of that synthetic case, copying and sorting took 2.80–2.86 ms. The adaptive selector took 0.36–0.38 ms. Counting directly took 0.24–0.25 ms when the code first had to find the range and 0.14–0.15 ms with known bounds. When the range is small and the ranks arrive in order, benchmark simple counting first. Timing samples.
 
 ### Application measurements
 
-On two sets of 16,384 recorded loopback request times in nanoseconds, p50, p95 and p99 ran **1.089–1.131×** as fast as copying and selecting p50 first, then p95 and p99 from the right partitions. The selector won 47 of 48 paired rounds and used about 34 KB of heap against 66 KB. This is offline analysis of two related traces. For 101 ranks, voracious_radix_sort 1.2.2 was faster. For compact microsecond values, direct counting usually won. [First pass](../../docs/samples/latency-C.txt) · [Reverse order](../../docs/samples/latency-D.txt).
+On two sets of 16,384 recorded loopback request times in nanoseconds, p50, p95 and p99 ran **1.089–1.131×** as fast as copying and selecting p50 first, then p95 and p99 from the right partitions. The selector won 47 of 48 paired rounds and used about 34 KB of heap against 66 KB. This is offline analysis of two related traces. For 101 ranks, voracious_radix_sort 1.2.2 was faster. For compact microsecond values, direct counting usually won. First pass · Reverse order.
 
 ### Validation
 
@@ -46,5 +46,3 @@ Optimized Linux checks included 113,809 calls per build on 32–256 KiB stacks w
 ### Separate experiment with 101 percentiles
 
 On two new 12,288-sample traces, an experimental selector that groups values in one buffer achieved 2.18–2.55× the speed of voracious_radix_sort 1.2.2 for 101 exact percentiles. This is a research result. It used more memory than the current selector on the larger traces and lost on some synthetic inputs with extreme values. The library still uses the adaptive algorithm described above.
-
-[Benchmark details](../../docs/samples/selected-six-final/#component-measurements)

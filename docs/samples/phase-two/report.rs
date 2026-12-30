@@ -6,7 +6,7 @@ pub(super) fn run(paths: &[PathBuf]) -> Result<()> {
     for path in paths {
         let name = seed(path)?;
         if !name.starts_with("control-") {
-            dashboard(path, true)?;
+            dashboard(path)?;
             continue;
         }
         let mut data = csv::Reader::from_path(path)?;

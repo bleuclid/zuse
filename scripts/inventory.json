@@ -8,7 +8,7 @@
       ],
       [
         "Rust supervisor, research, routing and tests",
-        "engine/src/ engine/examples/ engine/Cargo.* engine/README.md engine/catalog-cycle.json engine/measurements.json engine/self-report.json"
+        "engine/src/ engine/examples/ engine/Cargo.* engine/README.md"
       ],
       [
         "Agent workflow",
@@ -82,60 +82,16 @@
     "Benchmark evidence",
     [
       [
-        "Methodology and comparisons",
-        "docs/BASELINES.md docs/bases.tsv docs/COMBINED.md docs/COVERAGE.md"
-      ],
-      [
-        "Ten rounds and final comparisons",
+        "Engine comparison and README graph",
         "docs/samples/zuse-engine/"
       ],
       [
-        "Cycle demonstration",
-        "docs/samples/cycles/"
+        "Catalog and routing evidence",
+        "docs/BASELINES.md docs/COVERAGE.md docs/samples/router/ docs/samples/routing/ docs/samples/phase-*/ docs/samples/run_support.rs scripts/suite.rs"
       ],
       [
-        "Build profiles and selection",
-        "docs/samples/build-select/ docs/samples/clean-ci.csv scripts/profiles.rs"
-      ],
-      [
-        "Six-program studies",
-        "docs/samples/selected-six-*/ docs/samples/routed-six-*/ docs/samples/refresh-*/ scripts/programs.rs scripts/combined.rs scripts/retest.rs"
-      ],
-      [
-        "Earlier application runs",
-        "docs/samples/cat.json docs/samples/hyb.json docs/samples/layout.json docs/samples/num.json docs/samples/run*.json docs/samples/tuned.json docs/samples/selector-pie-*.json"
-      ],
-      [
-        "HTTP and catalog workloads",
-        "docs/samples/catalog-* docs/samples/numeric-* docs/samples/v3-* docs/samples/requests-*.jsonl"
-      ],
-      [
-        "Crate comparisons and routing",
-        "docs/samples/run_support.rs docs/samples/router/ docs/samples/routing/ docs/samples/phase-*/ docs/samples/combined/ docs/samples/coverage/ scripts/coverage.rs scripts/public_baselines.rs"
-      ],
-      [
-        "Sorting and ranks",
-        "docs/samples/j*.txt docs/samples/rank-*.txt docs/samples/latency-*.txt scripts/pages.rs scripts/offset.rs"
-      ],
-      [
-        "JSON",
-        "docs/samples/pointers/ docs/samples/typed/ scripts/pointers.rs scripts/typed_json.rs"
-      ],
-      [
-        "Tokenization and normalization",
-        "docs/samples/bert-*.csv docs/samples/mbert-*.csv docs/samples/minilm-*.csv docs/samples/normalization.json scripts/bert_ids.rs scripts/bert_languages.rs"
-      ],
-      [
-        "Huffman coding",
-        "docs/samples/huffman/ docs/samples/lane.txt scripts/huffman.rs"
-      ],
-      [
-        "Allocation and queue depth",
-        "docs/samples/allocator-three.csv docs/samples/slots/ docs/samples/depth/ docs/samples/steady-*.csv docs/samples/pace-*.csv scripts/allocators.rs scripts/depth.rs scripts/slots.rs"
-      ],
-      [
-        "Record reuse and counting",
-        "docs/samples/compare-reuse*.json docs/samples/counting.json docs/samples/record-reuse/ docs/samples/reuse.txt"
+        "Engine and tuner demos",
+        "docs/samples/cycles/ docs/samples/record-reuse/"
       ]
     ]
   ],
@@ -144,7 +100,7 @@
     [
       [
         "Shared tests and fixtures",
-        "tests/"
+        "tests/ docs/samples/typed/ docs/bases.tsv"
       ],
       [
         "Checks and packaging",

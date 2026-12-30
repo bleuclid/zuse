@@ -19,5 +19,3 @@ Check stock.sha256, apply vs-stock.patch, then copy shared.bin to src/. The gene
 ```text
 ░░▒▒▓▓██    ZUNICODE
 ```
-
-[Benchmark details](../../docs/samples/selected-six-final/#component-measurements)

@@ -17,8 +17,8 @@ From this directory, run
 
 ```sh
 cargo test --locked --release
-cargo run --locked --release -- check ../../coverage/api
-target/release/phase3-search 9923 ../../coverage/api > /tmp/search-9923.csv
+cargo run --locked --release -- check ../fixtures
+target/release/phase3-search 9923 ../fixtures > /tmp/search-9923.csv
 ```
 
 The optional second argument uses the six original forward and reverse CSV traces from the [multi-literal study](../../router/multi/). The first 4 and 16 patterns match the original order. Changing seeds changes synthetic rows only. The tags set shares a leading delimiter. Mixed uses unrelated dictionary words. Dense repeats partial matches. Each synthetic corpus has 2,048 records with an insertion every fifth row. The natural hits are retained.

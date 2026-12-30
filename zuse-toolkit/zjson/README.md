@@ -48,7 +48,7 @@ The feature uses your installed serde_json parser. It works independently of the
 
 **1.323×** against released serde_json 1.0.157 on the original benchmark. This experiment parses 100 GitHub issues directly into Rust structs with a title, number and optional body. It includes allocation and dropping the result. It excludes file reads and all JSON Pointer lookups.
 
-The original scanner measured 1.1762× stock. [Six reruns](../../docs/samples/typed/replay.json) with the original executable reached 1.1697–1.1746×. We then added two [inlining hints](inline.patch) to the scanner and the function that skips ignored strings. They encourage the compiler to put the code directly into its callers. The byte handling and validation logic stayed the same.
+The original scanner measured 1.1762× stock. Six reruns with the original executable reached 1.1697–1.1746×. We then added two [inlining hints](inline.patch) to the scanner and the function that skips ignored strings. They encourage the compiler to put the code directly into its callers. The byte handling and validation logic stayed the same.
 
 | Same typed input, three fresh-process runs | Median per 100 issues | Speed vs stock |
 |:--|--:|--:|
@@ -56,26 +56,24 @@ The original scanner measured 1.1762× stock. [Six reruns](../../docs/samples/ty
 | [String scanner](strings.patch) | 289.92 µs | 1.170× |
 | String scanner with both hints | **256.06 µs** | **1.323×** |
 
-The new candidate was **1.131×** as fast as the existing scanner and beat it in all 18 paired orders. [Per-process timings](../../docs/samples/typed/candidate.json) cover three rounds of all six execution orders. The first sample per process was discarded. The median of the remaining three samples gives the process time. Each sample averages eight complete parses. The table gives medians of process times and medians of paired timing ratios.
+The new candidate was **1.131×** as fast as the existing scanner and beat it in all 18 paired orders. Per-process timings cover three rounds of all six execution orders. The first sample per process was discarded. The median of the remaining three samples gives the process time. Each sample averages eight complete parses. The table gives medians of process times and medians of paired timing ratios.
 
 ### What happens in separate applications?
 
-We [built each variant separately](../../docs/samples/typed/independent.json) to see whether the result depended on linking three parsers together. Each profile ran all 24 orders, then reversed them. The control used the same compiler settings as each candidate. The separate programs returned the same typed fields.
+We built each variant separately to see whether the result depended on linking three parsers together. Each profile ran all 24 orders, then reversed them. The control used the same compiler settings as each candidate. The separate programs returned the same typed fields.
 
 | Build profile | Scanner alone | Hints on stock alone | Scanner and hints |
 |:--|--:|--:|--:|
 | Cargo release defaults | 1.177–1.181× | 0.989–0.991× | **1.275×** |
 | One code generation unit | 1.196–1.202× | 1.062–1.063× | **1.308–1.311×** |
 
-**Where it helps.** An issue importer needs only three fields and skips most of the response. The combination also beat stock by 1.30–1.33× on two typed npm inputs. When the application built a complete JSON value for numeric coordinates, the result was 0.992–1.009× stock. [Other inputs](../../docs/samples/typed/controls.json) include reformatted issue data and full JSON values.
+**Where it helps.** An issue importer needs only three fields and skips most of the response. The combination also beat stock by 1.30–1.33× on two typed npm inputs. When the application built a complete JSON value for numeric coordinates, the result was 0.992–1.009× stock. Other inputs include reformatted issue data and full JSON values.
 
 **Status.** Experimental. The `zjson-parse` backend uses [strings.patch](strings.patch) and [inline.patch](inline.patch) in that order. The separate `zjson` feature only enables dynamic lookups. [Independent verification](../../docs/TYPED-JSON.md) found no output mismatch in the tested cases. The [integer-array tests](../../docs/TYPED-JSON.md#integer-arrays) distinguish directly patched builds from the packaged feature.
 
-**Evidence.** Run `cargo run --quiet --locked --manifest-path scripts/Cargo.toml -- typed-json` from the repository root. [Original harness](../../docs/samples/typed/fresh.rs) · [Independent harness](../../docs/samples/typed/solo.rs). Both ran on Linux x86-64 with Rust 1.100.1 and a pinned CPU. The original harness used one code generation unit and selected the parser by argument. The separate builds used distinct target directories and binary hashes. We discarded a preliminary build that reused the same executable, along with parallel trials that shared an output file. The original fixture was 489,103 bytes with SHA-256 `518bfc969f3061d398ce0d3bed11cc93cb6d2fe7c1b3595ea23fcd85220e63b7`. Input contents are excluded.
-
 ### Comparing with simd-json on the same issues
 
-The [separate comparison](../../docs/samples/typed/alternatives.rs) checks equality of all 100 typed records before timing. All methods return owned titles and bodies. A caller who can borrow a full document has a different tradeoff, covered in the dynamic lookup study below.
+The separate comparison checks equality of all 100 typed records before timing. All methods return owned titles and bodies. A caller who can borrow a full document has a different tradeoff, covered in the dynamic lookup study below.
 
 | Parse and drop 100 typed records | Median time, two process orders | Zuse speed relative to that method |
 |:--|--:|--:|
@@ -85,7 +83,7 @@ The [separate comparison](../../docs/samples/typed/alternatives.rs) checks equal
 | simd-json, reused work buffers and prepared mutable inputs | 411.2–420.3 µs | 1.51–1.54× |
 | simd-json, fresh allocation and input copy | 792.5–800.2 µs | 2.90–2.96× |
 
-This comparison used one release executable with one code generation unit. It rotated the five methods over 24 measured rounds after warmup and reversed the order on repeat. Each time is a median per parse. Each ratio is the median of paired times. The prepared mutable case uses eight distinct input copies created outside the timer. Reusing one scratch copy can have different cache behavior. Compare only within this study. [Forward samples](../../docs/samples/typed/control-A.csv) · [Reverse samples](../../docs/samples/typed/control-B.csv). Columns give method, round, parses and total nanoseconds.
+This comparison used one release executable with one code generation unit. It rotated the five methods over 24 measured rounds after warmup and reversed the order on repeat. Each time is a median per parse. Each ratio is the median of paired times. The prepared mutable case uses eight distinct input copies created outside the timer. Reusing one scratch copy can have different cache behavior. Compare only within this study. Forward samples · Reverse samples. Columns give method, round, parses and total nanoseconds.
 
 </details>
 
@@ -107,8 +105,6 @@ The combined build beat stock on all nine documents in both orders for these bat
 **Elapsed time.** Adding the per-document medians for one pass over all nine inputs gave 30.85–31.33 ms for stock reads, 23.55–23.74 ms for the feature and about 20.97 ms for both changes. This sum weights larger jobs more heavily than the geometric means above.
 
 **Method.** Linux x86-64, Rust 1.100.1, one pinned thread per run on a shared machine. Document order reversed between runs. Parser builds alternated by case. Standard and Zuse calls alternated over eight measured pairs after warmup. Each timed call parsed the bytes, visited the supplied paths and dropped the document. Edits replaced selected values with null. Path generation and file access were outside timing. The driver checked reference identity for reads and equality after edits. The two builds also produced byte-identical serialized documents before and after edits.
-
-Run `cargo run --quiet --locked --manifest-path scripts/Cargo.toml -- pointers` to recompute the figures. It takes the median time for each method on each document and the geometric mean of the nine ratios. Each [measurement file](../../docs/samples/pointers/matched-forward-stock.txt) records document, operation, path count, round, repetitions, standard ns and helper ns. The `matched` files use default release settings. The `unit` files use one code generation unit. The original input files are private.
 
 ### Try your own document
 
@@ -161,7 +157,7 @@ Each value compares with released serde_json parsing a byte slice into Value and
 
 One field per document gave the helper alone 1.006–1.016× on reads. Escaped keys showed little benefit in a separate test. For a known schema or repeated paths, also time direct field access or preparing the paths once. The string patch can slow down numeric workloads.
 
-Two passes reversed the parser order. Each binary alternated the helper and standard methods with eight measured pairs. Run `cargo run --quiet --locked --manifest-path scripts/Cargo.toml -- pointers` at the repository root to recompute these results. Input contents stay private. Each row in the sample files under `docs/samples/pointers` records the document, operation, path count, round, repetitions and elapsed nanoseconds without and with the helper.
+Two passes reversed the parser order. Each binary alternated the helper and standard methods with eight measured pairs.
 
 The serialized results matched before and after 45,114 edits on 13 path sets, including overlapping sets. Another 200,000 generated documents matched after 1.2 million read and edit attempts spanning escapes, Unicode and different key lengths. The lab used Linux x86-64 with the default map implementation. Keep both changes experimental until checked with the target application’s features, inputs and error handling.
 
@@ -177,12 +173,10 @@ With the stock serde_json 1.0.157 parser, the helper alone reached **1.60–1.64
 | 512 | 4 | 1.59–1.61× | 1.00–1.02× |
 | 512 | 16 | 1.63–1.64× | 0.94–0.95× |
 
-These are [forward](../../docs/samples/pointers/plan-forward.txt) and [reverse](../../docs/samples/pointers/plan-reverse.txt) runs of the compact prepared-path control. Each batch parsed and dropped the same input anew for every pass. The control stored path segments together, borrowed unescaped keys and parsed array indexes during traversal. If paths were already prepared before timing, the helper reached only 0.91–0.94× their speed at 512 lookups on one document.
+These are forward and reverse runs of the compact prepared-path control. Each batch parsed and dropped the same input anew for every pass. The control stored path segments together, borrowed unescaped keys and parsed array indexes during traversal. If paths were already prepared before timing, the helper reached only 0.91–0.94× their speed at 512 lookups on one document.
 
 For each of three documents covering maps, GitHub events and Apache builds, we took the median paired ratio over eight rotations, then the geometric mean across documents. The log columns give input, paths, batch size, round, method and nanoseconds. Methods 0–3 are stock, helper, prepare once and already prepared. The script above prints all three comparisons. File reads and query generation are excluded.
 
 [An additional test](check_pointer.rs) matched the stock reader and editor on 3,780 cases with each of the default and preserve_order maps. It checks object keys, array indices, Unicode, escapes, missing values, reference identity and serialized mutations. The test now imports the public Zuse API. Run `cargo test --locked --features zjson --test check_pointer` and repeat with `--features zjson,serde_json/preserve_order`.
 
 </details>
-
-[Benchmark details](../../docs/samples/selected-six-final/#component-measurements)

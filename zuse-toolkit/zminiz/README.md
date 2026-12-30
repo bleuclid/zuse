@@ -17,5 +17,3 @@ Apply in numeric order. Level 1 resident memory after reset fell from 312.0 to 1
 ```text
 ░░▒▒▓▓██    ZMINIZ
 ```
-
-[Benchmark details](../../docs/samples/selected-six-final/#component-measurements)

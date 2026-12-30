@@ -166,16 +166,13 @@ fn main() {
     ];
     if let Some(dir) = args.next() {
         for split in ["forward", "reverse"] {
-            let rows: Vec<Vec<u8>> = ["order8", "text8", "radix8"]
-                .iter()
-                .flat_map(|kind| {
-                    std::fs::read_to_string(Path::new(&dir).join(format!("{kind}-{split}.csv")))
-                        .unwrap()
-                        .lines()
-                        .map(|l| l.as_bytes().to_vec())
-                        .collect::<Vec<_>>()
-                })
-                .collect();
+            let rows: Vec<Vec<u8>> = std::fs::read_to_string(
+                Path::new(&dir).join(format!("search-{split}.csv")),
+            )
+            .unwrap()
+            .lines()
+            .map(|line| line.as_bytes().to_vec())
+            .collect();
             for n in [4, 5, 8, 9, 10, 11, 12, 16] {
                 case(split, &rows, &words[..n], seed, check)
             }

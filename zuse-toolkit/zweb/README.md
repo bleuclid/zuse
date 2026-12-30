@@ -28,5 +28,3 @@ The saved server binaries reached 1.462× for page selection and 1.525× for the
 ```text
 ░░▒▒▓▓██    ZWEB
 ```
-
-[Benchmark details](../../docs/samples/selected-six-final/#component-measurements)

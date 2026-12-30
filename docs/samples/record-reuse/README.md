@@ -25,7 +25,7 @@ Both strings borrow the buffers until the next write. Uppercasing preserves empt
 
 Use `increment` separately for frequent key hits. It borrows on lookup and allocates only when inserting a missing string. It returns None without changing the count on overflow. Mostly unique keys can lose to the standard entry API. Measure both. The map size remains the caller's responsibility.
 
-The [full allocation application](alloc/) reached **1.317×** stock Rust with automatic selection on Apple Silicon. It includes tree construction, memory churn and cross-thread messages alongside the string work.
+The full allocation application reached **1.317×** stock Rust with automatic selection on Apple Silicon. It includes tree construction, memory churn and cross-thread messages alongside the string work.
 
 ## Reproduce the local comparison
 
@@ -38,4 +38,4 @@ cargo zuse select --bin record-reuse --out .zuse-new \
 
 The [example](src/main.rs) generates 3–10 fields per record from 256 recurring keys. The baseline formats temporary strings, creates new record buffers and builds an owned key for every map entry lookup. Both paths use a single ASCII pass for uppercase output and produce a digest and the full sorted count table.
 
-In one [Apple Silicon run](measurements.json), the packaged implementation won 10/10 pairs on each input. It reached 3.27× on 100,000 records and 3.35× on 120,000 records with another seed. These ratios cover the combined changes on this synthetic input. [The earlier six-program experiment](../selected-six-first/) measured the prototype in a larger application including unrelated allocation work.
+In one [Apple Silicon run](measurements.json), the packaged implementation won 10/10 pairs on each input. It reached 3.27× on 100,000 records and 3.35× on 120,000 records with another seed. These ratios cover the combined changes on this synthetic input.

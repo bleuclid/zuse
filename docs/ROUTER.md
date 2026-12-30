@@ -10,7 +10,7 @@ cargo run --release --quiet --locked --manifest-path engine/Cargo.toml -- router
 
 The scan reads local files. Confirm each hint with a profiler. Some results use previously compiled binaries. See the [benchmark guide](BASELINES.md) for origins, hardware and limits.
 
-[Screening runs and external baselines](samples/router/)
+[How to interpret the comparisons](BASELINES.md)
 
 <details>
 <summary>Build settings, memory and I/O · 8</summary>

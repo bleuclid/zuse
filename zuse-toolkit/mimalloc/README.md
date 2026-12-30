@@ -17,5 +17,3 @@ A separate four-buffer test was nearly tied at 2.19 ms and 2.16 ms respectively.
 The simulation used repeated local reads, CRC checks and a warm file cache. In a broader comparison, mimalloc used over 25% more peak resident memory than System in 36 of 54 configurations. Test your own traffic, including bursts and buffer reuse.
 
 Zuse does not install an allocator. A global allocator affects the entire process. Get approval before changing it, and keep the choice in the application.
-
-[Benchmark details](../../docs/samples/selected-six-final/#component-measurements)

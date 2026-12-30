@@ -1,18 +1,17 @@
 # Standard padded Base64, preallocated byte slices
 
-ARM64 Mac, rustc 1.100.1, release defaults, no native CPU flags. Zuse input snapshot encoding-study. The 24 API trace CSVs are read in filename order and concatenated as bytes. Per seed and message size, xorshift64 selects windows with replacement at random byte offsets. Window contents can cross records. Each method sees the same precomputed sequence. Use a different seed to change offsets.
+Reuse output storage on both sides. Include allocation in a separate trial if the caller needs a fresh buffer.
 
-```sh
-cargo build --locked --release
-api="../../coverage/api"
-for s in 4138 90371; do target/release/hunt-base64 "$api" "$s" > "$s.csv"; done
-cargo run --quiet --locked --manifest-path ../../../../scripts/Cargo.toml -- router base64
-```
+## Padded Base64
 
-One timing covers a batch of count messages, about 256 KiB of raw data. Bytes denotes raw message length even for decode. Use exact-sized, reused output slices and the standard padded alphabet for all three. No in-place or forgiving decoding. Each method must return the correct length. The entire output is compared to base64 0.23.1 encoding or original bytes after every timed call. Reads, fixture generation, allocation, output reset and final byte comparison are untimed. All six method orders rotate four times after six warmups. The report gives median paired baseline time divided by SIMD time, and SIMD wins out of 24.
+**base64-simd** against base64 0.23.1.
 
-Additional parity checks cover binary inputs of lengths 0–1024, one invalid byte per nonempty encoded input, and 15 malformed examples including bad trailing bits, whitespace and incorrect padding. No claim of identical error variants, failure buffer contents or behavior for buffers of insufficient capacity. Tests exercise safe public methods and do not audit internal unsafe code. Published dependencies reviewed for build scripts and procedural macros before compiling offline. None found. No conclusion for URL-safe, unpadded, streaming or allocating APIs or different CPU architectures.
+2.92–2.99× vs base64 0.23.1 on 1, 4 and 64 KiB inputs. Standard alphabet and reused output slices. Check actual sizes.
 
-## Separate build
+## Padded Base64
 
-[Third run](confirm.csv) uses seed 332541 in a fresh build on the same Mac. Run `target/release/hunt-base64 ../../coverage/api 332541` after building. For 1,024, 4,096 and 65,536 raw bytes, median paired ratios against 0.23.1 were 2.949×, 2.961× and 2.957× encoding and 2.296×, 2.292× and 2.272× decoding. These tests use different windows of the same source files. Confirm in the target application.
+**base64-simd** against base64 0.23.1.
+
+2.27–2.31× vs base64 0.23.1 for 1, 4 and 64 KiB outputs. Verify errors, capacity and padding rules. Streaming was untested.
+
+[Crate Map](../../../ROUTER.md) · [Measurement scope](../../../BASELINES.md)

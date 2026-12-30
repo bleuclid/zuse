@@ -17,5 +17,3 @@ Apply 01-outline.patch followed by 02-lazy.patch at the pest workspace root. Bot
 ```text
 ░░▒▒▓▓██    ZPEG
 ```
-
-[Benchmark details](../../docs/samples/selected-six-final/#component-measurements)

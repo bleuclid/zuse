@@ -297,15 +297,6 @@ fn check_reports(count: usize) -> Result<()> {
         .len();
     assert!(fs::read_to_string("docs/ROUTER.md")?
         .contains(&format!("Browse all {n} workload comparisons")));
-    for sample in super::six::STUDIES {
-        let folder = format!("docs/samples/{sample}");
-        let actual = super::six::run(sample)?;
-        if actual != fs::read_to_string(format!("{folder}/results.txt"))? {
-            return Err(format!("results differ for {sample}").into());
-        }
-    }
-    super::alloc::run()?;
-    super::systems::run()?;
     Ok(())
 }
 
@@ -317,10 +308,7 @@ pub fn run() -> Result<()> {
     let modules: Vec<Value> = serde_json::from_slice(&fs::read("scripts/modules.json")?)?;
     check_components(&tracked, &modules)?;
     check_setup()?;
-    public_baselines::run()?;
     verify::run()?;
-    bert_languages::run(true)?;
-    bert_ids::run()?;
     check_reports(modules.len())?;
     println!(
         "{} tracked files, {} components, local links and SVG markup OK",

@@ -5,7 +5,7 @@
     "Build profiles",
     "Cargo tool",
     "Compare the current release profile with single-unit, thin and fat LTO builds. Use the tuner on a real job, then check the recommendation against an independent input.",
-    "The 24-program matrix uses eight samples per mode and input. Run `cargo run --locked --manifest-path scripts/Cargo.toml -- profiles` from the root to regenerate the CSV. Inspect [the parser report](parser.json) for raw pairs. For fast edits try `cargo --config profiles/iterate.toml build --profile iterate`. The [balanced profile](../../profiles/balanced.toml) keeps local LTO available. Only benchmark shipping settings for release claims."
+    "For fast edits try `cargo --config profiles/iterate.toml build --profile iterate`. The [balanced profile](../../profiles/balanced.toml) keeps local LTO available. Only benchmark shipping settings for release claims."
   ],
   [
     2,
@@ -13,7 +13,7 @@
     "Partial selection",
     "Library",
     "Get a stable page without fully sorting all rows. Call `zuse::sort::page_by(rows, offset, limit, compare)`. It returns original indices and preserves ties by input position.",
-    "See [the library](../../src/sort.rs) and [the benchmark](../../scripts/pages.rs). A scan detects ordered input. Otherwise the algorithm partitions near the requested boundaries and sorts only the selected range. Duplicate-heavy inputs can lose speed. The separate nearly_sorted.rs file targets the Rust standard library and is excluded from the crate."
+    "See [the library](../../src/sort.rs). A scan detects ordered input. Otherwise the algorithm partitions near the requested boundaries and sorts only the selected range. Duplicate-heavy inputs can lose speed. The separate nearly_sorted.rs file targets the Rust standard library and is excluded from the crate."
   ],
   [
     2,
@@ -117,7 +117,7 @@
     "Reusable buffers and key counts",
     "Cargo feature",
     "Enable zsystem to reuse byte or text storage and count repeated strings without allocating a key on each hit.",
-    "Measure peak memory and key cardinality. Check the [record formatter](../../docs/samples/record-reuse/README.md) and [allocation workload](../../docs/samples/record-reuse/alloc/README.md)."
+    "Measure peak memory and key cardinality. Check the [record formatter](../../docs/samples/record-reuse/README.md)."
   ],
   [
     4,

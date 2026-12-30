@@ -19,5 +19,3 @@ Build `zuse::find::Finder` once for repeated substring searches. Reuse `zuse::it
 ```text
 ░░▒▒▓▓██    ZTEXT
 ```
-
-[Benchmark details](../../docs/samples/selected-six-final/#component-measurements)

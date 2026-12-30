@@ -12,13 +12,13 @@ Select a small, ordered page from a large collection when ties must keep their i
 
 Get a stable page without fully sorting all rows. Call `zuse::sort::page_by(rows, offset, limit, compare)`. It returns original indices and preserves ties by input position.
 
-See [the library](../../src/sort.rs) and [the benchmark](../../scripts/pages.rs). A scan detects ordered input. Otherwise the algorithm partitions near the requested boundaries and sorts only the selected range. Duplicate-heavy inputs can lose speed. The separate nearly_sorted.rs file targets the Rust standard library and is excluded from the crate.
+See [the library](../../src/sort.rs). A scan detects ordered input. Otherwise the algorithm partitions near the requested boundaries and sorts only the selected range. Duplicate-heavy inputs can lose speed. The separate nearly_sorted.rs file targets the Rust standard library and is excluded from the crate.
 
 [Full sorts, nearly sorted logs and deep pages](../../docs/COVERAGE.md#where-the-choice-changes) require different strategies. Stable radix sorting won on the full latency records.
 
 ### Numeric pages on a read-only catalog
 
-[Experimental selector](numpage.rs) · [Stable order checks](check_numeric.rs) · [HTTP application](../../docs/COMBINED.md#hybrid-scans-and-numeric-pages)
+[Experimental selector](numpage.rs) · [Stable order checks](check_numeric.rs)
 
 For a 50-row middle page of 50,000 product prices, this method was 1.81–2.06× as fast as selecting from packed price and ID pairs. It counts groups of prices, skips blocks outside the page and orders just the retained rows. It preserves ties by original position. A sampled price run used 9,592 bytes of working heap against 400,400 bytes for packed selection. Both figures exclude the input column.
 
@@ -29,5 +29,3 @@ To run a standalone check from the repository root, compile `rustc --edition 202
 ```text
 ░░▒▒▓▓██    ZSORT
 ```
-
-[Benchmark details](../../docs/samples/selected-six-final/#component-measurements)

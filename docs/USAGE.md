@@ -118,7 +118,7 @@ assert_eq!(rows, [1, 2]);
 
 ### Development APIs
 
-Use a local checkout. These candidates need independent confirmation before deployment. The [combined dashboard example](samples/combined/) uses `ztext`, `zstats`, `zmap` and `zsort` in one program. Keep a tuned Rust control and test both repeated and unique keys.
+Use a local checkout. These candidates need independent confirmation before deployment. The combined dashboard example uses `ztext`, `zstats`, `zmap` and `zsort` in one program. Keep a tuned Rust control and test both repeated and unique keys.
 
 - `ztext::ByteMatcher` searches for a 2–64 byte literal with at most one byte edit, including adjacent swaps. Use exact search when no edits are allowed. It does not implement Unicode character distance or general regex syntax.
 - `ztext::parse_fixed::<2>(b"12.34")` returns `Some(1234)`. This accepts unsigned ASCII with exactly two fractional digits. Choose the scale explicitly. Reject unsupported input instead of silently rounding.
@@ -132,7 +132,6 @@ assert_eq!(finder.find(b"log: error"), Some(5));
 ```
 
 Enabling a feature alone leaves existing calls unchanged. Prefer a direct upstream dependency when you need only one crate. Measure the chosen call on your inputs. The [Crate Map](ROUTER.md) lists comparisons and limitations.
-
 
 ## Try the tuner
 

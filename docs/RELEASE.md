@@ -6,7 +6,7 @@ Use the complete Git checkout. The root package depends on local crates and has 
 
 - **Developers** can [run the demo](USAGE.md#run-the-demo) or [choose an operation](ROUTER.md). Use the smallest feature that passes your application's tests.
 - **Agents** should follow [OPTIMIZE.md](../OPTIMIZE.md). Scan first, measure a baseline and confirm improvements on a separate input. Keep the existing implementation when a result is inconclusive.
-- **Maintainers** can [verify the checkout](VERIFY.md) and review the [benchmark records](samples/selected-six-final/). The scanner reads project files locally. Running tests and tuning executes project code.
+- **Maintainers** can [verify the checkout](VERIFY.md) and review the [benchmark records](samples/zuse-engine/). The scanner reads project files locally. Running tests and tuning executes project code.
 
 ## Zuse Engine
 
@@ -14,7 +14,7 @@ The [agent guide](../OPTIMIZE.md) describes the optimization loop. A single opti
 
 ## Toolkit
 
-The scanner supports operation filters and compact summaries. The build-time selector confirms a candidate before selecting it. The source bundle includes the local map, byte-line and JSON backends. The optional [zsystem](../zuse-toolkit/zsystem/) feature supports record reuse and repeated key counts. The [six-program comparison](samples/selected-six-final/) includes updated selector decisions and hashes.
+The scanner supports operation filters and compact summaries. The build-time selector confirms a candidate before selecting it. The source bundle includes the local map, byte-line and JSON backends. The optional [zsystem](../zuse-toolkit/zsystem/) feature supports record reuse and repeated key counts.
 
 ## Limits
 

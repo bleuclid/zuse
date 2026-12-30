@@ -17,5 +17,3 @@ The diff needs Rayon and application-specific admission control. Bound incoming 
 ```text
 ░░▒▒▓▓██    ZASYNC
 ```
-
-[Benchmark details](../../docs/samples/selected-six-final/#component-measurements)

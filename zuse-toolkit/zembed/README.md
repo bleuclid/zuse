@@ -17,5 +17,3 @@ The opt-ins are TEI_CPU_UNPAD=1, TEI_CPU_GROUP=1 and TEI_CPU_PACK=2. The cap is 
 ```text
 ░░▒▒▓▓██    ZEMBED
 ```
-
-[Benchmark details](../../docs/samples/selected-six-final/#component-measurements)

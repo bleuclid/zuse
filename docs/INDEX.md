@@ -8,7 +8,7 @@
 | Find a faster operation | [Crate Map](ROUTER.md) · [Workload comparisons](../zuse-toolkit/README.md) · [Known regressions](COVERAGE.md) |
 | Select an implementation | [Build-time and runtime routing](ROUTING.md) |
 | Compare the engine with plain prompting | [Ten rounds and final results](samples/zuse-engine/) |
-| Check individual benchmarks | [Baselines](BASELINES.md) · [Six-program build study](samples/selected-six-final/) |
+| Understand the evidence | [Baselines and scope](BASELINES.md) |
 | Contribute a change | [Contribution guide](../CONTRIBUTING.md) · [Verification](VERIFY.md) · [Release notes](RELEASE.md) |
 
 ## Zuse Engine

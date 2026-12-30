@@ -17,7 +17,7 @@ The stable Apple silicon rerun also passed 97 upstream documentation tests. The 
 
 A separate consumer parsed the [original 100 GitHub issues](../zuse-toolkit/zjson/#parsing-typed-github-issues) with `zuse::zjson_parse::from_slice` and with serde_json 1.0.157. Both builds returned byte-identical serialized records for title, number and optional body. The feature reached **1.321× and 1.323×**, winning all 24 pairs in each run. The executable grew from 580,632 to 593,880 bytes. Both builds used stock serde_json to serialize the untimed correctness check.
 
-Rust 1.100.1, Linux x86-64, default Cargo release builds, one pinned CPU per run. The timed operation parsed and dropped the records. Each process loaded the fixture outside timing and checked the record count. Each [sample row](samples/typed/feature.csv) holds one warmup and five measured groups of eight parses in nanoseconds. Process order alternated and reversed between runs. Run `cargo run --quiet --locked --manifest-path scripts/Cargo.toml -- typed-json` to recompute median paired ratios. These numbers describe the separate issue importer. The broader tests below used directly patched dependencies.
+Rust 1.100.1, Linux x86-64, default Cargo release builds, one pinned CPU per run. The timed operation parsed and dropped the records. Each process loaded the fixture outside timing and checked the record count. Each sample row holds one warmup and five measured groups of eight parses in nanoseconds. Process order alternated and reversed between runs. These numbers describe the separate issue importer. The broader tests below used directly patched dependencies.
 
 ## Independent inputs
 
@@ -38,7 +38,7 @@ Two separate Cargo release builds parsed nine generated datasets. The control us
 
 The numeric follow-up used the same compiled parser libraries and the same 1,536 arrays of 16 integers. Moving the parse into a dedicated program reversed the result. The cause is unresolved. A numeric-only microbenchmark would have missed the slowdown in the larger application.
 
-Linux x86-64, Rust 1.100.1, one pinned CPU per run. Each process read the input before timing, warmed up once and measured five groups of eight parses including dropping the output. Run order alternated within each series. Run `cargo run --quiet --locked --manifest-path scripts/Cargo.toml -- typed-json` from the repository root to recompute median paired ratios from the [process medians](samples/typed/holdout.csv). Times are nanoseconds for eight parses. A and B cover all nine inputs. C and D cover the dedicated numeric program.
+Linux x86-64, Rust 1.100.1, one pinned CPU per run. Each process read the input before timing, warmed up once and measured five groups of eight parses including dropping the output. Run order alternated within each series. Times are nanoseconds for eight parses. A and B cover all nine inputs. C and D cover the dedicated numeric program.
 
 ## Integer arrays
 
@@ -53,7 +53,7 @@ Linux x86-64, Rust 1.100.1, one pinned CPU per run. Each process read the input 
 
 This follow-up reused the stock and directly patched executables from the preceding study. All eight executables produced byte-identical output for the same 1,536 arrays of 16 signed 64-bit integers. The input contains no strings. The packaged feature uses the same scanner and hints as the directly patched build, but the two applications link the parser differently. The cause of the timing differences remains unresolved.
 
-Each run covered all 24 orders of the four parsers on a pinned Linux x86-64 CPU with Rust 1.100.1. The second run reversed the order. The table shows the two median paired throughput ratios relative to stock, rounded to three decimals. Each [timing row](samples/typed/integer-arrays.csv) gives one warmup and five measured groups of eight parses in nanoseconds. Run `cargo run --quiet --locked --manifest-path scripts/Cargo.toml -- typed-json` to recalculate the results.
+Each run covered all 24 orders of the four parsers on a pinned Linux x86-64 CPU with Rust 1.100.1. The second run reversed the order. The table shows the two median paired throughput ratios relative to stock, rounded to three decimals. Each timing row gives one warmup and five measured groups of eight parses in nanoseconds.
 
 ## Correctness and safety
 

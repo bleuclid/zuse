@@ -63,7 +63,7 @@ fn main() -> io::Result<()> {
             );
             trial.current_dir(topic).arg(&seed);
             if topic == "search" {
-                trial.arg("../../coverage/api");
+                trial.arg("../fixtures");
             }
             let csv = File::create_new(output.join(topic).join(format!("{seed}.csv")))?;
             run(trial.stdout(csv))?;

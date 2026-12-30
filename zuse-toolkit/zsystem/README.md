@@ -37,6 +37,4 @@ The retention limit applies to each buffer at the start of the next write. A sin
 
 ## Measurements
 
-The [full allocation benchmark](../../docs/samples/record-reuse/alloc/) ran 1.317× as fast as stock Rust on Apple Silicon. A [separate formatter](../../docs/samples/record-reuse/) measured 3.27–3.35× against fresh strings, temporary formatting and owned keys. Both comparisons include direct integer formatting. Neither isolates the byte buffer API.
-
-[Benchmark details](../../docs/samples/selected-six-final/#component-measurements)
+The full allocation benchmark ran 1.317× as fast as stock Rust on Apple Silicon. A [separate formatter](../../docs/samples/record-reuse/) measured 3.27–3.35× against fresh strings, temporary formatting and owned keys. Both comparisons include direct integer formatting. Neither isolates the byte buffer API.

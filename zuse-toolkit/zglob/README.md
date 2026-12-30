@@ -17,5 +17,3 @@ Apply 01-match.patch then 02-terminal.patch. The matcher passed 83,951,733 compa
 ```text
 ░░▒▒▓▓██    ZGLOB
 ```
-
-[Benchmark details](../../docs/samples/selected-six-final/#component-measurements)

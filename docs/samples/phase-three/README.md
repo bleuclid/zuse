@@ -16,16 +16,11 @@ Each range spans the three recorded runs on one ARM64 Mac with Rust 1.100.1. The
 
 The [complete results](results.csv) include every loss and the control selected in each run. A total of 33 of 92 cases met both screening criteria in each of three runs, at least 1.03× median paired speedup and at least 75% strict wins. Seven were sort cases, seven search, sixteen validation and three formatting. Related input sizes and both trace orders count separately. This is a workload screen on one machine. It cannot predict whole-program performance or establish a universal fastest crate.
 
-## How the team iterated
+## Inputs and sources
 
-The discovery queue stayed closed. Three agents and a supervisor grouped earlier findings by operation, read implementation sites, wrote independent candidates and reviewed gaps. Parallel source work was separated from serial timings. The first sorter lost badly on broken runs and descending rows. The revised sorter verifies the run structure and detects reverse order. Variable-length decimal copies lost to itoap, so the next version used fixed-width copies including LF. Longer loops reduced timer sensitivity on early UTF-8 rejection. An adversarial dictionary exposed a search slowdown, leading to a collision fallback and another test around the packed-search cutoff.
+The [fixtures](fixtures/) contain the inputs used to reproduce the decimal and search profiles. Decimal rows preserve the original round number and elapsed nanoseconds in file order. Search rows preserve the full text of the order, text and radix traces in that sequence. Both directions are included. The UTF-8 checks share path lists with the dashboard example.
 
-The [archive inventory](sources.csv) covers 415 queue records with 411 distinct pinned packages and 5,293 Rust files. It includes losing and untimed entries. Registry archive checksums were verified. Automated scans recorded source signals such as word operations, allocation, byte searches and lookup tables. They skipped build scripts and conventional test, example, benchmark and fuzz paths. Signals are leads. The detailed reviews cover selected winning techniques and competing implementations. Queue versions may differ from comparison versions. Use each benchmark's Cargo.lock for the actual controls.
-
-- [Text, paths, search and parsing](text-review.md)
-- [Data structures, numeric kernels and concurrency](data-review.md)
-- [Codecs, image processing and sorting](codec-review.md)
-- [Numbers, dates and records](numeric-review.md)
+The [source inventory](sources.csv) identifies the packages screened. Each comparison uses the versions in its own Cargo.lock.
 
 ## Reproduce
 

@@ -33,7 +33,7 @@ cargo run --quiet --locked --manifest-path ../../../../scripts/Cargo.toml -- sui
 
 Pass `--check` after the seed for untimed correctness checks. Unit tests cover every input up to two bytes, every valid Unicode scalar in a short field, byte values at both endpoints, offsets, malformed sequences, isolated corruptions and truncations. All methods must match standard Rust on each field before timing the case.
 
-Each seed covers 46 cases. Even seeds use [repository paths](../../router/globs/paths.txt) and odd seeds [separate crate paths](../../router/globs/held.txt). These reuse prior screening corpora. The fixed sizes include 256 independent fields per shape. Three 64 KiB buffers isolate a single invalid byte at the start, middle or end. Four additional batches contain 4,096 fields each.
+Each seed covers 46 cases. Even seeds use repository paths and odd seeds separate crate paths. These reuse prior screening corpora. The fixed sizes include 256 independent fields per shape. Three 64 KiB buffers isolate a single invalid byte at the start, middle or end. Four additional batches contain 4,096 fields each.
 
 - `variable_ascii` samples printable ASCII at 8–32 bytes.
 - `variable_languages` inserts a complete phrase or a prefix ending on a character boundary at varying offsets in the same fields. The seeds use disjoint phrase sets covering Thai, Japanese, Portuguese, Greek, Traditional Chinese, Russian, Tamil, Korean, Arabic, Vietnamese and emoji.

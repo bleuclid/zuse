@@ -46,5 +46,3 @@ The visitor stores at most the configured number of payload bytes plus one pendi
 - `VisitError` converts to `std::io::Error` for callers that stop on any failure. Match the typed error to distinguish the failure source before conversion when retrying.
 
 Run `cargo test` for unit, consumer and documentation examples. The only runtime dependency is memchr.
-
-[Earlier Linux measurements](../../docs/samples/selected-six-final/#component-measurements)

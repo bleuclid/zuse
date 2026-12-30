@@ -68,28 +68,20 @@ fn bench(seed: u32, name: &str, values: &[u32]) {
 }
 fn main() {
     let seed = std::env::args().nth(1).unwrap().parse::<u32>().unwrap();
-    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../coverage/api");
-    let suffix = if seed % 2 == 0 {
-        "-forward.csv"
+    let file = if seed % 2 == 0 {
+        "decimal-forward.csv"
     } else {
-        "-reverse.csv"
+        "decimal-reverse.csv"
     };
-    let mut paths: Vec<_> = std::fs::read_dir(dir)
-        .unwrap()
-        .map(|e| e.unwrap().path())
-        .filter(|p| p.to_string_lossy().ends_with(suffix))
-        .collect();
-    paths.sort();
-    assert_eq!(paths.len(), 12);
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../fixtures").join(file);
     let mut rounds = Vec::new();
     let mut times = Vec::new();
-    for path in paths {
-        for line in std::fs::read_to_string(path).unwrap().lines() {
-            let mut row = line.split(',');
-            rounds.push(row.nth(2).unwrap().parse().unwrap());
-            times.push(row.next().unwrap().parse().unwrap());
-        }
+    for line in std::fs::read_to_string(path).unwrap().lines() {
+        let (round, elapsed) = line.split_once(',').unwrap();
+        rounds.push(round.parse().unwrap());
+        times.push(elapsed.parse().unwrap());
     }
+    assert_eq!(rounds.len(), 14_194);
     println!("seed,case,values,reps,round,itoa_ns,itoap_ns,encoder_ns,lexical_ns,zuse_ns");
     bench(seed, "round", &rounds);
     bench(seed, "time", &times);
