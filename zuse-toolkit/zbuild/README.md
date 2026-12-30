@@ -1,4 +1,4 @@
-![Build](../../art/build.svg)
+![Build](../../docs/art/build.svg)
 
 # zbuild · Build profiles
 
@@ -12,7 +12,7 @@ Try ThinLTO when parsing dominates CPU time and longer release builds are accept
 
 Compare the current release profile with single-unit, thin and fat LTO builds. Use the tuner on a real job, then check the recommendation against an independent input.
 
-For fast edits try `cargo --config profiles/iterate.toml build --profile iterate`. The [balanced profile](../../profiles/balanced.toml) keeps local LTO available. Only benchmark shipping settings for release claims.
+For fast edits try `cargo --config zuse-toolkit/profiles/iterate.toml build --profile iterate`. The [balanced profile](../profiles/balanced.toml) keeps local LTO available. Only benchmark shipping settings for release claims.
 
 ### Clean development builds in CI
 

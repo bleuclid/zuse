@@ -1,4 +1,4 @@
-![Systems](../../art/systems.svg)
+![Systems](../../docs/art/systems.svg)
 
 # zweb · HTTP handlers
 

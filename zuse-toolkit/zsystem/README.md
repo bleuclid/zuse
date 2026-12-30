@@ -1,4 +1,4 @@
-![Systems](../../art/systems.svg)
+![Systems](../../docs/art/systems.svg)
 
 # zsystem · Reusable buffers and key counts
 
@@ -10,7 +10,7 @@
 
 Reuse field buffers and count recurring keys when formatting many short records.
 
-[Run the comparison](../../docs/samples/record-reuse/)
+[Run the comparison](../../docs/benchmarks/record-reuse/)
 
 ## Pick the smallest change
 
@@ -37,4 +37,4 @@ The retention limit applies to each buffer at the start of the next write. A sin
 
 ## Measurements
 
-The full allocation benchmark ran 1.317× as fast as stock Rust on Apple Silicon. A [separate formatter](../../docs/samples/record-reuse/) measured 3.27–3.35× against fresh strings, temporary formatting and owned keys. Both comparisons include direct integer formatting. Neither isolates the byte buffer API.
+The full allocation benchmark ran 1.317× as fast as stock Rust on Apple Silicon. A [separate formatter](../../docs/benchmarks/record-reuse/) measured 3.27–3.35× against fresh strings, temporary formatting and owned keys. Both comparisons include direct integer formatting. Neither isolates the byte buffer API.

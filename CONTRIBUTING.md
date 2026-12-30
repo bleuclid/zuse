@@ -4,6 +4,18 @@ You can [report an issue](https://github.com/bleuclid/zuse/issues/new) or fork t
 
 For a bug, include the smallest example you can share, the expected and actual results, your Rust version, platform and enabled features. Use synthetic inputs if the original data is private.
 
+## Repository layout
+
+| Folder | What belongs here |
+|---|---|
+| [engine](engine/) | Optimization cycles, candidate selection and validation |
+| [mcp](mcp/) | Crate search, hosted API and opt-in feedback |
+| [zuse-toolkit](zuse-toolkit/) | Rust library, Cargo command, profiles, examples and tests |
+| [docs](docs/INDEX.md) | Guides, [benchmark evidence](docs/benchmarks/) and [README artwork](docs/art/) |
+| [tools](tools/) | Repository checks, packaging and chart generation |
+
+Run Cargo from the repository root. Register new integration tests and examples in [Cargo.toml](Cargo.toml) so Cargo finds them in the toolkit. When optimizing Zuse itself, include `zuse-toolkit/tests` in the engine’s `frozen` paths.
+
 ## Where to make a change
 
 | Area | Start here | Check |
@@ -11,7 +23,7 @@ For a bug, include the smallest example you can share, the expected and actual r
 | Agent workflow | [Agent instructions](OPTIMIZE.md) and [engine](docs/ENGINE.md) | `cargo test --locked --release --manifest-path engine/Cargo.toml` |
 | Rust toolkit | [Library and features](docs/USAGE.md) | `cargo test --locked --release --all-features` |
 | MCP connector | [Server and local tests](mcp/#verify-the-worker) | `cargo test --locked --manifest-path mcp/Cargo.toml` |
-| Documentation or benchmarks | [Workload comparisons](zuse-toolkit/README.md) and [benchmark methods](docs/BASELINES.md) | `cargo run --locked --manifest-path scripts/Cargo.toml -- audit` |
+| Documentation or benchmarks | [Workload comparisons](zuse-toolkit/README.md) and [benchmark methods](docs/BASELINES.md) | `cargo run --locked --manifest-path tools/Cargo.toml -- audit` |
 
 ## Before opening a pull request
 
@@ -27,4 +39,4 @@ Keep private inputs, credentials and build artifacts out of commits. Submit only
 
 ## File categories
 
-Stage new paths, then run `cargo run --locked --manifest-path scripts/Cargo.toml -- inventory --write` and include the updated [repository map](docs/FILES.md) with your change. If a file has no category, add a specific rule in [the inventory](scripts/inventory.json). Run `cargo run --locked --manifest-path scripts/Cargo.toml -- audit` before submitting.
+Stage new paths, then run `cargo run --locked --manifest-path tools/Cargo.toml -- inventory --write` and include the updated [repository map](docs/FILES.md) with your change. If a file has no category, add a specific rule in [the inventory](tools/inventory.json). Run `cargo run --locked --manifest-path tools/Cargo.toml -- audit` before submitting.

@@ -1,4 +1,4 @@
-![Algorithms](../../art/algorithms.svg)
+![Algorithms](../../docs/art/algorithms.svg)
 
 # zio · Resumable byte lines
 
@@ -10,7 +10,7 @@
 
 Read lines with a known size limit when a record can span buffers or a read can block partway through.
 
-The [Apple Silicon comparison](../../docs/samples/router/matched-controls/) used 64 KiB buffers with all records fitting. It measured in-memory scans. The earlier comparison found a 4.5% gain over bstr.
+The [Apple Silicon comparison](../../docs/benchmarks/router/matched-controls/) used 64 KiB buffers with all records fitting. It measured in-memory scans. The earlier comparison found a 4.5% gain over bstr.
 
 Visit byte records with a configurable payload bound while retaining unfinished lines across WouldBlock.
 

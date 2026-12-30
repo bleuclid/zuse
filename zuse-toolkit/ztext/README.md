@@ -1,4 +1,4 @@
-![Algorithms](../../art/algorithms.svg)
+![Algorithms](../../docs/art/algorithms.svg)
 
 # ztext · Identifier conversion, search and formatting
 
@@ -14,7 +14,7 @@ Apply [heck-ascii-runs.patch](heck-ascii-runs.patch) to heck 0.5.0 for the ident
 
 Build `zuse::find::Finder` once for repeated substring searches. Reuse `zuse::itoa::Buffer` for repeated formatting. These utilities validate text boundaries and formatted UTF-8.
 
-[Search](../../src/find.rs) · [Formatting](../../src/itoa.rs). The two separate patches target heck 0.5.0 and nu-ansi-term 0.50.3. Keep CRLF source endings for the ANSI patch. Check Unicode case boundaries, customized styles and short or failing writers.
+[Search](../src/find.rs) · [Formatting](../src/itoa.rs). The two separate patches target heck 0.5.0 and nu-ansi-term 0.50.3. Keep CRLF source endings for the ANSI patch. Check Unicode case boundaries, customized styles and short or failing writers.
 
 ```text
 ░░▒▒▓▓██    ZTEXT

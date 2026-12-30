@@ -1,11 +1,11 @@
 # Intelligent routing
 
-Use the [Crate Map](ROUTER.md) to shortlist compatible alternatives. For a stable workload, measure them before deployment. The [runtime router](../src/route.rs) remains available when the workload changes enough to justify dispatch.
+Use the [Crate Map](ROUTER.md) to shortlist compatible alternatives. For a stable workload, measure them before deployment. The [runtime router](../zuse-toolkit/src/route.rs) remains available when the workload changes enough to justify dispatch.
 
 ## Build-time selection
 
 1. Profile a representative release job on the deployment hardware. Use a sampling profiler or focused timings to identify expensive operations. Record input sizes, distributions, output semantics and memory limits. The scanner below suggests candidates. The agent must confirm the bottleneck.
-2. Put each compatible alternative behind a local Cargo feature. Use mutually exclusive `#[cfg]` implementations so the original remains the default and the selected call is direct. Test each configuration, including outliers, errors and any supported fallback. Check feature unification and the default feature set with Cargo. See the [record reuse demo](samples/record-reuse/).
+2. Put each compatible alternative behind a local Cargo feature. Use mutually exclusive `#[cfg]` implementations so the original remains the default and the selected call is direct. Test each configuration, including outliers, errors and any supported fallback. Check feature unification and the default feature set with Cargo. See the [record reuse demo](benchmarks/record-reuse/).
 3. [Install the tuner](USAGE.md#try-the-tuner). From a trusted target with a current lockfile, use a new output directory and two independent, deterministic read-only jobs.
 
 ```sh
@@ -97,7 +97,7 @@ The four specialized entries in [optimizations.json](../engine/optimizations.jso
 
 ## Run an adaptive batch
 
-The generic `zuse::route::Route` is available in the root crate. Enable the existing `phase3` feature for [four ready-made routes](../src/routing.rs). Existing application calls stay unchanged until you use a route. Each constructor accepts the current operation and calibration batches. The search constructor also takes the dictionary first.
+The generic `zuse::route::Route` is available in the root crate. Enable the existing `phase3` feature for [four ready-made routes](../zuse-toolkit/src/routing.rs). Existing application calls stay unchanged until you use a route. Each constructor accepts the current operation and calibration batches. The search constructor also takes the dictionary first.
 
 ```rust
 use zuse::routing::{self, Rows};
@@ -114,7 +114,7 @@ assert_eq!(plan.run(&incoming), current(&incoming));
 assert!(!plan.uses_candidate(&[vec![0xff]]));
 ```
 
-For real calibration, use representative independent batches. Include difficult inputs in the same class. The toy example demonstrates the API. The [runnable comparison](samples/routing/) uses released controls and held-out data.
+For real calibration, use representative independent batches. Include difficult inputs in the same class. The toy example demonstrates the API. The [runnable comparison](benchmarks/routing/) uses released controls and held-out data.
 
 | Function | Input and output | Eligibility check |
 |:--|:--|:--|

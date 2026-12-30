@@ -1,4 +1,4 @@
-![Algorithms](../../art/algorithms.svg)
+![Algorithms](../../docs/art/algorithms.svg)
 
 # zstats · Rank queries
 
@@ -37,7 +37,7 @@ On two sets of 16,384 recorded loopback request times in nanoseconds, p50, p95 a
 
 Optimized Linux checks included 113,809 calls per build on 32–256 KiB stacks with and without extra assertions. A further 150,000 randomized arrays matched sorted answers. A separate 100,000 randomized integration cases checked rank selection alongside page selection, integer formatting and owned map keys. A compact histogram can use 2 MiB of heap on 64-bit targets. The bounded API uses adaptive selection after validating values if the bound exceeds the input length or 2²⁰. Large inputs and rank lists can still require proportional space.
 
-[Source](../../src/stats.rs) · [Regression tests](../../tests/rank_regression.rs) · [Measurements](../../docs/BASELINES.md)
+[Source](../src/stats.rs) · [Regression tests](../tests/rank_regression.rs) · [Measurements](../../docs/BASELINES.md)
 
 ```text
 ░░▒▒▓▓██    ZSTATS

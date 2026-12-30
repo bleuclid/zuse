@@ -6,26 +6,26 @@ Open a module for setup instructions. See [zmap](zmap/) for the optional string 
 
 **Origin** distinguishes Zuse code and patches from standard tools and third-party crates. Some measurements used previously compiled binaries. Speedups apply to individual workloads and cannot be multiplied together.
 
-![Build](../art/build.svg)
+![Build](../docs/art/build.svg)
 
 | Module | Origin | Measured result | Baseline | When to use it |
 |:--|:--|:--|:--|:--|
 | [zbuild](zbuild/) | Cargo | **1.220×** | Cargo release defaults, nom_parse | Try ThinLTO when parsing dominates CPU time and longer release builds are acceptable. |
 
-![Algorithms](../art/algorithms.svg)
+![Algorithms](../docs/art/algorithms.svg)
 
 | Module | Origin | Measured result | Baseline | When to use it |
 |:--|:--|:--|:--|:--|
 | [zsort](zsort/) | Zuse | **6.22–6.23×** | Rust sort_by_key on random keys | Select a small, ordered page from a large collection when ties must keep their input order. Heavy duplication can erase the gain. |
-| [Routed byte sort](../docs/samples/routing/) | Zuse | **3.909–3.954×** | voracious_radix_sort 2.1.12 | Sort 83-byte rows with repeated runs of 11 equal bytes. The router kept the control for 12-byte rows. |
+| [Routed byte sort](../docs/benchmarks/routing/) | Zuse | **3.909–3.954×** | voracious_radix_sort 2.1.12 | Sort 83-byte rows with repeated runs of 11 equal bytes. The router kept the control for 12-byte rows. |
 | [zstats](zstats/) | Zuse | **1.119–1.144× · three percentiles** | Rust select_nth_unstable, median first | Compute p50, p95 and p99 together when you need a few exact percentiles from the same sample. |
 | [zstats](zstats/#when-counting-wins) | Zuse | **13.45–13.77× · 128 narrow-range ranks on Mac** | Rust sort_unstable on a copy of the full input | Count values when you need many exact percentiles and the integers span a narrow range. |
 | [ztext](ztext/) | Zuse patch | **3.227×** | heck 0.5.0, Python identifiers | Convert large batches of identifiers between naming conventions when case conversion dominates processing time. |
-| [Routed UTF-8 validation](../docs/samples/routing/) | Zuse | **1.324–1.383×** | smoothutf8 0.2.3 | Check short ASCII fields for validity. The router kept smoothutf8 for Chinese text. |
-| [Routed literal search](../docs/samples/routing/) | Zuse | **1.144–1.157×** | daachorse 5.1.0 | Reuse 16 patterns across short records when only a yes or no is needed. |
+| [Routed UTF-8 validation](../docs/benchmarks/routing/) | Zuse | **1.324–1.383×** | smoothutf8 0.2.3 | Check short ASCII fields for validity. The router kept smoothutf8 for Chinese text. |
+| [Routed literal search](../docs/benchmarks/routing/) | Zuse | **1.144–1.157×** | daachorse 5.1.0 | Reuse 16 patterns across short records when only a yes or no is needed. |
 | [zio](zio/) | Zuse | **1.98–2.03× vs Rust, 1.06× vs bstr** | Rust BufRead::read_until and bstr 1.14.0 on five warm files | Read lines with a known size limit when a record can span buffers or a read can block partway through. |
 
-![Crates](../art/crates.svg)
+![Crates](../docs/art/crates.svg)
 
 | Module | Origin | Measured result | Baseline | When to use it |
 |:--|:--|:--|:--|:--|
@@ -39,7 +39,7 @@ Open a module for setup instructions. See [zmap](zmap/) for the optional string 
 | [hashbrown](hashbrown/) | Third-party | **2.42–3.10×** | Rust HashMap::entry with owned strings on repeated keys | Use entry_ref when counting recurring string keys in an owned map. Compare a borrowed Rust lookup before adding a dependency. |
 | [zstd](zstd/) | Third-party | **3.46–3.50× · full-frame decoding** | zstd 0.14.5 vs ruzstd 0.9.1 on five identical Zstandard frames, Apple Silicon | Test zstd when decoding many small Zstandard frames and native dependencies are acceptable. Keep ruzstd when pure Rust is required. |
 
-![Systems](../art/systems.svg)
+![Systems](../docs/art/systems.svg)
 
 | Module | Origin | Measured result | Baseline | When to use it |
 |:--|:--|:--|:--|:--|

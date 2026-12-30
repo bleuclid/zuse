@@ -148,7 +148,7 @@ Resume using the same engine and state directory. Use `profile` to retry an inte
 
 ## Try two real cycles
 
-From the Zuse root run `cargo build --release --locked --manifest-path engine/Cargo.toml --bins --examples && engine/target/release/examples/cycles ../zuse-demo` with a new directory. This [offline example](samples/cycles/demo.rs) creates a tiny Git project, measures two statistics stages and uses scripted workers to replace full sorting for the most expensive stage first. Check `../zuse-demo/run/state.json` for the observed order, raw pairs and final decision. The measurements include startup and input generation. The example needs Git and Rust on macOS or Linux. It tests orchestration without contacting an AI provider. Timing and the number of accepted changes vary by machine.
+From the Zuse root run `cargo build --release --locked --manifest-path engine/Cargo.toml --bins --examples && engine/target/release/examples/cycles ../zuse-demo` with a new directory. This [offline example](benchmarks/cycles/demo.rs) creates a tiny Git project, measures two statistics stages and uses scripted workers to replace full sorting for the most expensive stage first. Check `../zuse-demo/run/state.json` for the observed order, raw pairs and final decision. The measurements include startup and input generation. The example needs Git and Rust on macOS or Linux. It tests orchestration without contacting an AI provider. Timing and the number of accepted changes vary by machine.
 
 
 ## Early rejection

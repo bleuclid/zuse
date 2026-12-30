@@ -11,7 +11,7 @@ Run `cargo run --release --quiet --locked --manifest-path engine/Cargo.toml -- r
 - Confirm the actual dependency resolution, target and required semantics. The digest cannot inspect the application's Cargo overrides or features. Preserve calls requiring a concrete serde_json error, nondefault parsing behavior or incompatible borrowing. For other platforms or modified backends, verify that configuration separately.
 - Always compare output, invalid input handling, release performance, memory and relevant latency on the actual project and an independent input. Follow the [release criteria](../OPTIMIZE.md#release-criteria). A matching digest authorizes a trial only.
 
-The stable Apple silicon rerun also passed 97 upstream documentation tests. The [typed expense record test](../tests/typed_json.rs) compares against stock across 91,974 cases including truncated records, single-byte mutations, escaped strings, borrowed fields, numeric limits and malformed UTF-8. These checks apply to the archived serde_json 1.0.157 backend with both Zuse patches.
+The stable Apple silicon rerun also passed 97 upstream documentation tests. The [typed expense record test](../zuse-toolkit/tests/typed_json.rs) compares against stock across 91,974 cases including truncated records, single-byte mutations, escaped strings, borrowed fields, numeric limits and malformed UTF-8. These checks apply to the archived serde_json 1.0.157 backend with both Zuse patches.
 
 ## Public feature benchmark
 
@@ -61,17 +61,17 @@ The new unchecked string conversion requires every borrowed byte to be ASCII. Th
 
 - **Linux x86-64** compared stock, the scanner alone, both patches and an instrumented build. All 2,097,152 scanner cases matched on decoded strings, raw bytes and skipped strings. The same 266,752 API cases ran under two feature sets, giving 2,630,656 case executions including the scanner. Checks covered malformed UTF-8, all 65,536 Unicode escape values, invalid surrogates, errors, offsets and strings up to 1 MiB. The instrumented build checked the new ASCII precondition 2,579,466 times without failure.
 - **Apple silicon** passed 147 upstream tests with defaults and 167 with all features. The nightly-only compile-fail test was skipped in each stable run. The allocation-only library build passed. An independent scanner check on this 64-bit host exercised both 32-bit and 64-bit arithmetic across 50,980,864 strict cases and 17,426,432 raw cases. The workload includes overlapping inputs.
-- The [stream test](samples/typed/stream.rs) compared typed records, borrowed raw values and parsed JSON values over 60,027 prefixes of 816 streams in two feature configurations. All 360,162 comparisons matched, including byte offsets, errors and borrowed versus owned titles.
-- [Miri](samples/typed/miri.rs) with strict provenance reported no undefined behavior in 846 selected parses on Linux x86-64 using nightly f80689d74. These checks cover borrowed strings, invalid bytes, escapes and boundaries. Native 32-bit and big-endian targets remain untested. Finite tests cannot establish safety for every input.
+- The [stream test](benchmarks/typed/stream.rs) compared typed records, borrowed raw values and parsed JSON values over 60,027 prefixes of 816 streams in two feature configurations. All 360,162 comparisons matched, including byte offsets, errors and borrowed versus owned titles.
+- [Miri](benchmarks/typed/miri.rs) with strict provenance reported no undefined behavior in 846 selected parses on Linux x86-64 using nightly f80689d74. These checks cover borrowed strings, invalid bytes, escapes and boundaries. Native 32-bit and big-endian targets remain untested. Finite tests cannot establish safety for every input.
 
 ## Repeat the upstream, stream and Miri checks
 
-From the repository root on a Unix system, run the following commands. The [verification command](../scripts/check_typed_json.rs) checks the crate archive and final patched source hashes, compares the bundled Rust sources, build script and licenses against the patched archive, then builds in a new temporary directory. It leaves the files there for inspection. It needs shasum or sha256sum, tar, Git and Cargo. The optional second run needs nightly with Miri and rust-src.
+From the repository root on a Unix system, run the following commands. The [verification command](../tools/check_typed_json.rs) checks the crate archive and final patched source hashes, compares the bundled Rust sources, build script and licenses against the patched archive, then builds in a new temporary directory. It leaves the files there for inspection. It needs shasum or sha256sum, tar, Git and Cargo. The optional second run needs nightly with Miri and rust-src.
 
 ```sh
 cargo fetch --locked
-cargo run --locked --manifest-path scripts/Cargo.toml -- check-typed-json
-ZUSE_JSON_MIRI=1 cargo run --locked --manifest-path scripts/Cargo.toml -- check-typed-json
+cargo run --locked --manifest-path tools/Cargo.toml -- check-typed-json
+ZUSE_JSON_MIRI=1 cargo run --locked --manifest-path tools/Cargo.toml -- check-typed-json
 ```
 
 The command accepts the path to the 1.0.157 crate archive as its first argument if it is outside the standard Cargo cache. The larger scanner and differential campaigns used separate research harnesses.

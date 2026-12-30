@@ -1,0 +1,128 @@
+[
+  [
+    "Zuse Engine",
+    [
+      [
+        "Optional feedback",
+        "docs/FEEDBACK.md"
+      ],
+      [
+        "Rust supervisor, research, routing and tests",
+        "engine/src/ engine/examples/ engine/Cargo.* engine/README.md"
+      ],
+      [
+        "Agent workflow",
+        "OPTIMIZE.md docs/ENGINE.md"
+      ],
+      [
+        "Workload matching",
+        "engine/optimizations.json docs/ROUTER.md"
+      ],
+      [
+        "MCP service and client",
+        "mcp/"
+      ]
+    ]
+  ],
+  [
+    "Zuse Toolkit",
+    [
+      [
+        "Library and example",
+        "Cargo.toml Cargo.lock zuse-toolkit/src/lib.rs zuse-toolkit/examples/ docs/USAGE.md"
+      ],
+      [
+        "Build profiles and selection",
+        "zuse-toolkit/zbuild/ zuse-toolkit/profiles/ zuse-toolkit/src/bin/"
+      ],
+      [
+        "Runtime routing and calibration",
+        "docs/ROUTING.md zuse-toolkit/src/route.rs zuse-toolkit/src/routing.rs"
+      ],
+      [
+        "Sorting and statistics",
+        "zuse-toolkit/zsort/ zuse-toolkit/zstats/ zuse-toolkit/src/sort.rs zuse-toolkit/src/stats.rs zuse-toolkit/src/zstats.rs zuse-toolkit/src/bytesort_candidate.rs"
+      ],
+      [
+        "Text, search and formatting",
+        "zuse-toolkit/ztext/ zuse-toolkit/src/text.rs zuse-toolkit/src/itoa.rs zuse-toolkit/src/find.rs zuse-toolkit/src/decimal_candidate.rs zuse-toolkit/src/search_candidate.rs zuse-toolkit/src/utf8_candidate.rs"
+      ],
+      [
+        "Line reading and aggregation",
+        "zuse-toolkit/zio/ zuse-toolkit/zmap/"
+      ],
+      [
+        "Parsing and matching",
+        "zuse-toolkit/zjson/ docs/TYPED-JSON.md zuse-toolkit/zpeg/ zuse-toolkit/zglob/ zuse-toolkit/src/zglob.rs"
+      ],
+      [
+        "Unicode, tokenization and embeddings",
+        "zuse-toolkit/zunicode/ zuse-toolkit/ztoken/ zuse-toolkit/src/ztoken.rs zuse-toolkit/zembed/"
+      ],
+      [
+        "Compression and image decoding",
+        "zuse-toolkit/zminiz/ zuse-toolkit/src/zimage.rs"
+      ],
+      [
+        "Buffers and application integrations",
+        "zuse-toolkit/zsystem/ zuse-toolkit/src/zsystem.rs zuse-toolkit/zweb/ zuse-toolkit/zasync/"
+      ]
+    ]
+  ],
+  [
+    "Third-party options",
+    [
+      [
+        "Released libraries and guidance",
+        "zuse-toolkit/bytes/ zuse-toolkit/hashbrown/ zuse-toolkit/mimalloc/ zuse-toolkit/zstd/ docs/CHOICES.md"
+      ]
+    ]
+  ],
+  [
+    "Benchmark evidence",
+    [
+      [
+        "Engine comparison and README graph",
+        "docs/benchmarks/zuse-engine/"
+      ],
+      [
+        "Catalog and routing evidence",
+        "docs/BASELINES.md docs/COVERAGE.md docs/benchmarks/router/ docs/benchmarks/routing/ docs/benchmarks/phase-*/ docs/benchmarks/run_support.rs tools/suite.rs"
+      ],
+      [
+        "Engine and tuner demos",
+        "docs/benchmarks/cycles/ docs/benchmarks/record-reuse/"
+      ]
+    ]
+  ],
+  [
+    "Verification and release",
+    [
+      [
+        "Shared tests and fixtures",
+        "zuse-toolkit/tests/ docs/benchmarks/typed/ docs/bases.tsv"
+      ],
+      [
+        "Checks and packaging",
+        "docs/VERIFY.md docs/RELEASE.md tools/audit.rs tools/check*.rs tools/package_source.rs tools/verify_release.rs tools/maintain.rs tools/Cargo.toml tools/Cargo.lock"
+      ]
+    ]
+  ],
+  [
+    "Project documentation",
+    [
+      [
+        "Navigation and inventory",
+        "README.md zuse-toolkit/README.md docs/INDEX.md docs/FILES.md tools/inventory.rs tools/inventory.json tools/modules.json"
+      ],
+      [
+        "Artwork and preview",
+        "docs/art/ tools/art.rs tools/preview.rs"
+      ],
+      [
+        "Contribution, licensing and Git",
+        "AGENTS.md CONTRIBUTING.md LICENSE NOTICE.md .gitignore .gitattributes"
+      ]
+    ]
+  ]
+]

@@ -1,6 +1,6 @@
 <picture>
-  <source media="(prefers-reduced-motion: no-preference)" srcset="art/zuse-motion.svg?v=mono">
-  <img src="art/zuse.svg?v=mono" width="100%" alt="Zuse — Rust performance toolkit">
+  <source media="(prefers-reduced-motion: no-preference)" srcset="docs/art/zuse-motion.svg?v=mono">
+  <img src="docs/art/zuse.svg?v=mono" width="100%" alt="Zuse — Rust performance toolkit">
 </picture>
 
 **Zuse helps coding agents optimize Rust applications.** Zuse Engine profiles your code, tests one change at a time and keeps improvements that pass your tests and repeat on a second input. You can also use the Rust toolkit directly.
@@ -10,10 +10,10 @@
 Across 61 tasks on Apple Silicon, Zuse Engine reached **3.70×** the original speed after ten rounds. Repeating “optimize this Rust code” reached **2.83×**. Both are geometric means on synthetic workloads.
 
 <p align="center">
-  <img src="art/rounds.svg?v=mono" width="100%" alt="Speedup over the original code across 61 tasks. Zuse rose from 2.00× in round one to 3.70× in round ten. Plain prompting rose from 1.71× to 2.83×.">
+  <img src="docs/art/rounds.svg?v=mono" width="100%" alt="Speedup over the original code across 61 tasks. Zuse rose from 2.00× in round one to 3.70× in round ten. Plain prompting rose from 1.71× to 2.83×.">
 </p>
 
-In a separate final comparison on held-out inputs, **Zuse Engine was 30.7% faster than plain prompting** (1.307× geometric mean). It won **58 of 63** tasks. Two tasks had valid final builds but lacked valid builds in earlier rounds. [See the benchmark method and data](docs/samples/zuse-engine/).
+In a separate final comparison on held-out inputs, **Zuse Engine was 30.7% faster than plain prompting** (1.307× geometric mean). It won **58 of 63** tasks. Two tasks had valid final builds but lacked valid builds in earlier rounds. [See the benchmark method and data](docs/benchmarks/zuse-engine/).
 
 ### <ins>Optimize your Rust project</ins>
 
@@ -32,8 +32,8 @@ The agent needs terminal access, Git and Rust 1.88 or newer. It returns before-a
 ### <ins>How Zuse Engine works</ins>
 
 <picture>
-  <source media="(prefers-reduced-motion: no-preference)" srcset="art/workflow-tree-motion.svg?v=mono">
-  <img src="art/workflow-tree.svg?v=mono" width="100%" alt="Zuse Engine profiles the application, consults MCP and the toolkit, benchmarks candidates against the fastest verified build, then profiles again.">
+  <source media="(prefers-reduced-motion: no-preference)" srcset="docs/art/workflow-tree-motion.svg?v=mono">
+  <img src="docs/art/workflow-tree.svg?v=mono" width="100%" alt="Zuse Engine profiles the application, consults MCP and the toolkit, benchmarks candidates against the fastest verified build, then profiles again.">
 </picture>
 
 Each round starts with the current bottleneck. The agent can search **420,684 indexed crates**, try a toolkit implementation or write a project-specific change. After testing, it profiles the fastest verified build to decide what to try next.
@@ -43,24 +43,24 @@ Each round starts with the current bottleneck. The agent can search **420,684 in
 These results measure individual operations. Each row names the baseline and the workload tested. **Zuse patch** means the measurement requires changes to an upstream dependency. [Check which code to use](docs/USAGE.md#match-a-benchmark-to-the-code) before enabling a feature.
 
 <picture>
-  <source media="(prefers-reduced-motion: no-preference)" srcset="art/algorithms-motion.svg?v=mono">
-  <img src="art/algorithms.svg?v=mono" width="100%" alt="Algorithms">
+  <source media="(prefers-reduced-motion: no-preference)" srcset="docs/art/algorithms-motion.svg?v=mono">
+  <img src="docs/art/algorithms.svg?v=mono" width="100%" alt="Algorithms">
 </picture>
 
 | Module | Origin | Measured result | Baseline | When to use it |
 |:--|:--|:--|:--|:--|
 | [zsort](zuse-toolkit/zsort/) | Zuse | **6.22–6.23×** | Rust sort_by_key on random keys | Select a small, ordered page from a large collection when ties must keep their input order. Heavy duplication can erase the gain. |
-| [Routed byte sort](docs/samples/routing/) | Zuse | **3.909–3.954×** | voracious_radix_sort 2.1.12 | Sort 83-byte rows with repeated runs of 11 equal bytes. The router kept the control for 12-byte rows. |
+| [Routed byte sort](docs/benchmarks/routing/) | Zuse | **3.909–3.954×** | voracious_radix_sort 2.1.12 | Sort 83-byte rows with repeated runs of 11 equal bytes. The router kept the control for 12-byte rows. |
 | [zstats](zuse-toolkit/zstats/) | Zuse | **1.119–1.144× · three percentiles** | Rust select_nth_unstable, median first | Compute p50, p95 and p99 together when you need a few exact percentiles from the same sample. |
 | [zstats](zuse-toolkit/zstats/#when-counting-wins) | Zuse | **13.45–13.77× · 128 narrow-range ranks on Mac** | Rust sort_unstable on a copy of the full input | Count values when you need many exact percentiles and the integers span a narrow range. |
 | [ztext](zuse-toolkit/ztext/) | Zuse patch | **3.227×** | heck 0.5.0, Python identifiers | Convert large batches of identifiers between naming conventions when case conversion dominates processing time. |
-| [Routed UTF-8 validation](docs/samples/routing/) | Zuse | **1.324–1.383×** | smoothutf8 0.2.3 | Check short ASCII fields for validity. The router kept smoothutf8 for Chinese text. |
-| [Routed literal search](docs/samples/routing/) | Zuse | **1.144–1.157×** | daachorse 5.1.0 | Reuse 16 patterns across short records when only a yes or no is needed. |
+| [Routed UTF-8 validation](docs/benchmarks/routing/) | Zuse | **1.324–1.383×** | smoothutf8 0.2.3 | Check short ASCII fields for validity. The router kept smoothutf8 for Chinese text. |
+| [Routed literal search](docs/benchmarks/routing/) | Zuse | **1.144–1.157×** | daachorse 5.1.0 | Reuse 16 patterns across short records when only a yes or no is needed. |
 | [zio](zuse-toolkit/zio/) | Zuse | **1.98–2.03× vs Rust, 1.06× vs bstr** | Rust BufRead::read_until and bstr 1.14.0 on five warm files | Read lines with a known size limit when a record can span buffers or a read can block partway through. |
 
 <picture>
-  <source media="(prefers-reduced-motion: no-preference)" srcset="art/crates-motion.svg?v=mono">
-  <img src="art/crates.svg?v=mono" width="100%" alt="Crates">
+  <source media="(prefers-reduced-motion: no-preference)" srcset="docs/art/crates-motion.svg?v=mono">
+  <img src="docs/art/crates.svg?v=mono" width="100%" alt="Crates">
 </picture>
 
 | Module | Origin | Measured result | Baseline | When to use it |
@@ -74,8 +74,8 @@ These results measure individual operations. Each row names the baseline and the
 | [zembed](zuse-toolkit/zembed/) | Zuse patch | **1.371× short prose, 1.483× paragraphs** | Hugging Face TEI 1.10.1, MiniLM CPU inference | Pack short CPU embedding requests when they vary in length and padding wastes computation. |
 
 <picture>
-  <source media="(prefers-reduced-motion: no-preference)" srcset="art/systems-motion.svg?v=mono">
-  <img src="art/systems.svg?v=mono" width="100%" alt="Systems">
+  <source media="(prefers-reduced-motion: no-preference)" srcset="docs/art/systems-motion.svg?v=mono">
+  <img src="docs/art/systems.svg?v=mono" width="100%" alt="Systems">
 </picture>
 
 | Module | Origin | Measured result | Baseline | When to use it |

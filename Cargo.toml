@@ -9,22 +9,25 @@ repository = "https://github.com/bleuclid/zuse"
 documentation = "https://github.com/bleuclid/zuse/blob/main/docs/USAGE.md"
 description = "Research preview of Zuse Rust performance utilities"
 include = [
-    "/src/**",
-    "/examples/combined.rs",
+    "/zuse-toolkit/src/**",
+    "/zuse-toolkit/examples/combined.rs",
     "/zuse-toolkit/zjson/pointer.rs",
     "/zuse-toolkit/zjson/check_pointer.rs",
     "/zuse-toolkit/zjson/bench.rs",
-    "/tests/**",
-    "/profiles/**",
+    "/zuse-toolkit/tests/**",
+    "/zuse-toolkit/profiles/**",
     "/README.md",
     "/LICENSE",
     "/NOTICE.md",
     "/docs/USAGE.md",
     "/docs/ROUTING.md",
     "/OPTIMIZE.md",
-    "/art/*.svg",
+    "/docs/art/*.svg",
     "/Cargo.toml",
 ]
+
+[lib]
+path = "zuse-toolkit/src/lib.rs"
 
 [dependencies]
 globset = { version = "=0.4.22", optional = true }
@@ -72,7 +75,7 @@ tuner = ["dep:serde_json"]
 
 [[bin]]
 name = "cargo-zuse"
-path = "src/bin/cargo-zuse.rs"
+path = "zuse-toolkit/src/bin/cargo-zuse.rs"
 required-features = ["tuner"]
 
 [[test]]
@@ -87,4 +90,37 @@ required-features = ["zjson"]
 
 [[example]]
 name = "combined"
+path = "zuse-toolkit/examples/combined.rs"
 required-features = ["zmap", "zstats", "ztext", "zsort"]
+
+[[test]]
+name = "build_select"
+path = "zuse-toolkit/tests/build_select.rs"
+
+[[test]]
+name = "bundles"
+path = "zuse-toolkit/tests/bundles.rs"
+
+[[test]]
+name = "consolidation"
+path = "zuse-toolkit/tests/consolidation.rs"
+
+[[test]]
+name = "parity"
+path = "zuse-toolkit/tests/parity.rs"
+
+[[test]]
+name = "phase_two"
+path = "zuse-toolkit/tests/phase_two.rs"
+
+[[test]]
+name = "rank_regression"
+path = "zuse-toolkit/tests/rank_regression.rs"
+
+[[test]]
+name = "routing"
+path = "zuse-toolkit/tests/routing.rs"
+
+[[test]]
+name = "typed_json"
+path = "zuse-toolkit/tests/typed_json.rs"

@@ -23,7 +23,17 @@ pub fn candidates(root: &Path, hotspot: &V, files: Option<&[String]>) -> Result<
     if let Some(files) = files {
         paths.extend(files.iter().map(PathBuf::from));
     } else {
-        let src = root.join("src");
+        // Zuse declares a custom library path in its root Cargo manifest.
+        let src = if !root.join("src").exists()
+            && root
+                .join("zuse-toolkit")
+                .symlink_metadata()
+                .is_ok_and(|m| m.is_dir())
+        {
+            root.join("zuse-toolkit/src")
+        } else {
+            root.join("src")
+        };
         if src.symlink_metadata().is_ok_and(|m| m.is_dir()) {
             scan::list(&root, &src, &mut paths)?;
             paths.sort();

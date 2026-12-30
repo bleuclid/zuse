@@ -53,8 +53,8 @@ struct Samples {
 pub(super) fn profiles() -> Result<V> {
     let mut groups = BTreeMap::<String, Samples>::new();
     for (run, text) in [
-        include_str!("../../docs/samples/phase-three/results.csv"),
-        include_str!("../../docs/samples/phase-three/repeat/results.csv"),
+        include_str!("../../docs/benchmarks/phase-three/results.csv"),
+        include_str!("../../docs/benchmarks/phase-three/repeat/results.csv"),
     ]
     .iter()
     .enumerate()

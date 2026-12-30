@@ -1,4 +1,4 @@
-![Crates](../../art/crates.svg)
+![Crates](../../docs/art/crates.svg)
 
 # zembed · CPU embeddings
 

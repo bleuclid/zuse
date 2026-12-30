@@ -26,3 +26,14 @@ fn toolkit_without_operation() -> Result<()> {
     assert!(!INSTRUCTION.is_empty());
     Ok(())
 }
+
+#[test]
+fn toolkit_scans_reorganized_library() -> Result<()> {
+    let d = tempfile::tempdir()?;
+    let src = d.path().join("zuse-toolkit/src");
+    fs::create_dir_all(&src)?;
+    fs::write(src.join("lib.rs"), "v.truncate(5);")?;
+    let hits = candidates(d.path(), &V::Null, None)?;
+    assert_eq!(hits[0]["location"], "zuse-toolkit/src/lib.rs:1");
+    Ok(())
+}

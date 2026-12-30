@@ -40,13 +40,13 @@ From a fresh checkout, try the included record formatter. These commands for mac
   run="$(mktemp -d)"
   cargo install --path . --locked --features tuner --bin cargo-zuse --root "$run/tool"
   export PATH="$run/tool/bin:$PATH"
-  cd docs/samples/record-reuse
+  cd docs/benchmarks/record-reuse
   cargo zuse select --bin record-reuse --candidate reuse \
     --out "$run/results" --confirm-arg confirm -- screen
 )
 ```
 
-Look for **Selected candidate-1** or **Selected baseline**. The first means buffer reuse won twice. The second keeps the original implementation. Either outcome is valid. The tool prints the measured binary and report paths. A changed output or failed job stops selection. [Read the example](samples/record-reuse/).
+Look for **Selected candidate-1** or **Selected baseline**. The first means buffer reuse won twice. The second keeps the original implementation. Either outcome is valid. The tool prints the measured binary and report paths. A changed output or failed job stops selection. [Read the example](benchmarks/record-reuse/).
 
 ## Match a benchmark to the code
 
@@ -74,11 +74,11 @@ Run engine commands from Zuse. Run installed Cargo commands from your target pro
 
 ## Intelligent routing
 
-Prefer build-time selection for stable workloads. For batches that change over time, the root API [Route::calibrate](../src/route.rs) compares two supplied functions on each of your calibration batches. Use the [routing guide and Rust example](ROUTING.md) to enable the four built-in batch routes. Profile recommendations work without installing the library.
+Prefer build-time selection for stable workloads. For batches that change over time, the root API [Route::calibrate](../zuse-toolkit/src/route.rs) compares two supplied functions on each of your calibration batches. Use the [routing guide and Rust example](ROUTING.md) to enable the four built-in batch routes. Profile recommendations work without installing the library.
 
 ## Which code runs?
 
-The [Crate Map](ROUTER.md) lists each implementation and its baseline. A Zuse feature can expose an upstream dependency unchanged. For example, `zbase64` calls base64-simd and `zlz4` calls lz4_flex. The native [lz4 comparison](samples/router/lz4-paired/) uses a separate dependency. Zuse supplies the page and rank selectors, the JSON lookup helper and record buffers. The typed JSON parser uses a patched serde_json backend.
+The [Crate Map](ROUTER.md) lists each implementation and its baseline. A Zuse feature can expose an upstream dependency unchanged. For example, `zbase64` calls base64-simd and `zlz4` calls lz4_flex. The native [lz4 comparison](benchmarks/router/lz4-paired/) uses a separate dependency. Zuse supplies the page and rank selectors, the JSON lookup helper and record buffers. The typed JSON parser uses a patched serde_json backend.
 
 ## Optional crate bundles
 
@@ -103,12 +103,12 @@ zuse = { path = "../zuse", features = ["ztext", "zio", "zsort"] }
 | `zmap` | `sum_by_key`, `aggregate`, `aggregate_borrowed` | Sum u64 values by string with checked overflow or combine values with custom callbacks. |
 | `zutf8` | `verify`, `from_utf8` | Compare smoothutf8 for boolean checks and simdutf8 for complete buffers with error positions. Keep standard Rust for small or frequently invalid data when it wins. |
 | `zbase64`, `zlz4` | `zcompress::base64`, `zcompress::lz4` | Use base64-simd and lz4_flex raw blocks. Enable both with `zcompress`. Preserve alphabet, padding, output bounds and frame format. |
-| `zsystem` | `ResponseBuffer`, [RecordBuffers and increment](samples/record-reuse/) | Reuse byte or record buffers and count recurring keys. Oversized capacity is released on the next write. No global allocator change or secure erasure. |
+| `zsystem` | `ResponseBuffer`, [RecordBuffers and increment](benchmarks/record-reuse/) | Reuse byte or record buffers and count recurring keys. Oversized capacity is released on the next write. No global allocator change or secure erasure. |
 | `zjson`, `zjson-parse` | `resolve`, `resolve_mut`, `zjson_parse::from_slice` | Enable the paths for dynamic lookup and typed parsing independently. See the compatibility details below. |
 
 ### Percentiles and top rows together
 
-Enable `zstats` and call the combined method when both answers use the same read-only u32 slice. Its second output contains original row indices with stable ties. A missing sample for a requested percentile or a percentage above 100 returns `None`. The limit is clipped. [Measurements and limits](samples/phase-two/).
+Enable `zstats` and call the combined method when both answers use the same read-only u32 slice. Its second output contains original row indices with stable ties. A missing sample for a requested percentile or a percentage above 100 returns `None`. The limit is clipped. [Measurements and limits](benchmarks/phase-two/).
 
 ```rust
 let (p, rows) = zuse::zstats::percentiles_with_top(&[40, 90, 90, 20], &[50, 95], 2).unwrap();
@@ -188,7 +188,7 @@ zuse::sort::by_u64(&mut rows, |r| r.0);
 assert_eq!(rows[1], (3, "a"));
 ```
 
-Use `cargo test --locked --release` here. To try whole-program optimization in a consumer, pass `--config /path/to/package/profiles/lto.toml` to Cargo before `build --release`. Measure build time, memory and runtime for your application. The profile leaves CPU targeting alone.
+Use `cargo test --locked --release` here. To try whole-program optimization in a consumer, pass `--config /path/to/package/zuse-toolkit/profiles/lto.toml` to Cargo before `build --release`. Measure build time, memory and runtime for your application. The profile leaves CPU targeting alone.
 
 ## Optional typed JSON parsing
 
@@ -293,7 +293,7 @@ Run the library tests with `cargo test --release --locked --all-features`.
 <details>
 <summary>Experimental sort, UTF-8, formatting and search APIs</summary>
 
-The Cargo feature `phase3` exposes both [calibrated routes](ROUTING.md) and the four direct functions below. Existing calls stay unchanged. See [controls, recorded losses and raw timings](samples/phase-three/).
+The Cargo feature `phase3` exposes both [calibrated routes](ROUTING.md) and the four direct functions below. Existing calls stay unchanged. See [controls, recorded losses and raw timings](benchmarks/phase-three/).
 
 ```rust
 use zuse::phase3::{append_sorted_bytes, append_u32_lines, verify_field, AdaptiveSet};

@@ -1,4 +1,4 @@
-![Algorithms](../../art/algorithms.svg)
+![Algorithms](../../docs/art/algorithms.svg)
 
 # zmap · String aggregation
 

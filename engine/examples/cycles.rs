@@ -1,5 +1,5 @@
 //! Run Zuse Engine on a deterministic fixture. This worker only edits the demo.
-#[path = "../../docs/samples/cycles/demo.rs"]
+#[path = "../../docs/benchmarks/cycles/demo.rs"]
 mod demo;
 use serde_json::{json, Value};
 use std::{env, error::Error, fs, path::Path, process::Command};
@@ -40,11 +40,11 @@ fn main() -> Result<()> {
     fs::create_dir_all(app.join("src"))?;
     fs::write(
         app.join("src/main.rs"),
-        include_str!("../../docs/samples/cycles/main.rs"),
+        include_str!("../../docs/benchmarks/cycles/main.rs"),
     )?;
     fs::write(
         app.join("src/stats.rs"),
-        include_str!("../../docs/samples/cycles/stats.rs"),
+        include_str!("../../docs/benchmarks/cycles/stats.rs"),
     )?;
     fs::write(
         app.join("Cargo.toml"),
