@@ -1,0 +1,24 @@
+<defs>
+<clipPath id="face">
+<path d="M0 0H295V58L103 225H295V294H0V234L190 69H0Z"/>
+</clipPath>
+</defs>
+<g transform="translate(572.5 92) scale(1.0230125523012552)" fill="#0c0c0e">
+<path transform="translate(0 0)" d="M0 0H108V24L40 105H108V132H0V108L68 27H0Z"/>
+<path transform="translate(125 0)" d="M0 0H31V92Q31 106 46 106H61Q76 106 76 92V0H107V93Q107 132 65 132H42Q0 132 0 93Z"/>
+<path transform="translate(250 0)" d="M0 38Q0 0 40 0H105V27H43Q31 27 31 38Q31 48 44 50L74 55Q108 60 108 93Q108 132 68 132H2V105H65Q77 105 77 94Q77 84 65 82L34 77Q0 71 0 38Z"/>
+<path transform="translate(375 0)" d="M0 0H103V27H31V52H97V79H31V105H103V132H0Z"/>
+</g>
+<text text-anchor="middle" textLength="493" lengthAdjust="spacingAndGlyphs" x="817" y="280" font-family="RobotoMono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#101112" font-size="31" letter-spacing="0.25">Rust Performance Toolkit</text>
+<g transform="translate(88 64) scale(1 .92)">
+<path d="M0 0H295V58L103 225H295V294H0V234L190 69H0Z" transform="translate(70 28)" fill="#f7f7f7" stroke="#111111" stroke-width="1.25"/>
+<path d="M0 0H295V58L103 225H295V294H0V234L190 69H0Z" transform="translate(60 24)" fill="#f7f7f7" stroke="#6e6d6c" stroke-width="1.25"/>
+<path d="M0 0H295V58L103 225H295V294H0V234L190 69H0Z" transform="translate(50 20)" fill="#f7f7f7" stroke="#6e6d6c" stroke-width="1.25"/>
+<path d="M0 0H295V58L103 225H295V294H0V234L190 69H0Z" transform="translate(40 16)" fill="#f7f7f7" stroke="#6e6d6c" stroke-width="1.25"/>
+<path d="M0 0H295V58L103 225H295V294H0V234L190 69H0Z" transform="translate(30 12)" fill="#f7f7f7" stroke="#6e6d6c" stroke-width="1.25"/>
+<path d="M0 0H295V58L103 225H295V294H0V234L190 69H0Z" transform="translate(20 8)" fill="#f7f7f7" stroke="#6e6d6c" stroke-width="1.25"/>
+<path d="M0 0H295V58L103 225H295V294H0V234L190 69H0Z" transform="translate(10 4)" fill="#f7f7f7" stroke="#6e6d6c" stroke-width="1.25"/>
+<path d="M0 0H295V58L103 225H295V294H0V234L190 69H0Z" fill="#efefef" stroke="#111111" stroke-width="1.5"/>
+<g clip-path="url(#face)">@FACE@</g>
+</g>
+<g transform="translate(1061.5 306.815) scale(-1 1)">@STRIP@</g>

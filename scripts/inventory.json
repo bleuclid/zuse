@@ -1,0 +1,172 @@
+[
+  [
+    "Zuse Engine",
+    [
+      [
+        "Optional feedback",
+        "docs/FEEDBACK.md"
+      ],
+      [
+        "Rust supervisor, research, routing and tests",
+        "engine/src/ engine/examples/ engine/Cargo.* engine/README.md engine/catalog-cycle.json engine/measurements.json engine/self-report.json"
+      ],
+      [
+        "Agent workflow",
+        "OPTIMIZE.md docs/ENGINE.md"
+      ],
+      [
+        "Workload matching",
+        "engine/optimizations.json docs/ROUTER.md"
+      ],
+      [
+        "MCP service and client",
+        "mcp/"
+      ]
+    ]
+  ],
+  [
+    "Zuse Toolkit",
+    [
+      [
+        "Library and example",
+        "Cargo.toml Cargo.lock src/lib.rs examples/ docs/USAGE.md"
+      ],
+      [
+        "Build profiles and selection",
+        "zuse-toolkit/zbuild/ profiles/ src/bin/"
+      ],
+      [
+        "Runtime routing and calibration",
+        "docs/ROUTING.md src/route.rs src/routing.rs"
+      ],
+      [
+        "Sorting and statistics",
+        "zuse-toolkit/zsort/ zuse-toolkit/zstats/ src/sort.rs src/stats.rs src/zstats.rs src/bytesort_candidate.rs"
+      ],
+      [
+        "Text, search and formatting",
+        "zuse-toolkit/ztext/ src/text.rs src/itoa.rs src/find.rs src/decimal_candidate.rs src/search_candidate.rs src/utf8_candidate.rs"
+      ],
+      [
+        "Line reading and aggregation",
+        "zuse-toolkit/zio/ zuse-toolkit/zmap/"
+      ],
+      [
+        "Parsing and matching",
+        "zuse-toolkit/zjson/ docs/TYPED-JSON.md zuse-toolkit/zpeg/ zuse-toolkit/zglob/ src/zglob.rs"
+      ],
+      [
+        "Unicode, tokenization and embeddings",
+        "zuse-toolkit/zunicode/ zuse-toolkit/ztoken/ src/ztoken.rs zuse-toolkit/zembed/"
+      ],
+      [
+        "Compression and image decoding",
+        "zuse-toolkit/zminiz/ src/zimage.rs"
+      ],
+      [
+        "Buffers and application integrations",
+        "zuse-toolkit/zsystem/ src/zsystem.rs zuse-toolkit/zweb/ zuse-toolkit/zasync/"
+      ]
+    ]
+  ],
+  [
+    "Third-party options",
+    [
+      [
+        "Released libraries and guidance",
+        "zuse-toolkit/bytes/ zuse-toolkit/hashbrown/ zuse-toolkit/mimalloc/ zuse-toolkit/zstd/ docs/CHOICES.md"
+      ]
+    ]
+  ],
+  [
+    "Benchmark evidence",
+    [
+      [
+        "Methodology and comparisons",
+        "docs/BASELINES.md docs/bases.tsv docs/COMBINED.md docs/COVERAGE.md"
+      ],
+      [
+        "Ten rounds and final comparisons",
+        "docs/samples/zuse-engine/"
+      ],
+      [
+        "Cycle demonstration",
+        "docs/samples/cycles/"
+      ],
+      [
+        "Build profiles and selection",
+        "docs/samples/build-select/ docs/samples/clean-ci.csv scripts/profiles.rs"
+      ],
+      [
+        "Six-program studies",
+        "docs/samples/selected-six-*/ docs/samples/routed-six-*/ docs/samples/refresh-*/ scripts/programs.rs scripts/combined.rs scripts/retest.rs"
+      ],
+      [
+        "Earlier application runs",
+        "docs/samples/cat.json docs/samples/hyb.json docs/samples/layout.json docs/samples/num.json docs/samples/run*.json docs/samples/tuned.json docs/samples/selector-pie-*.json"
+      ],
+      [
+        "HTTP and catalog workloads",
+        "docs/samples/catalog-* docs/samples/numeric-* docs/samples/v3-* docs/samples/requests-*.jsonl"
+      ],
+      [
+        "Crate comparisons and routing",
+        "docs/samples/run_support.rs docs/samples/router/ docs/samples/routing/ docs/samples/phase-*/ docs/samples/combined/ docs/samples/coverage/ scripts/coverage.rs scripts/public_baselines.rs"
+      ],
+      [
+        "Sorting and ranks",
+        "docs/samples/j*.txt docs/samples/rank-*.txt docs/samples/latency-*.txt scripts/pages.rs scripts/offset.rs"
+      ],
+      [
+        "JSON",
+        "docs/samples/pointers/ docs/samples/typed/ scripts/pointers.rs scripts/typed_json.rs"
+      ],
+      [
+        "Tokenization and normalization",
+        "docs/samples/bert-*.csv docs/samples/mbert-*.csv docs/samples/minilm-*.csv docs/samples/normalization.json scripts/bert_ids.rs scripts/bert_languages.rs"
+      ],
+      [
+        "Huffman coding",
+        "docs/samples/huffman/ docs/samples/lane.txt scripts/huffman.rs"
+      ],
+      [
+        "Allocation and queue depth",
+        "docs/samples/allocator-three.csv docs/samples/slots/ docs/samples/depth/ docs/samples/steady-*.csv docs/samples/pace-*.csv scripts/allocators.rs scripts/depth.rs scripts/slots.rs"
+      ],
+      [
+        "Record reuse and counting",
+        "docs/samples/compare-reuse*.json docs/samples/counting.json docs/samples/record-reuse/ docs/samples/reuse.txt"
+      ]
+    ]
+  ],
+  [
+    "Verification and release",
+    [
+      [
+        "Shared tests and fixtures",
+        "tests/"
+      ],
+      [
+        "Checks and packaging",
+        "docs/VERIFY.md docs/RELEASE.md scripts/audit.rs scripts/check*.rs scripts/package_source.rs scripts/verify_release.rs scripts/maintain.rs scripts/Cargo.toml scripts/Cargo.lock"
+      ]
+    ]
+  ],
+  [
+    "Project documentation",
+    [
+      [
+        "Navigation and inventory",
+        "README.md zuse-toolkit/README.md docs/INDEX.md docs/FILES.md scripts/inventory.rs scripts/inventory.json scripts/modules.json"
+      ],
+      [
+        "Artwork and preview",
+        "art/ scripts/art.rs scripts/preview.rs"
+      ],
+      [
+        "Contribution, licensing and Git",
+        "AGENTS.md CONTRIBUTING.md LICENSE NOTICE.md .gitignore .gitattributes"
+      ]
+    ]
+  ]
+]

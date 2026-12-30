@@ -1,0 +1,6 @@
+*.patch -text
+*.diff -text
+*.bin binary
+*.svg linguist-generated
+zuse-toolkit/zjson/parser/src/** linguist-vendored -text
+zuse-toolkit/zjson/parser/build.rs linguist-vendored -text

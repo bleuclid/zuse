@@ -1,0 +1,183 @@
+[
+  {
+    "name": "list_operations",
+    "description": "List available Rust operation IDs and titles. Optional public keyword.",
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "find_faster_alternatives",
+    "description": "Look up candidates for an operation ID. Verify locally.",
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "operation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        }
+      },
+      "required": [
+        "operation"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "get_benchmarks",
+    "description": "Get available x86_64 measurements for an exact operation ID.",
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "operation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        }
+      },
+      "required": [
+        "operation"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "search_functions",
+    "description": "Look up selected public signatures by operation ID or keyword. This snapshot is not full registry search.",
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "search_crates",
+    "description": "Find indexed crates by a public name prefix or exact name. Returns up to ten results, indexed version, dependent counts and license.",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "query"
+      ],
+      "properties": {
+        "query": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{2,64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "crate_symbols",
+    "description": "Find a symbol inside one public crate. Results include indexed file, line and a visibility flag. Verify API visibility and version before use.",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "crate"
+      ],
+      "properties": {
+        "crate": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+        },
+        "query": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_:]{1,72}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "feedback_status",
+    "description": "Check Zuse feedback availability without project data.",
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "submit_feedback",
+    "description": "Store a reviewed Zuse contribution privately. Only after explicit user approval for this preview and destination. Use exact arguments from zuse-engine feedback connector. Never send files, logs, credentials or unreviewed source.",
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "consent",
+        "sha256",
+        "preview"
+      ],
+      "properties": {
+        "consent": {
+          "type": "string",
+          "enum": [
+            "reviewed-v1"
+          ]
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "preview": {
+          "type": "string",
+          "description": "Compact reviewed JSON in original field order",
+          "maxLength": 12288
+        }
+      }
+    }
+  }
+]

@@ -1,0 +1,90 @@
+[package]
+license = "MIT"
+name = "zuse"
+version = "0.1.0-alpha.3"
+edition = "2021"
+rust-version = "1.88"
+publish = false
+repository = "https://github.com/bleuclid/zuse"
+documentation = "https://github.com/bleuclid/zuse/blob/main/docs/USAGE.md"
+description = "Research preview of Zuse Rust performance utilities"
+include = [
+    "/src/**",
+    "/examples/combined.rs",
+    "/zuse-toolkit/zjson/pointer.rs",
+    "/zuse-toolkit/zjson/check_pointer.rs",
+    "/zuse-toolkit/zjson/bench.rs",
+    "/tests/**",
+    "/profiles/**",
+    "/README.md",
+    "/LICENSE",
+    "/NOTICE.md",
+    "/docs/USAGE.md",
+    "/docs/ROUTING.md",
+    "/OPTIMIZE.md",
+    "/art/*.svg",
+    "/Cargo.toml",
+]
+
+[dependencies]
+globset = { version = "=0.4.22", optional = true }
+glob = { version = "=0.3.4", optional = true }
+zune-jpeg = { version = "=0.5.17", optional = true }
+zune-core = { version = "=0.5.5", optional = true }
+simdutf8 = { version = "=0.1.5", optional = true }
+smoothutf8 = { version = "=0.2.3", optional = true }
+str-aggregate = { path = "zuse-toolkit/zmap", version = "=0.0.0", optional = true }
+base64-simd = { version = "=0.8.0", optional = true }
+lz4_flex = { version = "=0.11.7", default-features = false, features = ["std", "safe-encode", "safe-decode", "checked-decode"], optional = true }
+aho-corasick = { version = "1.1.5", optional = true }
+upstream-itoa = { package = "itoa", version = "1.0.19", optional = true }
+bstr = { version = "1.14", default-features = false, features = ["std"], optional = true }
+bytes = { version = "1", optional = true }
+zuse-byte-lines = { path = "zuse-toolkit/zio", version = "=0.1.0-alpha.0", optional = true }
+itertools = { version = "0.14", optional = true }
+memchr = "2.7"
+serde_json = { version = "1", optional = true }
+zuse-json-parser = { path = "zuse-toolkit/zjson/parser", version = "=1.0.157-zuse.1", optional = true }
+
+[dev-dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[features]
+phase3 = ["dep:aho-corasick", "zutf8"]
+zglob-set = ["zglob", "dep:globset"]
+zglob = ["dep:glob"]
+zimage = ["dep:zune-jpeg", "dep:zune-core"]
+zutf8 = ["dep:simdutf8", "dep:smoothutf8"]
+zstats = []
+zmap = ["dep:str-aggregate"]
+ztoken = []
+zsystem = []
+zbase64 = ["dep:base64-simd"]
+zlz4 = ["dep:lz4_flex"]
+zcompress = ["zbase64", "zlz4"]
+ztext = ["dep:aho-corasick", "dep:upstream-itoa"]
+zio = ["dep:bstr", "dep:bytes", "dep:zuse-byte-lines"]
+zsort = ["dep:itertools"]
+zjson-parse = ["dep:zuse-json-parser"]
+zjson = ["dep:serde_json"]
+tuner = ["dep:serde_json"]
+
+[[bin]]
+name = "cargo-zuse"
+path = "src/bin/cargo-zuse.rs"
+required-features = ["tuner"]
+
+[[test]]
+name = "check_pointer"
+path = "zuse-toolkit/zjson/check_pointer.rs"
+required-features = ["zjson"]
+
+[[example]]
+name = "zjson"
+path = "zuse-toolkit/zjson/bench.rs"
+required-features = ["zjson"]
+
+[[example]]
+name = "combined"
+required-features = ["zmap", "zstats", "ztext", "zsort"]

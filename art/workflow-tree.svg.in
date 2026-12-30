@@ -1,0 +1,22 @@
+<desc>Profile the application. Research alternatives through MCP and the toolkit. Test proposals against the fastest verified build and profile again.</desc>
+<path d="M65 30h-10v44h10 M361 30h10v44h-10" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text text-anchor="middle" x="213" y="60" font-family="RobotoMono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#101112" font-size="23" letter-spacing="0.25">Profile application</text>
+<path d="M213 81v23m-7-7 7 7 7-7" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M65 111h-10v44h10 M361 111h10v44h-10" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text text-anchor="middle" x="213" y="141" font-family="RobotoMono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#101112" font-size="23" letter-spacing="0.25">Propose an edit</text>
+<path d="M213 162v23m-7-7 7 7 7-7" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M65 192h-10v44h10 M361 192h10v44h-10" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text text-anchor="middle" x="213" y="222" font-family="RobotoMono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#101112" font-size="23" letter-spacing="0.25">Test and benchmark</text>
+<path d="M213 243v23m-7-7 7 7 7-7" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M65 273h-10v44h10 M361 273h10v44h-10" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text text-anchor="middle" x="213" y="303" font-family="RobotoMono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#101112" font-size="23" letter-spacing="0.25">Keep best build</text>
+<path d="M48 295H27V52H48m-7-7 7 7-7 7" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M494 30h-10v44h10 M751 30h10v44h-10" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text text-anchor="middle" x="622.5" y="60" font-family="RobotoMono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#101112" font-size="23" letter-spacing="0.25">MCP server</text>
+<path d="M494 192h-10v44h10 M751 192h10v44h-10" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text text-anchor="middle" x="622.5" y="222" font-family="RobotoMono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#101112" font-size="23" letter-spacing="0.25">Zuse toolkit</text>
+<path d="M477 52H439V214H477 M439 133H380m7-7-7 7 7 7" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="490" y="102" font-family="RobotoMono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#333333" font-size="20" letter-spacing="0">Crates and benchmarks</text>
+<text x="490" y="264" font-family="RobotoMono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#333333" font-size="20" letter-spacing="0">Local algorithms</text>
+<text x="55" y="363" font-family="RobotoMono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#101112" font-size="22" letter-spacing="0.25">Verify on unseen input</text>
+<path d="M213 324v12m-6-6 6 6 6-6" stroke="#555555" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>@STRIP@

@@ -1,0 +1,3 @@
+# Working on Zuse
+
+To optimize a different Rust project, follow [OPTIMIZE.md](OPTIMIZE.md) in that project. When developing Zuse, keep the root crate and optional tuner portable. Keep experiments outside the default dependency graph. Use [the verification guide](docs/VERIFY.md) and update evidence for claims you change. For `zjson-parse`, keep the vendored parser identical to the verified upstream sources plus both patches. Run `cargo run --locked --manifest-path scripts/Cargo.toml -- check-typed-json`, test the parser alone and alongside `zjson`, and verify the source bundle. Preserve upstream notices and user edits. Do not commit private inputs, build products or credentials.

@@ -1,0 +1,22 @@
+[package]
+name = "zuse-maintain"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+publish = false
+license = "MIT"
+
+[[bin]]
+name = "zuse-maintain"
+path = "maintain.rs"
+
+[dependencies]
+base64 = "0.22"
+csv = "1"
+glob = "0.3"
+roxmltree = "0.20"
+serde_json = {version="1",features=["float_roundtrip"]}
+
+[profile.dev]
+incremental = false
+debug = false

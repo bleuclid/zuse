@@ -1,0 +1,2776 @@
+{
+  "schema_version": 1,
+  "instructions": "https://github.com/bleuclid/zuse/blob/main/OPTIMIZE.md",
+  "policy": {
+    "routing": "enabled",
+    "build_selection": {
+      "command": "cargo zuse select",
+      "default_pairs": 10,
+      "small_gain_percent": 0.5,
+      "min_pairs_for_small_gain": 10,
+      "small_gain_win_fraction": 0.9,
+      "small_gain_order_check": "At least 0.25% gain in a strict majority of each order.",
+      "confirmation": "Qualify again on a distinct input."
+    },
+    "runtime": "zuse::route::Route::calibrate",
+    "status": "research",
+    "auto_apply": false,
+    "baseline": "Measure the current implementation on the target project.",
+    "validation": "Preserve behavior. Test each change alone and in combination.",
+    "default_min_pairs_per_input": 6,
+    "default_min_throughput_gain_percent": 3,
+    "default_min_win_fraction": 0.75,
+    "independent_confirmation": true,
+    "fallback": "Keep the original on mismatch, insufficient evidence or material regression."
+  },
+  "bundles": {
+    "phase3": {
+      "zuse": "zuse::routing::{sort, utf8, decimal, search}"
+    },
+    "zstats": {
+      "zuse": "zuse::zstats::{nth_many_u32, percentiles, percentiles_with_top}"
+    },
+    "zglob": {
+      "zuse": "zuse::zglob::Pattern"
+    },
+    "zglob-set": {
+      "globset": "zuse::zglob::{Glob, GlobSet, GlobSetBuilder}"
+    },
+    "zimage": {
+      "zuse": "zuse::zimage::{jpeg_rgba, jpeg_rgba_with, DecoderOptions}"
+    },
+    "zmap": {
+      "str-aggregate": "zuse::zmap::{aggregate, aggregate_borrowed}",
+      "zuse": "zuse::zmap::sum_by_key"
+    },
+    "zjson": {
+      "zuse": "zuse::zjson::{resolve, resolve_mut}"
+    },
+    "zjson-parse": {
+      "zuse-json-parser": "zuse::zjson_parse::from_slice"
+    },
+    "zbase64": {
+      "base64-simd": "zuse::zcompress::base64"
+    },
+    "zlz4": {
+      "lz4_flex": "zuse::zcompress::lz4"
+    },
+    "zutf8": {
+      "smoothutf8": "zuse::zutf8::verify",
+      "simdutf8": "zuse::zutf8::from_utf8"
+    },
+    "zsystem": {
+      "zuse": "zuse::zsystem::{ResponseBuffer, RecordBuffers, increment}"
+    },
+    "ztext": {
+      "memchr": "zuse::ztext::memchr",
+      "aho-corasick": "zuse::ztext::aho_corasick",
+      "itoa": "zuse::ztext::itoa"
+    },
+    "zio": {
+      "bstr": "zuse::zio::bstr",
+      "bytes": "zuse::zio::bytes",
+      "zuse-byte-lines": "zuse::zio::{ByteLines, VisitError}"
+    },
+    "zsort": {
+      "itertools": "zuse::zsort::itertools",
+      "zuse": "zuse::zsort::{by_u64, copy_by_u64, page_by}"
+    }
+  },
+  "optimizations": [
+    {
+      "workload": "Build · Release profile for parsing",
+      "crates": [],
+      "try_first": "ThinLTO trial",
+      "origin": "Cargo",
+      "baseline": "Cargo release defaults",
+      "evidence": "1.220× on nom_parse",
+      "check": "Measure clean build time and binary size. Keep portable CPU settings.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/zuse-toolkit/zbuild/README.md",
+      "bundle": null,
+      "area": "build",
+      "method": "cargo",
+      "operation": "release-profile",
+      "signals": [
+        "Cargo.toml",
+        "profile.release",
+        "lto",
+        "codegen-units"
+      ],
+      "change": "Compare the existing release profile with cargo --config 'profile.release.lto=\"thin\"' build --release in a separate target directory. Preserve package, target and features.",
+      "verify": "Compare identical outputs, runtime, rebuild time and executable size on the deployment CPU."
+    },
+    {
+      "workload": "Memory · Repeated numbered records",
+      "crates": [],
+      "try_first": "zsystem RecordBuffers and increment",
+      "origin": "Zuse",
+      "baseline": "Rust format!, fresh strings and owned map entries",
+      "evidence": "3.354–3.371× vs fresh strings, format! and owned key lookups on Apple Silicon",
+      "check": "Check separators, Unicode expansion, count overflow, mostly unique keys and retained capacity.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/docs/samples/record-reuse/README.md",
+      "bundle": "zsystem",
+      "area": "systems",
+      "method": "zuse-feature",
+      "operation": "record-reuse",
+      "signals": [
+        "format!(",
+        ".to_uppercase(",
+        ".entry(",
+        ".to_owned()",
+        ".to_string()"
+      ],
+      "change": "Use zsystem::RecordBuffers for space-separated records, itoa::push for numbers and zsystem::increment for recurring string keys. Compare against the existing implementation.",
+      "verify": "Compare record bytes, Unicode, empty fields, duplicate counts, overflow behavior, peak memory and high-cardinality inputs."
+    },
+    {
+      "workload": "Memory · Reuse response buffers",
+      "crates": [],
+      "try_first": "Reuse existing buffers",
+      "origin": "Rust",
+      "baseline": "Fresh allocations with Rust System",
+      "evidence": "3.12× with Rust System vs fresh allocation in the response buffer study",
+      "check": "Bound retained capacity and check peak memory during bursts.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/docs/CHOICES.md#memory-allocation",
+      "bundle": "zsystem",
+      "area": "systems",
+      "method": "std",
+      "operation": "buffer-reuse",
+      "signals": [
+        "Vec::with_capacity",
+        "vec![",
+        "Vec::new",
+        "resize",
+        "clear"
+      ],
+      "change": "Move storage outside the request loop. Clear and refill only after the last consumer releases the buffer. Bound retained capacity.",
+      "verify": "Compare response bytes, zero-length requests, peak RSS and retained memory after a burst."
+    },
+    {
+      "workload": "Memory · Level 1 DEFLATE streams",
+      "crates": [
+        "miniz_oxide"
+      ],
+      "try_first": "zminiz experimental patch",
+      "origin": "Zuse patch",
+      "baseline": "miniz_oxide 7600725 (upstream commit)",
+      "evidence": "38.5% less resident memory per stream after reset vs miniz_oxide 7600725",
+      "check": "Memory metric only. Check level changes and reset behavior.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/zuse-toolkit/zminiz/README.md",
+      "bundle": null,
+      "area": "crates",
+      "method": "patch",
+      "operation": "deflate-memory",
+      "signals": [
+        "miniz_oxide",
+        "CompressionLevel",
+        "DeflateEncoder"
+      ],
+      "change": "In an isolated checkout of miniz_oxide 7600725 test the zminiz slim patch, then the stream patch for level 1.",
+      "verify": "Check output, wraparound, level transitions, reset and per-stream resident memory."
+    },
+    {
+      "workload": "I/O · Warm lines, 64 KiB buffer",
+      "crates": [
+        "bstr",
+        "linereader",
+        "zuse-byte-lines"
+      ],
+      "try_first": "zio",
+      "origin": "Zuse",
+      "baseline": "bstr 1.14.0 and Rust BufRead::read_until",
+      "evidence": "1.98–2.03× vs read_until, 1.06× vs bstr on Apple Silicon",
+      "check": "All lines fit. Excludes disk and network.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/docs/samples/router/matched-controls/README.md#byte-lines",
+      "bundle": "zio",
+      "area": "algorithms",
+      "method": "standalone",
+      "operation": "line-reading",
+      "signals": [
+        "read_until",
+        "read_line",
+        ".lines(",
+        "BufReader"
+      ],
+      "change": "Try zuse-byte-lines ByteLines::new(reader, limit) and process borrowed records with visit. Keep the same reader across WouldBlock.",
+      "verify": "Compare line terminators, invalid bytes, oversized records, split CRLF, EOF and retry behavior."
+    },
+    {
+      "workload": "I/O · Registry lines, 128-byte buffer",
+      "crates": [
+        "bstr",
+        "zuse-byte-lines"
+      ],
+      "try_first": "zio",
+      "origin": "Zuse",
+      "baseline": "bstr 1.14.0",
+      "evidence": "1.12 ms vs bstr 1.51 ms",
+      "check": "Test long lines and interrupted reads.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/docs/COVERAGE.md",
+      "bundle": "zio",
+      "area": "algorithms",
+      "method": "standalone",
+      "operation": "line-reading",
+      "signals": [
+        "read_until",
+        "read_line",
+        ".lines(",
+        "BufReader"
+      ],
+      "change": "Try zuse-byte-lines ByteLines::new(reader, limit) and process borrowed records with visit. Keep the same reader across WouldBlock.",
+      "verify": "Compare line terminators, invalid bytes, oversized records, split CRLF, EOF and retry behavior."
+    },
+    {
+      "workload": "I/O · Registry lines, 7-byte buffer",
+      "crates": [
+        "bstr",
+        "zuse-byte-lines"
+      ],
+      "try_first": "bstr",
+      "origin": "Third-party",
+      "baseline": "Rust BufRead with a seven-byte buffer",
+      "evidence": "6.59 ms vs 6.83 ms with a seven-byte buffer",
+      "check": "Verify line limits and recovery after a stall.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/docs/COVERAGE.md",
+      "bundle": "zio",
+      "area": "algorithms",
+      "method": "dependency",
+      "operation": "line-reading",
+      "signals": [
+        "read_until",
+        "read_line",
+        ".lines(",
+        "BufReader"
+      ],
+      "change": "For tiny buffers compare bstr::io::BufReadExt::for_byte_line with the existing reader when its line semantics fit.",
+      "verify": "Check CRLF, EOF, size bounds and blocking behavior on the actual reader."
+    },
+    {
+      "workload": "I/O · Fragmented messages",
+      "crates": [
+        "bytes"
+      ],
+      "try_first": "BytesMut with 4 KiB",
+      "origin": "Third-party",
+      "baseline": "Empty BytesMut in bytes 1.12.2",
+      "evidence": "2.91–3.14× vs empty on 1–57 byte fragments",
+      "check": "Keep existing 8 KiB buffers if memory permits.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/docs/CHOICES.md#fragmented-network-reads",
+      "bundle": "zio",
+      "area": "systems",
+      "method": "existing-api",
+      "operation": "fragmented-reads",
+      "signals": [
+        "BytesMut::new",
+        "BytesMut::with_capacity",
+        "split_to"
+      ],
+      "change": "Try BytesMut::with_capacity(4096) on the first nonempty read. Split complete frames and reuse the remainder.",
+      "verify": "Check incomplete frames, maximum length, empty reads and memory across idle connections."
+    },
+    {
+      "parser_action": "benchmark_if_compatible",
+      "workload": "JSON · Typed text records",
+      "crates": [
+        "serde_json",
+        "simd-json"
+      ],
+      "try_first": "zjson-parse",
+      "origin": "Zuse patch",
+      "baseline": "serde_json 1.0.157",
+      "evidence": "1.333–1.339× vs serde_json on 100 issues",
+      "check": "Check parser_action, resolved features, errors and application timings.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/docs/TYPED-JSON.md",
+      "bundle": "zjson-parse",
+      "area": "crates",
+      "method": "zuse-feature",
+      "operation": "typed-json",
+      "signals": [
+        "serde_json::from_slice"
+      ],
+      "change": "For benchmark_if_compatible, automatically trial zjson-parse on hot typed text records using zuse::zjson_parse::from_slice. For reverify_backend, keep stock pending backend verification.",
+      "verify": "Reuse matching backend checks. Verify resolved features, borrowing, errors and offsets, malformed and multilingual inputs, numeric controls and repeatable gains on independent application data."
+    },
+    {
+      "workload": "JSON · Integer arrays",
+      "crates": [
+        "serde_json"
+      ],
+      "try_first": "Keep serde_json",
+      "origin": "Third-party",
+      "baseline": "serde_json 1.0.157",
+      "evidence": "Stock wins. The patched parser reached 0.984–0.986× stock in the larger program",
+      "check": "Repeat in the full binary.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/docs/TYPED-JSON.md#integer-arrays",
+      "bundle": null,
+      "area": "crates",
+      "method": "keep",
+      "operation": "typed-json",
+      "signals": [
+        "serde_json::from_slice",
+        "serde_json::from_str"
+      ],
+      "change": "Keep the installed serde_json for numeric arrays unless a full-application test confirms a gain.",
+      "verify": "Check numeric boundaries, precision and malformed arrays in the actual release binary."
+    },
+    {
+      "workload": "JSON · Borrowed dynamic reads",
+      "crates": [
+        "serde_json",
+        "simd-json"
+      ],
+      "try_first": "simd-json",
+      "origin": "Third-party",
+      "baseline": "serde_json::Value and pointer",
+      "evidence": "2.68–2.69× on nine documents with borrowed data",
+      "check": "Requires mutable input and borrowed lifetimes. Include copy costs.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/zuse-toolkit/zjson/README.md",
+      "bundle": null,
+      "area": "crates",
+      "method": "dependency",
+      "operation": "json-paths",
+      "signals": [
+        "serde_json::Value",
+        ".pointer(",
+        ".pointer_mut("
+      ],
+      "change": "When input may be mutated and borrowed, try simd_json::to_borrowed_value. Include copying and buffer setup.",
+      "verify": "Check escaped keys, object ownership, duplicate keys and numeric representations."
+    },
+    {
+      "workload": "JSON · Owned dynamic paths",
+      "crates": [
+        "serde_json",
+        "simd-json"
+      ],
+      "try_first": "zjson",
+      "origin": "Zuse",
+      "baseline": "serde_json 1.0.157 pointer and pointer_mut",
+      "evidence": "1.500–1.514× vs serde_json on nine documents",
+      "check": "Test path reuse. Prepared paths can win.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/zuse-toolkit/zjson/README.md",
+      "bundle": "zjson",
+      "area": "crates",
+      "method": "zuse-feature",
+      "operation": "json-paths",
+      "signals": [
+        "serde_json::Value",
+        ".pointer(",
+        ".pointer_mut("
+      ],
+      "change": "For runtime paths enable zjson and try zuse::zjson::resolve or resolve_mut. Compare preparing reused paths once.",
+      "verify": "Compare missing paths, escaping, array indices and the final mutated document."
+    },
+    {
+      "workload": "Sorting · Full stable u32 key sort",
+      "crates": [
+        "voracious_radix_sort"
+      ],
+      "try_first": "voracious_radix_sort",
+      "origin": "Third-party",
+      "baseline": "Rust sort_by_key",
+      "evidence": "192 µs vs 459 µs for 24,576 records",
+      "check": "Include cloning, ties and scratch space.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/docs/COVERAGE.md",
+      "bundle": null,
+      "area": "algorithms",
+      "method": "dependency",
+      "operation": "full-sort",
+      "signals": [
+        "sort_by_key",
+        "sort_by_cached_key",
+        "sort_by("
+      ],
+      "change": "Compare voracious_radix_sort for full stable ordering on unsigned keys. Include scratch and key extraction.",
+      "verify": "Compare complete order including ties, sorted inputs, duplicate keys and extrema."
+    },
+    {
+      "workload": "Sorting · First 50 of 50,000 u64 keys",
+      "crates": [
+        "itertools",
+        "zuse"
+      ],
+      "try_first": "itertools k_smallest_relaxed",
+      "origin": "Third-party",
+      "baseline": "Rust select_nth_unstable and prefix sort",
+      "evidence": "1.78–2.02× across two seeds and two key distributions",
+      "check": "Break ties with the original index. Test deeper offsets.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/docs/samples/router/pages/README.md",
+      "bundle": "zsort",
+      "area": "algorithms",
+      "method": "dependency",
+      "operation": "pagination",
+      "signals": [
+        "sort_by_key",
+        "sort_unstable",
+        "sort_by(",
+        ".take(",
+        "top_k"
+      ],
+      "change": "For a shallow top-k, rank (key, original_index) with itertools::Itertools::k_smallest_relaxed. Cap offset plus limit at input length and skip the offset.",
+      "verify": "Compare every returned index with a stable sort on ties, empty pages and deep offsets."
+    },
+    {
+      "workload": "Sorting · Offset 45,000 of 50,000",
+      "crates": [
+        "itertools",
+        "zuse"
+      ],
+      "try_first": "Rust two-boundary selection or zsort",
+      "origin": "Zuse + Rust",
+      "baseline": "itertools 0.14.0 reverse-tail selection",
+      "evidence": "zsort reached 2.42–2.52× for 50 keys. Rust two-boundary selection remained competitive.",
+      "check": "Rust selection remained competitive. Test both.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/docs/samples/router/pages/README.md",
+      "bundle": "zsort",
+      "area": "algorithms",
+      "method": "std",
+      "operation": "pagination",
+      "signals": [
+        "sort_by_key",
+        "sort_unstable",
+        "sort_by(",
+        ".skip(",
+        "select_nth_unstable"
+      ],
+      "change": "Partition (key, original_index) at the two page boundaries with select_nth_unstable. Guard empty and end indices. Sort only the returned window.",
+      "verify": "Compare exact indices with stable sorting at both ends, including overflowing page limits."
+    },
+    {
+      "workload": "Sorting · Small stable page",
+      "crates": [
+        "zuse"
+      ],
+      "try_first": "zsort",
+      "origin": "Zuse",
+      "baseline": "Rust sort_by_key",
+      "evidence": "6.22–6.23× on Apple Silicon with random keys",
+      "check": "Test duplicate keys and deep offsets.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/zuse-toolkit/zsort/README.md",
+      "bundle": "zsort",
+      "area": "algorithms",
+      "method": "zuse",
+      "operation": "pagination",
+      "signals": [
+        "sort_by_key",
+        "sort_unstable",
+        "sort_by(",
+        ".take(",
+        "top_k"
+      ],
+      "change": "For read-only rows test zuse::sort::page_by(rows, offset, limit, compare) and consume its indices in order.",
+      "verify": "Check comparator consistency, ties, outliers, invalid offsets and scratch memory."
+    },
+    {
+      "workload": "Statistics · Three latency percentiles",
+      "crates": [
+        "zuse"
+      ],
+      "try_first": "Compare Rust selection and zstats",
+      "origin": "Zuse + Rust",
+      "baseline": "Rust select_nth_unstable, median first",
+      "evidence": "zstats reached 1.119–1.144× on two 16,384-sample traces. A separate trace was effectively tied.",
+      "check": "Repeat on other sizes and distributions.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/docs/COVERAGE.md",
+      "bundle": "zstats",
+      "area": "algorithms",
+      "method": "std",
+      "operation": "percentiles",
+      "signals": [
+        ".sort(",
+        "sort_unstable",
+        "select_nth_unstable",
+        "percentile",
+        "quantile"
+      ],
+      "change": "Select the median first, then partition only the subranges containing the remaining exact ranks. Compare zuse::stats::nth_many_u32 on u32 samples. When the same batch also needs stable top indices, try zuse::zstats::percentiles_with_top only for nearest-rank percentiles.",
+      "verify": "Guard empty samples and out-of-bounds ranks before calling Zuse. Preserve rank order, duplicates and rounding."
+    },
+    {
+      "workload": "Statistics · 128 narrow integer ranks",
+      "crates": [
+        "zuse"
+      ],
+      "try_first": "zstats counting",
+      "origin": "Zuse",
+      "baseline": "Rust sort_unstable on a copy",
+      "evidence": "13.45–13.77× on Apple Silicon vs sort_unstable on a copy",
+      "check": "Check span, requested ranks and memory.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/zuse-toolkit/zstats/README.md",
+      "bundle": "zstats",
+      "area": "algorithms",
+      "method": "zuse",
+      "operation": "percentiles",
+      "signals": [
+        ".sort(",
+        "sort_unstable",
+        "select_nth_unstable",
+        "percentile",
+        "quantile"
+      ],
+      "change": "For many exact u32 ranks on compact values test zuse::stats::nth_many_u32 on the original slice and zero-based ranks.",
+      "verify": "Compare against sorted values. Include wide ranges, outliers, duplicate ranks and allocation cost."
+    },
+    {
+      "workload": "Text · Any of four fixed literals",
+      "crates": [
+        "memchr",
+        "aho-corasick"
+      ],
+      "try_first": "Reuse a list of Finders",
+      "origin": "Third-party",
+      "baseline": "aho-corasick 1.1.5 default search",
+      "evidence": "2.53–2.62× vs default Aho-Corasick on 7,162 lines",
+      "check": "Boolean match only. Put likely hits first.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/docs/samples/router/multi/README.md",
+      "bundle": "ztext",
+      "area": "crates",
+      "method": "dependency",
+      "operation": "multi-search",
+      "signals": [
+        ".contains(",
+        ".any(",
+        "AhoCorasick"
+      ],
+      "change": "For any-match tests reuse a short list of memchr Finders, likely hits first. For larger sets compare one prebuilt aho_corasick::AhoCorasick.",
+      "verify": "Check boolean results, pattern order, overlaps, misses and construction cost. Returning all matches is a different workload."
+    },
+    {
+      "workload": "Text · Any of 16 fixed literals",
+      "crates": [
+        "memchr",
+        "aho-corasick"
+      ],
+      "try_first": "Compare Aho-Corasick with Finders",
+      "origin": "Third-party",
+      "baseline": "memchr 2.8.4 Finder list",
+      "evidence": "Reused Aho-Corasick reached 1.08–1.34× vs a Finder list",
+      "check": "With setup included, original order reached only 0.95–0.97×.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/docs/samples/router/multi/README.md",
+      "bundle": "ztext",
+      "area": "crates",
+      "method": "dependency",
+      "operation": "multi-search",
+      "signals": [
+        ".contains(",
+        ".any(",
+        "AhoCorasick"
+      ],
+      "change": "For any-match tests reuse a short list of memchr Finders, likely hits first. For larger sets compare one prebuilt aho_corasick::AhoCorasick.",
+      "verify": "Check boolean results, pattern order, overlaps, misses and construction cost. Returning all matches is a different workload."
+    },
+    {
+      "workload": "Text · One literal across 2,048 lines",
+      "crates": [
+        "memchr"
+      ],
+      "try_first": "memmem::Finder per batch",
+      "origin": "Third-party",
+      "baseline": "Rust str::find",
+      "evidence": "4.38–8.23× vs str::find on warm lines from four files",
+      "check": "Count setup. Some lines repeat. Per-row memmem::find lost on two files.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/docs/samples/router/search/README.md",
+      "bundle": "ztext",
+      "area": "crates",
+      "method": "dependency",
+      "operation": "literal-search",
+      "signals": [
+        ".find(",
+        ".contains(",
+        "memmem::find"
+      ],
+      "change": "Construct a memchr::memmem::Finder once per literal outside the row loop. Search byte slices and preserve first-match offsets.",
+      "verify": "Check empty and overlapping matches, UTF-8 boundaries, near misses and batch setup costs."
+    },
+    {
+      "workload": "Text · Boolean UTF-8 checks on short path fields",
+      "crates": [
+        "smoothutf8",
+        "simdutf8"
+      ],
+      "try_first": "smoothutf8 verify",
+      "origin": "Third-party",
+      "baseline": "simdutf8 0.1.5 compat",
+      "evidence": "2.50–3.41× vs simdutf8 compat on path and filename bytes",
+      "check": "Only 0.49–0.51× on 64-byte multilingual text. Skip validation for existing Rust strings.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/docs/samples/router/valid/README.md",
+      "bundle": "zutf8",
+      "area": "crates",
+      "method": "dependency",
+      "operation": "utf8",
+      "signals": [
+        "from_utf8",
+        "is_ascii"
+      ],
+      "change": "For a boolean check on short fields, try smoothutf8::verify. Skip validation if the input is already a Rust string.",
+      "verify": "Check invalid and truncated sequences, multilingual field lengths and an is_ascii shortcut. Preserve APIs requiring error positions."
+    },
+    {
+      "workload": "Text · UTF-8 validation on warm files",
+      "crates": [
+        "simdutf8"
+      ],
+      "try_first": "simdutf8 compat",
+      "origin": "Third-party",
+      "baseline": "Rust str::from_utf8",
+      "evidence": "3.21–4.62× vs str::from_utf8 on three files of 6–60 KB",
+      "check": "Check error types and actual invalid input frequency.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/docs/samples/router/utf8/README.md",
+      "bundle": "zutf8",
+      "area": "crates",
+      "method": "dependency",
+      "operation": "utf8",
+      "signals": [
+        "from_utf8",
+        "is_ascii"
+      ],
+      "change": "Compare simdutf8::compat::from_utf8 on complete buffers when its error type fits the caller.",
+      "verify": "Compare valid_up_to and error_len on invalid first and last bytes, truncation and mixed scripts."
+    },
+    {
+      "workload": "Text · 32-byte UTF-8 validation",
+      "crates": [
+        "simdutf8"
+      ],
+      "try_first": "Keep Rust str::from_utf8",
+      "origin": "Rust",
+      "baseline": "Rust str::from_utf8",
+      "evidence": "simdutf8 compat reached 0.857–0.971× the Rust baseline",
+      "check": "Rust also won when the first byte of a 64 KiB buffer was invalid.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/docs/samples/router/utf8/README.md",
+      "bundle": null,
+      "area": "crates",
+      "method": "keep",
+      "operation": "utf8",
+      "signals": [
+        "from_utf8",
+        "is_ascii"
+      ],
+      "change": "Keep std::str::from_utf8 for tiny fields or frequent early errors. Verify against measured input lengths.",
+      "verify": "Compare both error details and time to reject invalid data."
+    },
+    {
+      "workload": "Text · Decimal samples into a reused String",
+      "crates": [
+        "itoa",
+        "lexical-write-integer"
+      ],
+      "try_first": "itoa",
+      "origin": "Third-party",
+      "baseline": "Rust write! and lexical-write-integer",
+      "evidence": "2.48–2.70× vs write! and 1.57–1.63× vs lexical-write-integer on 14,194 elapsed times",
+      "check": "Includes checked UTF-8 for lexical. Check a byte sink separately.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/docs/samples/router/numbers/README.md",
+      "bundle": "ztext",
+      "area": "crates",
+      "method": "dependency",
+      "operation": "integer-format",
+      "signals": [
+        "write!(",
+        "writeln!(",
+        ".to_string(",
+        "format!("
+      ],
+      "change": "Create itoa::Buffer outside the loop and push_str the formatted decimal into the existing String. Preserve separators.",
+      "verify": "Check exact output for zero, extrema, signs and newlines. Keep formatting flags when required."
+    },
+    {
+      "workload": "Text · Append u32 to String",
+      "crates": [
+        "itoa"
+      ],
+      "try_first": "itoa",
+      "origin": "Third-party",
+      "baseline": "Rust write!",
+      "evidence": "201 µs vs 526 µs for u32 output",
+      "check": "Check destination reuse.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/docs/COVERAGE.md",
+      "bundle": "ztext",
+      "area": "crates",
+      "method": "dependency",
+      "operation": "integer-format",
+      "signals": [
+        "write!(",
+        "writeln!(",
+        ".to_string(",
+        "format!("
+      ],
+      "change": "Create itoa::Buffer outside the loop and push_str the formatted decimal into the existing String. Preserve separators.",
+      "verify": "Check exact output for zero, extrema, signs and newlines. Keep formatting flags when required."
+    },
+    {
+      "workload": "Text · Repeated string keys",
+      "crates": [
+        "hashbrown",
+        "str-aggregate"
+      ],
+      "try_first": "hashbrown entry_ref",
+      "origin": "Third-party",
+      "baseline": "Rust HashMap::entry with owned keys",
+      "evidence": "2.42–3.10× on 128 or 4,096 distinct keys, 1.14–1.18× on unique keys",
+      "check": "Compare borrowed get_mut first. It was competitive on repeated keys.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/docs/samples/router/matched-controls/README.md#repeated-keys",
+      "bundle": null,
+      "area": "algorithms",
+      "method": "dependency",
+      "operation": "key-counts",
+      "signals": [
+        "HashMap",
+        ".entry(",
+        ".to_owned("
+      ],
+      "change": "Compare hashbrown::HashMap::entry_ref with a borrowed str, allocating an owned key only on first insertion. Match hasher and capacity.",
+      "verify": "Compare counts and memory on repeated and all-unique keys. Check whether the public map type can change."
+    },
+    {
+      "workload": "Text · Count registry keys",
+      "crates": [
+        "hashbrown",
+        "str-aggregate"
+      ],
+      "try_first": "Rust borrowed probe",
+      "origin": "Rust",
+      "baseline": "Rust HashMap::entry with owned keys",
+      "evidence": "428 µs vs 842 µs for the registry field",
+      "check": "Measure unique keys and use the same hasher.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/docs/COVERAGE.md",
+      "bundle": "zmap",
+      "area": "algorithms",
+      "method": "std",
+      "operation": "key-counts",
+      "signals": [
+        "HashMap",
+        ".entry(",
+        ".to_owned("
+      ],
+      "change": "For HashMap<String, _> try get_mut with a borrowed str on hits and insert a newly owned string on misses.",
+      "verify": "Compare the complete map and measure extra probes on predominantly unique keys."
+    },
+    {
+      "workload": "Text · Identifier case",
+      "crates": [
+        "heck"
+      ],
+      "try_first": "ztext",
+      "origin": "Zuse patch",
+      "baseline": "heck 0.5.0",
+      "evidence": "3.227× vs heck on Python identifiers",
+      "check": "Check Unicode and acronym splits.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/zuse-toolkit/ztext/README.md",
+      "bundle": null,
+      "area": "crates",
+      "method": "patch",
+      "operation": "identifier-case",
+      "signals": [
+        "heck::",
+        "to_snake_case",
+        "to_upper_camel_case"
+      ],
+      "change": "Isolate the ztext case conversion change against the measured heck version and keep other text transformations unchanged.",
+      "verify": "Compare boundaries, acronyms, digits and Unicode case expansion."
+    },
+    {
+      "workload": "Parsing · Valid JSON or TOML grammars",
+      "crates": [
+        "pest"
+      ],
+      "try_first": "zpeg",
+      "origin": "Zuse patch",
+      "baseline": "pest 2.9.7",
+      "evidence": "1.38–1.42× JSON and 1.266–1.269× TOML vs pest",
+      "check": "Check diagnostics on invalid inputs.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/zuse-toolkit/zpeg/README.md",
+      "bundle": null,
+      "area": "crates",
+      "method": "patch",
+      "operation": "peg",
+      "signals": [
+        "pest::",
+        "pest_derive"
+      ],
+      "change": "Test the two zpeg patches in order at the pest 2.9.7 workspace root to defer diagnostic work.",
+      "verify": "Compare parse trees, exact errors and positions on valid and invalid inputs."
+    },
+    {
+      "workload": "Paths · All matching IDs for 32 patterns",
+      "crates": [
+        "glob",
+        "globset"
+      ],
+      "try_first": "globset",
+      "origin": "Third-party",
+      "baseline": "glob 0.3.4",
+      "evidence": "24.35–30.91× for 32 precompiled patterns",
+      "check": "Only precompiled compatible patterns. Check Unicode wildcards and braces.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/docs/samples/router/globs/README.md",
+      "bundle": "zglob-set",
+      "area": "crates",
+      "method": "dependency",
+      "operation": "glob",
+      "signals": [
+        "glob::",
+        "Pattern::new",
+        "GlobSet"
+      ],
+      "change": "Compile compatible rules once with globset::GlobSetBuilder and reuse the output vector with matches_into.",
+      "verify": "Compare all rule IDs per path, including braces, non-ASCII wildcards, separators and hidden names."
+    },
+    {
+      "workload": "Paths · One .rs suffix rule",
+      "crates": [
+        "glob",
+        "globset",
+        "fast-glob"
+      ],
+      "try_first": "Rust ends_with",
+      "origin": "Rust",
+      "baseline": "globset 0.4.22",
+      "evidence": "14.67–15.56× for a fixed suffix",
+      "check": "Fixed case-sensitive suffix only. Wildcards must span separators.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/docs/samples/router/literals/README.md",
+      "bundle": "zglob",
+      "area": "algorithms",
+      "method": "std",
+      "operation": "glob",
+      "signals": [
+        "glob::",
+        "Pattern::new",
+        "GlobSet"
+      ],
+      "change": "If the pattern is exactly a fixed case-sensitive suffix with unrestricted leading wildcard, prefer str::ends_with. Compare zuse::zglob::Pattern for runtime rules.",
+      "verify": "Check dots, empty paths, separators, case and non-UTF-8 paths before narrowing the input type."
+    },
+    {
+      "workload": "Paths · Single fixed substring",
+      "crates": [
+        "glob",
+        "globset",
+        "fast-glob"
+      ],
+      "try_first": "Rust contains",
+      "origin": "Rust",
+      "baseline": "globset 0.4.22",
+      "evidence": "9.48–11.66× for the literal src/ anywhere in a path",
+      "check": "Only when both stars can cross separators. No general glob syntax.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/docs/samples/router/literals/README.md",
+      "bundle": "zglob",
+      "area": "algorithms",
+      "method": "std",
+      "operation": "glob",
+      "signals": [
+        "glob::",
+        "Pattern::new",
+        "GlobSet"
+      ],
+      "change": "For fixed text surrounded by unrestricted stars prefer str::contains. Compare a reused zuse::zglob::Pattern for runtime rules on the same string representation.",
+      "verify": "Confirm both stars can cross separators and the literal has no other wildcard syntax."
+    },
+    {
+      "workload": "Paths · Match existing paths",
+      "crates": [
+        "glob"
+      ],
+      "try_first": "zglob",
+      "origin": "Zuse patch",
+      "baseline": "glob 0.3.4",
+      "evidence": "4.55–4.60× vs glob on mixed patterns",
+      "check": "Excludes directory traversal. Test terminal stars.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/zuse-toolkit/zglob/README.md",
+      "bundle": null,
+      "area": "crates",
+      "method": "patch",
+      "operation": "glob",
+      "signals": [
+        "glob::",
+        "Pattern::new"
+      ],
+      "change": "Test both zglob patches in order on glob 0.3.4. Measure pattern matching and traversal separately.",
+      "verify": "Compare separators, dots, terminal stars, Unicode and platform behavior."
+    },
+    {
+      "workload": "Inference · MiniLM on CPU",
+      "crates": [
+        "tokenizers"
+      ],
+      "try_first": "zembed",
+      "origin": "Zuse patch",
+      "baseline": "Hugging Face TEI 1.10.1",
+      "evidence": "1.371× short prose and 1.483× paragraphs vs TEI",
+      "check": "Check varied lengths and numerical agreement.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/zuse-toolkit/zembed/README.md",
+      "bundle": null,
+      "area": "crates",
+      "method": "patch",
+      "operation": "embedding",
+      "signals": [
+        "mean_pool",
+        "attention_mask"
+      ],
+      "change": "On the documented TEI revision test the three zembed patches for short CPU BERT mean-pooled requests.",
+      "verify": "Verify per-request masks, positions, raw outputs, mixed lengths and batch isolation."
+    },
+    {
+      "workload": "Web · Ordered pages and ranks",
+      "crates": [
+        "axum"
+      ],
+      "try_first": "zweb handler changes",
+      "origin": "Zuse integration",
+      "baseline": "Rust sort_unstable_by and sort_unstable",
+      "evidence": "1.525× vs full sorting across three handler changes",
+      "check": "Check filter selectivity and pagination depth.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/zuse-toolkit/zweb/README.md",
+      "bundle": null,
+      "area": "systems",
+      "method": "std",
+      "operation": "pagination",
+      "signals": [
+        "sort_unstable_by",
+        "sort_by_key",
+        ".skip("
+      ],
+      "change": "Filter first, partition to the requested page or ranks, then order just the visible records. Keep the endpoint response contract.",
+      "verify": "Compare serialized responses, ties, rare filters, deep pages and tail latency."
+    },
+    {
+      "workload": "Async · CPU work on a Tokio loop",
+      "crates": [
+        "tokio"
+      ],
+      "try_first": "Bounded Rayon worker with Tokio",
+      "origin": "Zuse integration",
+      "baseline": "Inline CPU work on Tokio",
+      "evidence": "p99 fell from 14.07 to 1.26 ms on eight streams. Throughput fell 1.63%",
+      "check": "Monitor throughput and cancellation.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/zuse-toolkit/zasync/README.md",
+      "bundle": null,
+      "area": "systems",
+      "method": "existing-api",
+      "operation": "event-loop",
+      "signals": [
+        "tokio::spawn",
+        "spawn_blocking",
+        "block_in_place"
+      ],
+      "change": "Move profiled CPU work off the Tokio event loop. Bound workers and pending work and preserve backpressure.",
+      "verify": "Measure p99 and throughput under saturation. Test cancellation, shutdown, errors and ordering."
+    },
+    {
+      "workload": "Text · Normalize Unicode",
+      "crates": [
+        "unicode-normalization"
+      ],
+      "try_first": "zunicode",
+      "origin": "Zuse patch",
+      "baseline": "unicode-normalization 0.1.26",
+      "evidence": "2.478× NFC and 2.546× NFKC vs unicode-normalization",
+      "check": "Match normalization form and Unicode version.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/zuse-toolkit/zunicode/README.md",
+      "bundle": null,
+      "area": "crates",
+      "method": "patch",
+      "operation": "normalization",
+      "signals": [
+        ".nfc(",
+        ".nfkc(",
+        "unicode_normalization"
+      ],
+      "change": "Test the zunicode patch and matching Unicode data on the pinned normalization version. Preserve the normalization form.",
+      "verify": "Check conformance, combining marks, Hangul and unchanged input. Reject mismatched Unicode data."
+    },
+    {
+      "workload": "Text · Warm WordPiece IDs",
+      "crates": [
+        "tokenizers"
+      ],
+      "try_first": "ztoken with upstream WordPiece work",
+      "origin": "Zuse + upstream",
+      "baseline": "Hugging Face tokenizers 1.0.0",
+      "evidence": "Full stack · 3.396–3.402× BERT, 2.773–2.776× MiniLM vs tokenizers 1.0.0",
+      "check": "Keep legacy punctuation off for 1.0.0 behavior. Check model and language. Keep upstream for offsets.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/zuse-toolkit/ztoken/README.md",
+      "bundle": null,
+      "area": "crates",
+      "method": "patch",
+      "operation": "tokenization",
+      "signals": [
+        "tokenizers::",
+        "encode_fast",
+        "WordPiece"
+      ],
+      "change": "Check model and installed tokenizer version against ztoken. Benchmark the upstream upgrade separately from the IDs-only changes.",
+      "verify": "Compare complete IDs, special tokens, punctuation, truncation and multilingual inputs. Keep offset-producing paths unchanged."
+    },
+    {
+      "workload": "Memory · 24 queued responses",
+      "crates": [
+        "mimalloc"
+      ],
+      "try_first": "mimalloc",
+      "origin": "Third-party",
+      "baseline": "Rust System",
+      "evidence": "8.03 ms vs System 30.02 ms on a warm Linux test",
+      "check": "Check peak RSS and get approval for global allocator changes.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/docs/CHOICES.md#memory-allocation",
+      "bundle": null,
+      "area": "systems",
+      "method": "dependency",
+      "operation": "allocator",
+      "signals": [
+        "global_allocator",
+        "Vec::with_capacity",
+        "vec!["
+      ],
+      "change": "Test buffer reuse first. With explicit approval compare mimalloc in an isolated executable while retaining the same reuse policy.",
+      "verify": "Measure peak RSS, retained memory, cold start, tail latency and concurrent allocation behavior."
+    },
+    {
+      "workload": "Encoding · Padded Base64",
+      "crates": [
+        "base64",
+        "base64-simd"
+      ],
+      "try_first": "base64-simd",
+      "origin": "Third-party",
+      "baseline": "base64 0.23.1",
+      "evidence": "2.92–2.99× vs base64 0.23.1 on 1, 4 and 64 KiB inputs",
+      "check": "Standard alphabet and reused output slices. Check actual sizes.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/docs/samples/router/base64/README.md",
+      "bundle": "zbase64",
+      "area": "crates",
+      "method": "dependency",
+      "operation": "base64-encode",
+      "signals": [
+        "base64::",
+        "encode_slice"
+      ],
+      "change": "Compare base64_simd::STANDARD.encode with the same padded alphabet and a reused output slice via Out::from_slice.",
+      "verify": "Check exact bytes, padding, empty and short inputs, and destination capacity."
+    },
+    {
+      "workload": "Decoding · Padded Base64",
+      "crates": [
+        "base64",
+        "base64-simd"
+      ],
+      "try_first": "base64-simd",
+      "origin": "Third-party",
+      "baseline": "base64 0.23.1",
+      "evidence": "2.27–2.31× vs base64 0.23.1 for 1, 4 and 64 KiB outputs",
+      "check": "Verify errors, capacity and padding rules. Streaming was untested.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/docs/samples/router/base64/README.md",
+      "bundle": "zbase64",
+      "area": "crates",
+      "method": "dependency",
+      "operation": "base64-decode",
+      "signals": [
+        "base64::",
+        "decode_slice"
+      ],
+      "change": "Compare base64_simd::STANDARD.decode into reused storage and consume only the returned bytes.",
+      "verify": "Compare errors, padding, invalid trailing bits and undersized buffers. Preserve failure behavior."
+    },
+    {
+      "workload": "Image · JPEG to owned RGBA8",
+      "crates": [
+        "image",
+        "zune-jpeg"
+      ],
+      "try_first": "zune-jpeg 0.5.17 with direct RGBA output",
+      "origin": "Third-party",
+      "baseline": "image 0.25.10",
+      "evidence": "1.21–1.24× vs image 0.25.10 on synthetic 256–257 × 193 tiles",
+      "check": "Both use the same decoder. Grain reached 1.02–1.03×. Test real photos and color conversion.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/docs/samples/router/jpeg/README.md",
+      "bundle": "zimage",
+      "area": "crates",
+      "method": "dependency",
+      "operation": "jpeg",
+      "signals": [
+        "into_rgba8",
+        "to_rgba8",
+        "JpegDecoder"
+      ],
+      "change": "Compare zuse::zimage::jpeg_rgba with explicit limits or request RGBA directly from zune-jpeg. Preserve decoder settings, error handling and input limits.",
+      "verify": "Compare every pixel, dimensions, alpha, grayscale, subsampling and malformed inputs."
+    },
+    {
+      "workload": "Compression · Warm raw LZ4 blocks",
+      "crates": [
+        "lz4",
+        "lz4_flex"
+      ],
+      "try_first": "lz4 1.28.1 if native code is allowed",
+      "origin": "Third-party",
+      "baseline": "lz4_flex 0.11.7",
+      "evidence": "1.13–1.30× for 128-byte and 4 KiB raw blocks with reusable output",
+      "check": "The Zuse zlz4 feature re-exports lz4_flex only. Test invalid input and size limits.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/docs/samples/router/lz4-paired/README.md",
+      "bundle": "zlz4",
+      "area": "crates",
+      "method": "dependency",
+      "operation": "lz4",
+      "signals": [
+        "lz4::",
+        "lz4_flex::",
+        "decompress_into"
+      ],
+      "change": "Compare lz4::block::decompress_to_buffer and lz4_flex::block::decompress_into on identical blocks with known output limits. Only lz4_flex ships through zlz4.",
+      "verify": "Verify capacity limits and malformed blocks. Keep frame and dictionary handling separate."
+    },
+    {
+      "workload": "Compression · Zstandard frames",
+      "crates": [
+        "zstd",
+        "ruzstd"
+      ],
+      "try_first": "zstd",
+      "origin": "Third-party",
+      "baseline": "ruzstd 0.9.1",
+      "evidence": "3.46–3.50× vs ruzstd 0.9.1 on five small frames on Apple Silicon",
+      "check": "Check native dependency constraints, dictionaries and complete frame output.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/zuse-toolkit/zstd/README.md",
+      "bundle": null,
+      "area": "crates",
+      "method": "dependency",
+      "operation": "huffman",
+      "signals": [
+        "zstd::",
+        "ruzstd::",
+        "Zstandard"
+      ],
+      "change": "Compare zstd with ruzstd on identical Zstandard frames if native dependencies are acceptable. Preserve the existing wire format.",
+      "verify": "Check round trips, dictionaries, truncated input, size limits, memory and full-frame throughput."
+    },
+    {
+      "profiles": {
+        "sort/ascending4096": {
+          "workload": "Sorting · Clustered byte rows",
+          "candidate": "zuse::phase3::append_sorted_bytes",
+          "runtime": "zuse::routing::sort",
+          "feature": "phase3",
+          "action": "benchmark_candidate",
+          "controls": [
+            "tessera-order"
+          ],
+          "passed": 6,
+          "runs": 6,
+          "range": [
+            1.1539,
+            1.1744
+          ]
+        },
+        "sort/broken_clusters": {
+          "workload": "Sorting · Clustered byte rows",
+          "candidate": "zuse::phase3::append_sorted_bytes",
+          "runtime": "zuse::routing::sort",
+          "feature": "phase3",
+          "action": "benchmark_candidate",
+          "controls": [
+            "blazing-radix"
+          ],
+          "passed": 6,
+          "runs": 6,
+          "range": [
+            1.4076,
+            1.4624
+          ]
+        },
+        "sort/clustered197x19": {
+          "workload": "Sorting · Clustered byte rows",
+          "candidate": "zuse::phase3::append_sorted_bytes",
+          "runtime": "zuse::routing::sort",
+          "feature": "phase3",
+          "action": "benchmark_candidate",
+          "controls": [
+            "blazing-radix"
+          ],
+          "passed": 6,
+          "runs": 6,
+          "range": [
+            3.1696,
+            3.4038
+          ]
+        },
+        "sort/clustered277x9": {
+          "workload": "Sorting · Clustered byte rows",
+          "candidate": "zuse::phase3::append_sorted_bytes",
+          "runtime": "zuse::routing::sort",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "voracious_radix_sort"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.6818,
+            0.7096
+          ]
+        },
+        "sort/clustered39x7": {
+          "workload": "Sorting · Clustered byte rows",
+          "candidate": "zuse::phase3::append_sorted_bytes",
+          "runtime": "zuse::routing::sort",
+          "feature": "phase3",
+          "action": "benchmark_candidate",
+          "controls": [
+            "voracious_radix_sort"
+          ],
+          "passed": 6,
+          "runs": 6,
+          "range": [
+            1.1066,
+            1.1352
+          ]
+        },
+        "sort/clustered48": {
+          "workload": "Sorting · Clustered byte rows",
+          "candidate": "zuse::phase3::append_sorted_bytes",
+          "runtime": "zuse::routing::sort",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "blazing-radix"
+          ],
+          "passed": 4,
+          "runs": 6,
+          "range": [
+            1.0156,
+            1.0414
+          ]
+        },
+        "sort/clustered83x11": {
+          "workload": "Sorting · Clustered byte rows",
+          "candidate": "zuse::phase3::append_sorted_bytes",
+          "runtime": "zuse::routing::sort",
+          "feature": "phase3",
+          "action": "benchmark_candidate",
+          "controls": [
+            "voracious_radix_sort"
+          ],
+          "passed": 6,
+          "runs": 6,
+          "range": [
+            3.2966,
+            3.4827
+          ]
+        },
+        "sort/descending4096": {
+          "workload": "Sorting · Clustered byte rows",
+          "candidate": "zuse::phase3::append_sorted_bytes",
+          "runtime": "zuse::routing::sort",
+          "feature": "phase3",
+          "action": "benchmark_candidate",
+          "controls": [
+            "voracious_radix_sort"
+          ],
+          "passed": 6,
+          "runs": 6,
+          "range": [
+            1.1142,
+            1.1249
+          ]
+        },
+        "sort/four_values": {
+          "workload": "Sorting · Clustered byte rows",
+          "candidate": "zuse::phase3::append_sorted_bytes",
+          "runtime": "zuse::routing::sort",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "voracious_radix_sort"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.7189,
+            0.7254
+          ]
+        },
+        "sort/large": {
+          "workload": "Sorting · Clustered byte rows",
+          "candidate": "zuse::phase3::append_sorted_bytes",
+          "runtime": "zuse::routing::sort",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "voracious_radix_sort"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.876,
+            0.8793
+          ]
+        },
+        "sort/random255": {
+          "workload": "Sorting · Clustered byte rows",
+          "candidate": "zuse::phase3::append_sorted_bytes",
+          "runtime": "zuse::routing::sort",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "voracious_radix_sort"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.9798,
+            1.0157
+          ]
+        },
+        "sort/random256": {
+          "workload": "Sorting · Clustered byte rows",
+          "candidate": "zuse::phase3::append_sorted_bytes",
+          "runtime": "zuse::routing::sort",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "voracious_radix_sort"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.9131,
+            0.9349
+          ]
+        },
+        "sort/random257": {
+          "workload": "Sorting · Clustered byte rows",
+          "candidate": "zuse::phase3::append_sorted_bytes",
+          "runtime": "zuse::routing::sort",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "voracious_radix_sort"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.9764,
+            0.994
+          ]
+        },
+        "sort/random3073": {
+          "workload": "Sorting · Clustered byte rows",
+          "candidate": "zuse::phase3::append_sorted_bytes",
+          "runtime": "zuse::routing::sort",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "voracious_radix_sort"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.9758,
+            1.0158
+          ]
+        },
+        "sort/random39": {
+          "workload": "Sorting · Clustered byte rows",
+          "candidate": "zuse::phase3::append_sorted_bytes",
+          "runtime": "zuse::routing::sort",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "voracious_radix_sort"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.9391,
+            0.9513
+          ]
+        },
+        "sort/random4096": {
+          "workload": "Sorting · Clustered byte rows",
+          "candidate": "zuse::phase3::append_sorted_bytes",
+          "runtime": "zuse::routing::sort",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "voracious_radix_sort"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.9094,
+            0.9242
+          ]
+        },
+        "sort/random48": {
+          "workload": "Sorting · Clustered byte rows",
+          "candidate": "zuse::phase3::append_sorted_bytes",
+          "runtime": "zuse::routing::sort",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "voracious_radix_sort"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.7883,
+            0.8083
+          ]
+        },
+        "sort/random79": {
+          "workload": "Sorting · Clustered byte rows",
+          "candidate": "zuse::phase3::append_sorted_bytes",
+          "runtime": "zuse::routing::sort",
+          "feature": "phase3",
+          "action": "benchmark_candidate",
+          "controls": [
+            "voracious_radix_sort"
+          ],
+          "passed": 6,
+          "runs": 6,
+          "range": [
+            1.2682,
+            1.2939
+          ]
+        },
+        "sort/tiny": {
+          "workload": "Sorting · Clustered byte rows",
+          "candidate": "zuse::phase3::append_sorted_bytes",
+          "runtime": "zuse::routing::sort",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "blazing-radix"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.2317,
+            0.2371
+          ]
+        }
+      },
+      "workload": "Sorting · Clustered byte rows",
+      "crates": [
+        "voracious_radix_sort",
+        "blazing-radix"
+      ],
+      "try_first": "Compare append_sorted_bytes on repeated runs",
+      "origin": "Zuse",
+      "baseline": "voracious_radix_sort 2.1.12",
+      "evidence": "3.30–3.48× vs voracious_radix_sort for 83 bytes in runs of 11",
+      "check": "Keep a control for tiny, random and broken runs.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/docs/samples/phase-three/sort/README.md",
+      "bundle": "phase3",
+      "area": "algorithms",
+      "method": "zuse-feature",
+      "operation": "byte-sort",
+      "signals": [
+        "sort_unstable",
+        ".sort(",
+        "radix_sort",
+        "voracious_sort"
+      ],
+      "change": "Compare append_sorted_bytes against a copied sorted row and the fastest compatible radix sorter. Reuse the destination.",
+      "verify": "Check empty, random, reversed, interrupted runs, destination prefixes and row lengths around cutoffs."
+    },
+    {
+      "profiles": {
+        "utf8/ascii128": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "Rust ASCII guard"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.5017,
+            0.504
+          ]
+        },
+        "utf8/ascii15": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "benchmark_candidate",
+          "controls": [
+            "Zuse guarded UTF-8 control",
+            "smoothutf8"
+          ],
+          "passed": 6,
+          "runs": 6,
+          "range": [
+            1.3941,
+            1.4053
+          ]
+        },
+        "utf8/ascii16": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "Rust ASCII guard"
+          ],
+          "passed": 5,
+          "runs": 6,
+          "range": [
+            1.0312,
+            1.0382
+          ]
+        },
+        "utf8/ascii17": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "benchmark_candidate",
+          "controls": [
+            "Rust ASCII guard"
+          ],
+          "passed": 6,
+          "runs": 6,
+          "range": [
+            1.5063,
+            1.5076
+          ]
+        },
+        "utf8/ascii24": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "benchmark_candidate",
+          "controls": [
+            "Rust ASCII guard"
+          ],
+          "passed": 6,
+          "runs": 6,
+          "range": [
+            1.9775,
+            1.9866
+          ]
+        },
+        "utf8/ascii31": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "benchmark_candidate",
+          "controls": [
+            "Zuse guarded UTF-8 control",
+            "smoothutf8"
+          ],
+          "passed": 6,
+          "runs": 6,
+          "range": [
+            2.4757,
+            2.4816
+          ]
+        },
+        "utf8/ascii32": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "benchmark_candidate",
+          "controls": [
+            "Zuse guarded UTF-8 control"
+          ],
+          "passed": 6,
+          "runs": 6,
+          "range": [
+            1.7307,
+            1.7406
+          ]
+        },
+        "utf8/ascii4096": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "Rust ASCII guard",
+            "smoothutf8"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.9884,
+            0.9954
+          ]
+        },
+        "utf8/ascii48": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "Zuse guarded UTF-8 control"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.7842,
+            0.7969
+          ]
+        },
+        "utf8/ascii64": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "Rust ASCII guard"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.539,
+            0.541
+          ]
+        },
+        "utf8/ascii7": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "smoothutf8"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.6684,
+            0.675
+          ]
+        },
+        "utf8/ascii8": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "Rust ASCII guard"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.8793,
+            0.8804
+          ]
+        },
+        "utf8/blend128": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "simdutf8 compat"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.8721,
+            0.8791
+          ]
+        },
+        "utf8/blend15": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "benchmark_candidate",
+          "controls": [
+            "Zuse guarded UTF-8 control",
+            "smoothutf8"
+          ],
+          "passed": 6,
+          "runs": 6,
+          "range": [
+            1.2389,
+            1.2592
+          ]
+        },
+        "utf8/blend16": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "benchmark_candidate",
+          "controls": [
+            "smoothutf8"
+          ],
+          "passed": 6,
+          "runs": 6,
+          "range": [
+            1.2016,
+            1.2057
+          ]
+        },
+        "utf8/blend17": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "benchmark_candidate",
+          "controls": [
+            "Zuse guarded UTF-8 control",
+            "smoothutf8"
+          ],
+          "passed": 6,
+          "runs": 6,
+          "range": [
+            1.3756,
+            1.3934
+          ]
+        },
+        "utf8/blend24": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "benchmark_candidate",
+          "controls": [
+            "Zuse guarded UTF-8 control",
+            "smoothutf8"
+          ],
+          "passed": 6,
+          "runs": 6,
+          "range": [
+            1.7326,
+            1.7845
+          ]
+        },
+        "utf8/blend31": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "benchmark_candidate",
+          "controls": [
+            "Zuse guarded UTF-8 control",
+            "smoothutf8"
+          ],
+          "passed": 6,
+          "runs": 6,
+          "range": [
+            1.658,
+            1.664
+          ]
+        },
+        "utf8/blend32": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "benchmark_candidate",
+          "controls": [
+            "Zuse guarded UTF-8 control"
+          ],
+          "passed": 6,
+          "runs": 6,
+          "range": [
+            1.3136,
+            1.341
+          ]
+        },
+        "utf8/blend4096": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "Zuse guarded UTF-8 control",
+            "ps-simdutf8 compat"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.9785,
+            1.0017
+          ]
+        },
+        "utf8/blend48": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "Zuse guarded UTF-8 control",
+            "smoothutf8"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.7968,
+            0.8155
+          ]
+        },
+        "utf8/blend64": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "simdutf8 compat",
+            "smoothutf8"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.6947,
+            0.7157
+          ]
+        },
+        "utf8/blend7": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "Zuse guarded UTF-8 control",
+            "smoothutf8"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.7484,
+            0.7597
+          ]
+        },
+        "utf8/blend8": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "Rust ASCII guard"
+          ],
+          "passed": 3,
+          "runs": 6,
+          "range": [
+            1.0246,
+            1.0497
+          ]
+        },
+        "utf8/invalid_center": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "Zuse guarded UTF-8 control",
+            "ps-simdutf8 compat",
+            "simdutf8 compat"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.9916,
+            1.0012
+          ]
+        },
+        "utf8/invalid_end": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "Zuse guarded UTF-8 control"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.7104,
+            0.7183
+          ]
+        },
+        "utf8/invalid_start": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "Zuse guarded UTF-8 control"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.7142,
+            0.7202
+          ]
+        },
+        "utf8/names": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "benchmark_candidate",
+          "controls": [
+            "Zuse guarded UTF-8 control",
+            "smoothutf8"
+          ],
+          "passed": 6,
+          "runs": 6,
+          "range": [
+            1.2784,
+            1.4158
+          ]
+        },
+        "utf8/paths": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "benchmark_candidate",
+          "controls": [
+            "Zuse guarded UTF-8 control",
+            "smoothutf8"
+          ],
+          "passed": 6,
+          "runs": 6,
+          "range": [
+            1.2842,
+            1.4688
+          ]
+        },
+        "utf8/unicode128": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "ps-simdutf8 basic",
+            "simdutf8 basic",
+            "tpt-simd-text"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.9349,
+            0.9578
+          ]
+        },
+        "utf8/unicode15": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "Zuse guarded UTF-8 control",
+            "smoothutf8"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.9117,
+            0.9133
+          ]
+        },
+        "utf8/unicode16": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "Zuse guarded UTF-8 control",
+            "smoothutf8"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.8921,
+            0.8951
+          ]
+        },
+        "utf8/unicode17": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "Zuse guarded UTF-8 control",
+            "smoothutf8"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.9034,
+            0.9247
+          ]
+        },
+        "utf8/unicode24": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "Zuse guarded UTF-8 control",
+            "smoothutf8"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.9461,
+            0.963
+          ]
+        },
+        "utf8/unicode31": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "Zuse guarded UTF-8 control",
+            "smoothutf8"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.9613,
+            0.9721
+          ]
+        },
+        "utf8/unicode32": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "tpt-simd-text"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.6171,
+            0.6843
+          ]
+        },
+        "utf8/unicode4096": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "tpt-simd-text"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.9144,
+            0.9354
+          ]
+        },
+        "utf8/unicode48": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "smoothutf8"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.7136,
+            0.7799
+          ]
+        },
+        "utf8/unicode64": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "ps-simdutf8 basic",
+            "simdutf8 basic"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.8274,
+            0.8283
+          ]
+        },
+        "utf8/unicode7": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "Zuse guarded UTF-8 control",
+            "smoothutf8"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.876,
+            0.8895
+          ]
+        },
+        "utf8/unicode8": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "Zuse guarded UTF-8 control"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.8543,
+            0.8583
+          ]
+        },
+        "utf8/variable_ascii": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "benchmark_candidate",
+          "controls": [
+            "smoothutf8"
+          ],
+          "passed": 6,
+          "runs": 6,
+          "range": [
+            1.892,
+            2.0104
+          ]
+        },
+        "utf8/variable_blend": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "benchmark_candidate",
+          "controls": [
+            "smoothutf8"
+          ],
+          "passed": 6,
+          "runs": 6,
+          "range": [
+            1.2508,
+            1.3165
+          ]
+        },
+        "utf8/variable_boundaries": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "tpt-simd-text"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.7842,
+            0.8145
+          ]
+        },
+        "utf8/variable_languages": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "smoothutf8"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.8827,
+            0.9432
+          ]
+        },
+        "utf8/warm_file": {
+          "workload": "Text · Short ASCII validation",
+          "candidate": "zuse::phase3::verify_field",
+          "runtime": "zuse::routing::utf8",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "Rust ASCII guard"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.9214,
+            0.9413
+          ]
+        }
+      },
+      "workload": "Text · Short ASCII validation",
+      "crates": [
+        "smoothutf8",
+        "simdutf8"
+      ],
+      "try_first": "Compare verify_field for boolean checks",
+      "origin": "Zuse",
+      "baseline": "smoothutf8 0.2.3",
+      "evidence": "1.89–2.01× vs smoothutf8 on variable 8–32 byte ASCII",
+      "check": "Multilingual fields lost. Preserve error offsets if needed.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/docs/samples/phase-three/utf8/README.md",
+      "bundle": "phase3",
+      "area": "crates",
+      "method": "zuse-feature",
+      "operation": "utf8",
+      "signals": [
+        "from_utf8",
+        "is_ascii",
+        "smoothutf8::verify"
+      ],
+      "change": "Compare verify_field for complete boolean checks on mostly ASCII data. Keep diagnostics on their existing path.",
+      "verify": "Match standard validation including overlong, truncated and multilingual fields. Skip already valid strings."
+    },
+    {
+      "profiles": {
+        "decimal/full": {
+          "workload": "Text · Decimal lines with LF",
+          "candidate": "zuse::phase3::append_u32_lines",
+          "runtime": "zuse::routing::decimal",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "itoap"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.7619,
+            0.7814
+          ]
+        },
+        "decimal/medium": {
+          "workload": "Text · Decimal lines with LF",
+          "candidate": "zuse::phase3::append_u32_lines",
+          "runtime": "zuse::routing::decimal",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "itoap"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.9527,
+            0.9574
+          ]
+        },
+        "decimal/mixed": {
+          "workload": "Text · Decimal lines with LF",
+          "candidate": "zuse::phase3::append_u32_lines",
+          "runtime": "zuse::routing::decimal",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "itoap"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.9505,
+            0.977
+          ]
+        },
+        "decimal/round": {
+          "workload": "Text · Decimal lines with LF",
+          "candidate": "zuse::phase3::append_u32_lines",
+          "runtime": "zuse::routing::decimal",
+          "feature": "phase3",
+          "action": "benchmark_candidate",
+          "controls": [
+            "itoap"
+          ],
+          "passed": 6,
+          "runs": 6,
+          "range": [
+            1.2488,
+            1.2579
+          ]
+        },
+        "decimal/small": {
+          "workload": "Text · Decimal lines with LF",
+          "candidate": "zuse::phase3::append_u32_lines",
+          "runtime": "zuse::routing::decimal",
+          "feature": "phase3",
+          "action": "benchmark_candidate",
+          "controls": [
+            "itoap"
+          ],
+          "passed": 6,
+          "runs": 6,
+          "range": [
+            1.0846,
+            1.0994
+          ]
+        },
+        "decimal/time": {
+          "workload": "Text · Decimal lines with LF",
+          "candidate": "zuse::phase3::append_u32_lines",
+          "runtime": "zuse::routing::decimal",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "itoap"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.9051,
+            0.9395
+          ]
+        },
+        "decimal/tiny": {
+          "workload": "Text · Decimal lines with LF",
+          "candidate": "zuse::phase3::append_u32_lines",
+          "runtime": "zuse::routing::decimal",
+          "feature": "phase3",
+          "action": "benchmark_candidate",
+          "controls": [
+            "itoap"
+          ],
+          "passed": 6,
+          "runs": 6,
+          "range": [
+            1.0362,
+            1.0375
+          ]
+        }
+      },
+      "workload": "Text · Decimal lines with LF",
+      "crates": [
+        "itoap",
+        "itoa",
+        "lexical-write-integer"
+      ],
+      "try_first": "Compare append_u32_lines with itoap",
+      "origin": "Zuse",
+      "baseline": "itoap 1.0.1",
+      "evidence": "1.249–1.258× on small round IDs vs itoap",
+      "check": "Full-width values lost. Require unsigned decimal with LF.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/docs/samples/phase-three/decimal/README.md",
+      "bundle": "phase3",
+      "area": "crates",
+      "method": "zuse-feature",
+      "operation": "integer-format",
+      "signals": [
+        "write!(",
+        "writeln!(",
+        ".to_string(",
+        "itoap::",
+        "itoa::"
+      ],
+      "change": "Compare append_u32_lines with itoap when each u32 ends in LF.",
+      "verify": "Compare output bytes for zeros, decimal boundaries, u32::MAX, mixed values and nonempty buffers."
+    },
+    {
+      "profiles": {
+        "search/collision/16": {
+          "workload": "Text · Reusable boolean dictionary",
+          "candidate": "zuse::phase3::AdaptiveSet",
+          "runtime": "zuse::routing::search",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "aho-corasick"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            1.0,
+            1.0031
+          ]
+        },
+        "search/dense/16": {
+          "workload": "Text · Reusable boolean dictionary",
+          "candidate": "zuse::phase3::AdaptiveSet",
+          "runtime": "zuse::routing::search",
+          "feature": "phase3",
+          "action": "benchmark_candidate",
+          "controls": [
+            "memchr Finder list"
+          ],
+          "passed": 6,
+          "runs": 6,
+          "range": [
+            1.4559,
+            1.4899
+          ]
+        },
+        "search/forward/10": {
+          "workload": "Text · Reusable boolean dictionary",
+          "candidate": "zuse::phase3::AdaptiveSet",
+          "runtime": "zuse::routing::search",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "aho-corasick packed"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.9978,
+            1.0128
+          ]
+        },
+        "search/forward/11": {
+          "workload": "Text · Reusable boolean dictionary",
+          "candidate": "zuse::phase3::AdaptiveSet",
+          "runtime": "zuse::routing::search",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "aho-corasick packed"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.9919,
+            1.0058
+          ]
+        },
+        "search/forward/12": {
+          "workload": "Text · Reusable boolean dictionary",
+          "candidate": "zuse::phase3::AdaptiveSet",
+          "runtime": "zuse::routing::search",
+          "feature": "phase3",
+          "action": "benchmark_candidate",
+          "controls": [
+            "aho-corasick packed"
+          ],
+          "passed": 6,
+          "runs": 6,
+          "range": [
+            1.1432,
+            1.1714
+          ]
+        },
+        "search/forward/16": {
+          "workload": "Text · Reusable boolean dictionary",
+          "candidate": "zuse::phase3::AdaptiveSet",
+          "runtime": "zuse::routing::search",
+          "feature": "phase3",
+          "action": "benchmark_candidate",
+          "controls": [
+            "daachorse"
+          ],
+          "passed": 6,
+          "runs": 6,
+          "range": [
+            1.183,
+            1.2037
+          ]
+        },
+        "search/forward/4": {
+          "workload": "Text · Reusable boolean dictionary",
+          "candidate": "zuse::phase3::AdaptiveSet",
+          "runtime": "zuse::routing::search",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "aho-corasick packed"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.9898,
+            1.016
+          ]
+        },
+        "search/forward/5": {
+          "workload": "Text · Reusable boolean dictionary",
+          "candidate": "zuse::phase3::AdaptiveSet",
+          "runtime": "zuse::routing::search",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "aho-corasick packed"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.999,
+            1.0175
+          ]
+        },
+        "search/forward/8": {
+          "workload": "Text · Reusable boolean dictionary",
+          "candidate": "zuse::phase3::AdaptiveSet",
+          "runtime": "zuse::routing::search",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "aho-corasick packed"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.9774,
+            1.0193
+          ]
+        },
+        "search/forward/9": {
+          "workload": "Text · Reusable boolean dictionary",
+          "candidate": "zuse::phase3::AdaptiveSet",
+          "runtime": "zuse::routing::search",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "aho-corasick packed"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.9899,
+            1.0103
+          ]
+        },
+        "search/mixed/16": {
+          "workload": "Text · Reusable boolean dictionary",
+          "candidate": "zuse::phase3::AdaptiveSet",
+          "runtime": "zuse::routing::search",
+          "feature": "phase3",
+          "action": "benchmark_candidate",
+          "controls": [
+            "aho-corasick"
+          ],
+          "passed": 6,
+          "runs": 6,
+          "range": [
+            1.3029,
+            1.3423
+          ]
+        },
+        "search/reverse/10": {
+          "workload": "Text · Reusable boolean dictionary",
+          "candidate": "zuse::phase3::AdaptiveSet",
+          "runtime": "zuse::routing::search",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "aho-corasick packed"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.9969,
+            1.0145
+          ]
+        },
+        "search/reverse/11": {
+          "workload": "Text · Reusable boolean dictionary",
+          "candidate": "zuse::phase3::AdaptiveSet",
+          "runtime": "zuse::routing::search",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "aho-corasick packed"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.9833,
+            1.0628
+          ]
+        },
+        "search/reverse/12": {
+          "workload": "Text · Reusable boolean dictionary",
+          "candidate": "zuse::phase3::AdaptiveSet",
+          "runtime": "zuse::routing::search",
+          "feature": "phase3",
+          "action": "benchmark_candidate",
+          "controls": [
+            "aho-corasick packed"
+          ],
+          "passed": 6,
+          "runs": 6,
+          "range": [
+            1.1241,
+            1.1596
+          ]
+        },
+        "search/reverse/16": {
+          "workload": "Text · Reusable boolean dictionary",
+          "candidate": "zuse::phase3::AdaptiveSet",
+          "runtime": "zuse::routing::search",
+          "feature": "phase3",
+          "action": "benchmark_candidate",
+          "controls": [
+            "daachorse"
+          ],
+          "passed": 6,
+          "runs": 6,
+          "range": [
+            1.1765,
+            1.1915
+          ]
+        },
+        "search/reverse/4": {
+          "workload": "Text · Reusable boolean dictionary",
+          "candidate": "zuse::phase3::AdaptiveSet",
+          "runtime": "zuse::routing::search",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "aho-corasick packed"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.9869,
+            1.0117
+          ]
+        },
+        "search/reverse/5": {
+          "workload": "Text · Reusable boolean dictionary",
+          "candidate": "zuse::phase3::AdaptiveSet",
+          "runtime": "zuse::routing::search",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "aho-corasick packed"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.9989,
+            1.023
+          ]
+        },
+        "search/reverse/8": {
+          "workload": "Text · Reusable boolean dictionary",
+          "candidate": "zuse::phase3::AdaptiveSet",
+          "runtime": "zuse::routing::search",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "aho-corasick packed"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.9828,
+            1.0183
+          ]
+        },
+        "search/reverse/9": {
+          "workload": "Text · Reusable boolean dictionary",
+          "candidate": "zuse::phase3::AdaptiveSet",
+          "runtime": "zuse::routing::search",
+          "feature": "phase3",
+          "action": "prefer_control",
+          "controls": [
+            "aho-corasick packed"
+          ],
+          "passed": 0,
+          "runs": 6,
+          "range": [
+            0.9898,
+            1.0099
+          ]
+        },
+        "search/tags/16": {
+          "workload": "Text · Reusable boolean dictionary",
+          "candidate": "zuse::phase3::AdaptiveSet",
+          "runtime": "zuse::routing::search",
+          "feature": "phase3",
+          "action": "benchmark_candidate",
+          "controls": [
+            "memchr delimiter scan"
+          ],
+          "passed": 6,
+          "runs": 6,
+          "range": [
+            1.2538,
+            1.3081
+          ]
+        }
+      },
+      "workload": "Text · Reusable boolean dictionary",
+      "crates": [
+        "aho-corasick",
+        "daachorse",
+        "memchr"
+      ],
+      "try_first": "Compare AdaptiveSet on repeated queries",
+      "origin": "Zuse",
+      "baseline": "daachorse 5.1.0",
+      "evidence": "1.18–1.20× vs daachorse on 16-pattern traces",
+      "check": "Prebuilt sets only. Keep packed search for small sets.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/docs/samples/phase-three/search/README.md",
+      "bundle": "phase3",
+      "area": "crates",
+      "method": "zuse-feature",
+      "operation": "multi-search",
+      "signals": [
+        ".contains(",
+        ".any(",
+        "AhoCorasick",
+        "daachorse::"
+      ],
+      "change": "Build AdaptiveSet once. Preserve the existing matcher on unsupported dictionaries.",
+      "verify": "Check exact byte hits, misses, duplicates, collisions and construction cost. Exclude offsets and counts."
+    },
+    {
+      "workload": "Statistics · Percentiles and top rows together",
+      "crates": [
+        "zuse"
+      ],
+      "try_first": "Compare percentiles_with_top with tuned selection",
+      "origin": "Zuse",
+      "baseline": "Rust HashMap::get_mut and select_nth_unstable",
+      "evidence": "1.121–1.137× for 24,576 rows and 64 recurring keys. Wide values lost at 0.981–0.982×.",
+      "check": "The full dashboard includes parsing and aggregation. Keep tuned Rust for wide values.",
+      "source": "https://github.com/bleuclid/zuse/blob/main/docs/samples/phase-two/README.md#dashboard",
+      "bundle": "zstats",
+      "area": "algorithms",
+      "method": "zuse-feature",
+      "operation": "percentiles",
+      "signals": [
+        "select_nth_unstable",
+        "percentile",
+        "quantile",
+        "sort_unstable"
+      ],
+      "change": "Combine nearest-rank percentiles and stable top indices from one u32 batch with percentiles_with_top.",
+      "verify": "Check ties, empty inputs, outliers and wide ranges against tuned selection."
+    }
+  ]
+}
