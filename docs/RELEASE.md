@@ -10,7 +10,7 @@ Use the complete Git checkout. The root package depends on local crates and has 
 
 ## Zuse Engine
 
-The [agent guide](../OPTIMIZE.md) describes the optimization loop. A single optional [MCP connection](../mcp/#connect-an-mcp-client) supports public crate searches and [reviewed contributions](FEEDBACK.md). Connecting does not grant permission to send code. The [engine comparison](benchmarks/zuse-engine/) measures program runtime after ten rounds.
+The [agent guide](../OPTIMIZE.md) describes the optimization loop. A single [MCP connection](../mcp/#connect-an-mcp-client) supports public crate searches and [reviewed contributions](FEEDBACK.md). Connecting does not grant permission to send code. The [engine comparison](benchmarks/zuse-engine/) measures program runtime after ten rounds.
 
 ## Toolkit
 

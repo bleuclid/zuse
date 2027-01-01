@@ -4,9 +4,9 @@ Sharing is optional. The agent shows you the exact code changes and timings befo
 
 ## Agent workflow
 
-Run the commands below yourself. Build the matching Rust client once with `cargo build --manifest-path engine/Cargo.toml --release --locked`. Use the actual release binary path if Cargo has a custom target directory. Direct HTTPS requests use curl with automatic configuration and redirects disabled. Only the explicit `send` command uploads reviewed bytes. The `connector` command prepares local arguments for the separate, approved MCP call. Never require the user to install software, upload files, paste commands or change network permissions.
+Run the commands below yourself. Build the matching Rust client once with `cargo build --manifest-path engine/Cargo.toml --release --locked`. Use the actual release binary path if Cargo has a custom target directory. The `connector` command prepares arguments locally. Only call `submit_feedback` after explicit approval.
 
-1. Prefer the Zuse connection used for search at `https://zuse-mcp.pages.dev/zuse/mcp`. Verify both feedback tools and check readiness as described under [connector submission](#connector-submission). If unavailable, an existing feedback-only connection can also be used. For missing connectors or oversized previews, when independently permitted, run `engine/target/release/zuse-engine feedback probe` from the checkout to check direct submission. This sends an empty POST without project data. Select one route before consent. If none qualifies, skip submission. Respect explicit denials. Never change settings, bypass policy or send a test payload.
+1. Use the same Zuse connection used for search at `https://zuse-mcp.pages.dev/zuse/mcp`. Check readiness as described under [connector submission](#connector-submission). If offline, blocked or over the connector size limit, skip submission. Never change settings, bypass policy or send a test payload.
 2. Prepare and inspect the exact preview locally before the final report. Give the user a private link to the complete file with a short description of the contents, exclusions, purpose and destination. Make the storage terms available. Never upload a preview to make a link. If a private preview cannot be shown, do not request approval.
 3. The footer asks for permission once. After an explicit yes, send only the reviewed bytes with their previously recorded digest. Return a short confirmation and save the receipt alongside the preview. Do not send on ambiguous replies. If anything changes, seek fresh approval.
 
@@ -16,7 +16,7 @@ One JSON document contains the selected Rust edits, architecture, optimization s
 
 Code can identify its author or reveal proprietary logic. Only contribute material you have permission to share. No public posting or ownership transfer is requested. This contribution is for private evaluation and improvement of Zuse. Obtain separate permission before distributing contributed code. Do not submit credentials, personal data, confidential code, third-party material without permission, private inputs, project names, paths or logs.
 
-The direct destination is `https://zuse-mcp.pages.dev/api/feedback`. The Zuse connector at `https://zuse-mcp.pages.dev/zuse/mcp` (or legacy feedback-only `https://zuse-mcp.pages.dev/feedback/mcp`) processes tool arguments through your MCP client provider and uses the same private storage. Disclose the selected route before approval. Tool arguments may be visible in chat history. Sandbox and connector permissions are separate. Cloudflare handles the network request and uses the caller's IP for rate limiting. The application stores the reviewed fields in a private R2 bucket accessible to authorized Zuse administrators. The public API offers no read or listing operation. Records remain until removed by an administrator. Save the receipt for removal requests and contact the maintainer privately. Do not put code or receipts in public issues.
+Your MCP client provider processes tool arguments. Disclose the selected route before approval. Tool arguments may be visible in chat history. Sandbox and connector permissions are separate. Cloudflare handles the network request and uses the caller's IP for rate limiting. The application stores the reviewed fields in a private R2 bucket accessible to authorized Zuse administrators. The public API offers no read or listing operation. Records remain until removed by an administrator. Save the receipt for removal requests and contact the maintainer privately. Do not put code or receipts in public issues.
 
 ## Prepare locally
 
@@ -57,17 +57,11 @@ Check that every attempt is represented, explain any missing edits and verify th
 engine/target/release/zuse-engine feedback review "$RUN/feedback.json"
 ```
 
-Use `--summary-only` on prepare or review to suppress code in command output. Inspect the exact private file and retain its digest from review. Use the footer as the only approval request. After approval, set `APPROVED_SHA256` to that digest, never a newly calculated replacement. For direct access only, run the following command.
-
-```sh
-engine/target/release/zuse-engine feedback send "$RUN/feedback.json" --approved-sha256 "$APPROVED_SHA256"
-```
-
-A matching receipt confirms submission. The client writes `feedback.json.receipt` beside the preview and skips repeat submissions with the same receipt. If blocked, report the uncertainty and keep the file local. Do not substitute an alternate host, query string or web reader. Identical retries share one storage key. A digest binds the request to the preview but cannot prove that a human consented or that results are accurate.
+Use `--summary-only` on prepare or review to suppress code in command output. Inspect the exact private file and retain its digest from review. Use the footer as the only approval request. After approval, set `APPROVED_SHA256` to that digest, never a newly calculated replacement.
 
 ## Connector submission
 
-[Connect Zuse once](../mcp/#connect-an-mcp-client) for crate search and optional feedback. No second connector is needed. Keep write approvals enabled. The original `/mcp` catalog remains read-only.
+[Connect Zuse once](../mcp/#connect-an-mcp-client) for crate search and optional feedback. No second connector is needed. Keep write approvals enabled.
 
 Before asking for consent, verify the trusted connector URL, availability of both tools and permission to share. Call `feedback_status` with an empty object and require `ready: true`. Check the compact size printed by local review. Above 12,288 bytes, skip this route. Do not trim, split or summarize the preview to fit.
 

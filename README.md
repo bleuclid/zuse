@@ -7,7 +7,17 @@
 
 ### Optimize your Rust project
 
-Paste this into your coding agent. It needs terminal access, Git and Rust 1.88 or newer.
+**1. Connect Zuse MCP once**
+
+[Add a remote MCP server](mcp/#connect-an-mcp-client) in your coding agent. Choose **No sign-in** and keep write confirmations enabled.
+
+```
+https://zuse-mcp.pages.dev/zuse/mcp
+```
+
+**2. Paste this prompt**
+
+Open your project in a coding agent with terminal access, Git and Rust 1.88 or newer.
 
 ```text
 Optimize this Rust project using https://github.com/bleuclid/zuse/blob/main/OPTIMIZE.md
@@ -32,7 +42,7 @@ On held-out inputs, **Zuse won 58 of 63 tasks**. Programs ran **30.7% faster** t
 
 [Zuse Engine](engine/) profiles the fastest verified build after each round. It can try a toolkit function, compare crates or write a change specific to your code. If a trial loses, the next round starts from the previous winner.
 
-For live crate search, [connect the optional MCP server](mcp/#connect-an-mcp-client) at `https://zuse-mcp.pages.dev/zuse/mcp`. The bundled catalog works offline. Sharing code changes and results requires [your approval](docs/FEEDBACK.md).
+Zuse searches with public terms and crate names. Sharing code changes and benchmark results through the same connection requires [your approval](docs/FEEDBACK.md).
 
 ### Zuse Toolkit
 
@@ -89,3 +99,11 @@ The [full toolkit](zuse-toolkit/) includes setup instructions and trade-offs. Ea
 | [zasync](zuse-toolkit/zasync/) | Zuse integration | **14.07 → 1.26 ms p99** | Inline CPU work on one Tokio event loop, eight streams | Use a bounded worker when CPU work stalls a Tokio event loop. Throughput fell 1.63% in this test. |
 
 [Documentation](docs/INDEX.md) [Crate Map](docs/ROUTER.md) [Contributing](CONTRIBUTING.md) [MIT License](LICENSE) [Third-party terms](NOTICE.md#separate-terms)
+
+```text
+    ██████  ██  ██  ██████  ██████        ░░▒▒▓███    "Automation must bite its own tail, that is,
+       ██   ██  ██  ██      ██          ░░▒▒▒▓▓███    it must be applied to the manufacture of
+      ██    ██  ██  ██████  █████        ░░▒▓▓████    the means of production themselves"
+     ██     ██  ██      ██  ██             ░▒▒▓▓██
+    ██████  ██████  ██████  ██████      ░░▒▒▓▓████    - Konrad Zuse (Evolutionssprung, 1978)
+```

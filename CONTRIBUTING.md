@@ -9,7 +9,7 @@ For a bug, include the smallest example you can share, the expected and actual r
 | Folder | What belongs here |
 |---|---|
 | [engine](engine/) | Optimization cycles, candidate selection and validation |
-| [mcp](mcp/) | Crate search, hosted API and opt-in feedback |
+| [mcp](mcp/) | MCP server, crate search and opt-in feedback |
 | [zuse-toolkit](zuse-toolkit/) | Rust library, Cargo command, profiles, examples and tests |
 | [docs](docs/INDEX.md) | Guides, [benchmark evidence](docs/benchmarks/) and [README artwork](docs/art/) |
 | [tools](tools/) | Repository checks, packaging and chart generation |

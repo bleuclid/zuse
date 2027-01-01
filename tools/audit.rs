@@ -190,9 +190,11 @@ fn check_components(tracked: &BTreeSet<&str>, modules: &[Value]) -> Result<()> {
         assert!(home.contains(claim), "missing benchmark claim {claim}");
     }
     assert!(home.contains("](zuse-toolkit/)"));
-    assert!(home.contains(
+    let (setup, rest) = home.split_once(
         "Optimize this Rust project using https://github.com/bleuclid/zuse/blob/main/OPTIMIZE.md"
-    ));
+    ).expect("missing optimization prompt");
+    assert!(setup.contains("https://zuse-mcp.pages.dev/zuse/mcp"));
+    assert!(rest.contains("Automation must bite its own tail"));
     for image in ["workflow-tree", "algorithms", "crates", "systems"] {
         for suffix in ["", "-motion"] {
             let path = format!("docs/art/{image}{suffix}.svg");

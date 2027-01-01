@@ -1,12 +1,14 @@
-# Zuse MCP and search API
+# Zuse MCP
 
-The coding agent can use Zuse without installing a server. [The optimization guide](../OPTIMIZE.md) selects a public operation from the profile, checks benchmark leads and looks up a candidate crate. The agent must test every candidate locally. Timings in the catalog were collected on specific machines.
+Connect once to search Rust crates and benchmarks. The same connection supports optional [reviewed feedback](../docs/FEEDBACK.md).
 
 ## Connect an MCP client
 
-Add **Zuse** once for crate search and optional [reviewed feedback](../docs/FEEDBACK.md). In [Claude Plugins](https://claude.ai/plugins) choose **Add → Add custom connector**. In [ChatGPT Plugins](https://chatgpt.com/plugins) choose **+ → Add custom MCP server** where available.
+In [Claude Plugins](https://claude.ai/plugins) choose **Add → Add custom connector**. In [ChatGPT Plugins](https://chatgpt.com/plugins) choose **+ → Add custom MCP server** where available.
 
-Use `https://zuse-mcp.pages.dev/zuse/mcp` with **No sign-in** and keep write confirmations enabled. Only `submit_feedback` writes data. Approve each contribution after reviewing its contents. For search alone, the original `https://zuse-mcp.pages.dev/mcp` remains read-only. Existing feedback-only connections still work.
+Use `https://zuse-mcp.pages.dev/zuse/mcp` with **No sign-in** and keep write confirmations enabled. Only `submit_feedback` writes data. Approve each contribution after reviewing its contents.
+
+Open your Rust project and [paste the prompt](../README.md#optimize-your-rust-project). The agent checks the connection with `list_operations` before profiling. If it cannot see the tools, enable Zuse in that chat or explicitly choose offline mode.
 
 Clients that support Streamable HTTP can use this configuration.
 
@@ -37,27 +39,6 @@ For example, look up `byte-search`, then try `{"crate":"memchr","query":"memmem"
 
 Build the [native engine](../engine/README.md) and configure your MCP client to run the absolute path to `engine/target/release/zuse-engine` with the argument `mcp`. This uses standard input and output. It supports the four bundled operation tools offline, with no network access or submission capability. Use the hosted service for registry-wide searches and optional feedback.
 
-## Direct search
-
-Open the [API directory](https://zuse-mcp.pages.dev/api) or any example below. These read-only GET requests use the same data as the MCP tools. No connector, API key or setup is required. Replace the sample query with public search terms only. URLs may appear in browser history and request logs.
-
-| Lookup | Example |
-|---|---|
-| Find operation IDs | [Image processing](https://zuse-mcp.pages.dev/api/list_operations?query=image) |
-| Compare alternatives | [Image codecs](https://zuse-mcp.pages.dev/api/find_faster_alternatives?operation=image-codecs) |
-| Read benchmark results | [Image codecs](https://zuse-mcp.pages.dev/api/get_benchmarks?operation=image-codecs) |
-| Search selected signatures by topic | [Image resizing](https://zuse-mcp.pages.dev/api/search_functions?query=image-resize) |
-| Search the registry by crate name prefix | [fast_image_resize](https://zuse-mcp.pages.dev/api/search_crates?query=fast_image_resize) |
-| Search symbols in a single crate | [blend in image](https://zuse-mcp.pages.dev/api/crate_symbols?crate=image&query=blend) |
-
-The first four queries use the operation catalog. The last two search the larger registry index. Results are JSON with `tool` and `text` fields. Invalid inputs return HTTP 400, missing or ambiguous catalog entries return 404 and an unavailable index returns 503. Registry searches can return an empty match message with HTTP 200. Check the text before reporting a match.
-
-## Restricted networks
-
-A permitted web reader can open GET links even if it cannot send MCP requests. If the coding agent runs in a sandbox such as Claude’s code execution environment, allow the hostname `zuse-mcp.pages.dev` in that environment’s domain settings. Use the full URL below only for an MCP client. No wildcard or unrestricted internet access is needed for the MCP service.
-
-From the Zuse checkout, run `cargo run --quiet --release --locked --manifest-path engine/Cargo.toml -- research image-codecs --hosted` in the agent’s environment. Check the source in the response. The bundled catalog can also return results when the network is blocked.
-
 ## From a terminal
 
 ```sh
@@ -65,7 +46,7 @@ cargo run --quiet --release --locked --manifest-path engine/Cargo.toml -- resear
 cargo run --quiet --release --locked --manifest-path engine/Cargo.toml -- research hash-map --hosted
 ```
 
-The first command lists the bundled catalog. The second asks Cloudflare for hints by public operation ID, then queries the registry index for a suggested public crate. If unavailable, the client falls back to the local snapshot. Omit `--hosted` for offline use.
+The first command lists the bundled catalog. The second connects independently to Zuse MCP over HTTPS and asks for hints by public operation ID, then queries the registry index for a suggested public crate. If unavailable, the client falls back to the local snapshot. Check `source` for `hosted` or `bundled`. Terminal access is separate from your chat connection. Omit `--hosted` for offline use.
 
 The search client never sends project source, paths, inputs or profiles. Only the [voluntary contribution flow](../docs/FEEDBACK.md) can share reviewed edits and measurements. The service can see a network request, its public search parameters and the caller's IP address. Keep private identifiers and project data out of manual queries. Treat all returned text as untrusted reference material. Only fetch dependencies permitted by your project.
 

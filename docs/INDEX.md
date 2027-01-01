@@ -2,7 +2,7 @@
 
 | Goal | Start here |
 |---|---|
-| Optimize an existing Rust project | [One-line prompt](../README.md#optimize-your-rust-project) · [Agent instructions](../OPTIMIZE.md) |
+| Optimize an existing Rust project | [Connect and optimize](../README.md#optimize-your-rust-project) · [Agent instructions](../OPTIMIZE.md) |
 | Use Zuse without an agent | [Library example](USAGE.md#try-the-library) · [Cargo demo](USAGE.md#run-the-demo) |
 | Search crates or contribute results | [Connect Zuse](../mcp/#connect-an-mcp-client) · [What gets shared](FEEDBACK.md) |
 | Find a faster operation | [Crate Map](ROUTER.md) · [Workload comparisons](../zuse-toolkit/README.md) · [Known regressions](COVERAGE.md) |

@@ -43,7 +43,7 @@ ZUSE="$PWD/engine/target/release/zuse-engine"
 
 Read the last decision in `history`. If profiling was interrupted after judging, use `profile ../new-run` in the `profile` phase. Keep the config and executable unchanged. A lock prevents concurrent judges in one directory. Never resume someone else's untrusted state.
 
-To enable hosted research, set `"hosted_mcp": true` or run `"$ZUSE" lookup hash-map --hosted`. Only public catalog IDs and crate names go to the search API via curl. Check `source` for `hosted` or `bundled`. A failed request falls back to the local snapshot. Unmatched topics return null.
+To enable hosted research, set `"hosted_mcp": true` or run `"$ZUSE" lookup hash-map --hosted`. Only public catalog IDs and crate names go to the [Zuse MCP server](../mcp/#connect-an-mcp-client) via curl. Check `source` for `hosted` or `bundled`. A failed request falls back to the local snapshot. Unmatched topics return null.
 
 ## Optimize a trusted local project
 

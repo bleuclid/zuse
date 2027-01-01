@@ -1,6 +1,6 @@
 # Using the Zuse Toolkit
 
-Use the Rust library directly or install the optional Cargo tool to compare builds. For agent-led optimization, start with the [one-line prompt](../README.md#optimize-your-rust-project).
+Use the Rust library directly or install the optional Cargo tool to compare builds. For agent-led optimization, start with the [connection steps and prompt](../README.md#optimize-your-rust-project).
 
 Use Rust 1.88+ and a full checkout. Local dependencies are included in the repository. Zuse is unavailable on crates.io. Clone it beside your project.
 
