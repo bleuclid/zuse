@@ -200,6 +200,20 @@ fn check_components(tracked: &BTreeSet<&str>, modules: &[Value]) -> Result<()> {
                 tracked.contains(path.as_str()) && home.contains(&path),
                 "missing {path}"
             );
+            if image == "workflow-tree" {
+                let svg = fs::read_to_string(&path)?;
+                let doc = roxmltree::Document::parse(&svg)?;
+                let canvas = doc.root_element();
+                assert_eq!(canvas.attribute("width"), Some("100%"));
+                assert!(
+                    canvas.attribute("viewBox").is_none(),
+                    "keep workflow text unscaled"
+                );
+                let labels = doc.descendants().filter(|n| n.has_tag_name("text"));
+                for label in labels {
+                    assert_eq!(label.attribute("font-size"), Some("16"), "{path}");
+                }
+            }
         }
     }
     let tables: Vec<_> = home

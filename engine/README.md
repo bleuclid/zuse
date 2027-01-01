@@ -11,8 +11,8 @@ engine/target/release/zuse-engine --help
 If you set `CARGO_TARGET_DIR`, use its release directory instead. The toolkit crate and its default dependencies are unchanged.
 
 <picture>
-  <source media="(prefers-reduced-motion: no-preference)" srcset="../docs/art/workflow-tree-motion.svg?v=transparent">
-  <img src="../docs/art/workflow-tree.svg?v=transparent" width="100%" alt="Zuse Engine profiles the application, consults MCP and the toolkit, benchmarks candidates against the fastest verified build, then profiles again.">
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../docs/art/workflow-tree-motion.svg?v=readable">
+  <img src="../docs/art/workflow-tree.svg?v=readable" width="100%" height="365" alt="Zuse Engine profiles the application, consults MCP and the toolkit, benchmarks candidates against the fastest verified build, then profiles again.">
 </picture>
 
 ## Read-only routing

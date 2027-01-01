@@ -146,15 +146,15 @@ fn banners(motion: bool) -> Result<()> {
         .replace('\n', "")
         .replace(
             "@STRIP@",
-            &dither([735, 27, 438, 342], motion, "#292a2b", |x, y| {
+            &dither([0, 0, 228, 333], motion, "#292a2b", |x, y| {
                 1.66 * x - 0.68 + 0.19 * (6. * y + 1.).cos() + 0.09 * (15. * x - 9. * y).sin()
             }),
         );
     save(
         "workflow-tree",
-        open(
-            1200,
-            396,
+        canvas(
+            r#"width="100%""#,
+            365,
             "Zuse Engine · From profile to verified build",
             motion,
         ) + &flow,

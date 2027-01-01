@@ -26,8 +26,8 @@ On held-out inputs, **Zuse won 58 of 63 tasks**. Programs ran **30.7% faster** t
 ### How Zuse works
 
 <picture>
-  <source media="(prefers-reduced-motion: no-preference)" srcset="docs/art/workflow-tree-motion.svg?v=transparent">
-  <img src="docs/art/workflow-tree.svg?v=transparent" width="100%" alt="Zuse Engine profiles the application, consults MCP and the toolkit, benchmarks candidates against the fastest verified build, then profiles again.">
+  <source media="(prefers-reduced-motion: no-preference)" srcset="docs/art/workflow-tree-motion.svg?v=readable">
+  <img src="docs/art/workflow-tree.svg?v=readable" width="100%" height="365" alt="Zuse Engine profiles the application, consults MCP and the toolkit, benchmarks candidates against the fastest verified build, then profiles again.">
 </picture>
 
 [Zuse Engine](engine/) profiles the fastest verified build after each round. It can try a toolkit function, compare crates or write a change specific to your code. If a trial loses, the next round starts from the previous winner.
