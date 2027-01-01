@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-reduced-motion: no-preference)" srcset="docs/art/zuse-motion.svg?v=transparent">
-  <img src="docs/art/zuse.svg?v=transparent" width="390" alt="Zuse — Rust performance toolkit">
+  <img src="docs/art/zuse.svg?v=transparent" width="100%" alt="Zuse — Rust performance toolkit">
 </picture>
 
 **Zuse helps coding agents make Rust programs faster.** Your agent profiles the code, then tries one change at a time. It keeps a change only if tests pass and the speedup holds on a second input.
