@@ -40,9 +40,26 @@ On held-out inputs, **Zuse won 58 of 63 tasks**. Programs ran **30.7% faster** t
   <img src="docs/art/workflow-tree.svg?v=readable" width="100%" height="365" alt="Zuse Engine profiles the application, consults MCP and the toolkit, benchmarks candidates against the fastest verified build, then profiles again.">
 </picture>
 
-[Zuse Engine](engine/) profiles the fastest verified build after each round. It can try a toolkit function, compare crates or write a change specific to your code. If a trial loses, the next round starts from the previous winner.
+[Zuse Engine](engine/) is the experiment harness behind your coding agent. **Your agent proposes and writes changes. Zuse tests them and tracks the fastest verified build.** By default, the agent runs up to ten cycles. What it measures in one cycle determines what it tries next.
 
-Zuse searches with public terms and crate names. Sharing code changes and benchmark results through the same connection requires [your approval](docs/FEEDBACK.md).
+**Inside each cycle**
+
+1. **Profile the current winner.** Start with the original release build. Measure where the application spends its time and review what earlier attempts taught the agent.
+2. **Try one change.** The agent targets the largest measured bottleneck in an isolated copy. It can eliminate unnecessary work, write a custom algorithm, use the Zuse Toolkit or test a Rust crate.
+3. **Race the two builds.** Zuse runs the tests, checks that outputs match and alternates the two builds on two inputs. By default, a change must reach a median speedup of at least 1.03× and win at least 75% of timing pairs on each input.
+4. **Profile again.** A winner becomes the next baseline. If the change loses, Zuse records why and keeps the previous build. The agent uses that history to choose its next experiment.
+
+For example, a search page might spend most of its time sorting thousands of results to display just 20. The agent could try `zsort` to select only that page. If it wins and JSON serialization now takes the most time, the next cycle targets serialization.
+
+**How the agent searches 400,000+ Rust crates**
+
+[Zuse MCP](mcp/) gives the agent access to a snapshot of **420,684 crate names** and **57.5 million functions, methods, types and macros**. A separate catalog covers **151 operations** with candidate libraries, benchmark results and trade-offs. The agent uses the catalog to narrow the search, then looks up crate names and relevant functions without downloading the full index. Your application's own benchmarks decide which changes stay.
+
+Searches use public terms, crate names and symbols. Sharing code changes and benchmark results requires [your approval](docs/FEEDBACK.md).
+
+**The final check**
+
+Before tuning starts, the agent sets aside an input. Once the cycles end, Zuse compares the fastest verified build with the original on that unseen input. Your report shows the measured speedup, what the agent kept or rejected, and the costs in memory, build time and binary size.
 
 ### Zuse Toolkit
 
