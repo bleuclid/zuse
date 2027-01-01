@@ -33,6 +33,14 @@ const MOTION: &str = r##"<style>
 }
 </style>"##;
 fn open(w: u32, h: u32, title: &str, motion: bool) -> String {
+    canvas(
+        &format!(r#"viewBox="0 0 {w} {h}" width="{w}""#),
+        h,
+        title,
+        motion,
+    )
+}
+fn canvas(width: &str, h: u32, title: &str, motion: bool) -> String {
     static STYLE: OnceLock<String> = OnceLock::new();
     let style = STYLE.get_or_init(|| {
         TYPE.replace(
@@ -42,7 +50,7 @@ fn open(w: u32, h: u32, title: &str, motion: bool) -> String {
     });
     let animation = if motion { MOTION } else { "" };
     format!(
-        r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img"><title>{title}</title>{style}{THEME}{animation}"##
+        r##"<svg xmlns="http://www.w3.org/2000/svg" {width} height="{h}" role="img"><title>{title}</title>{style}{THEME}{animation}"##
     )
 }
 fn save(name: &str, svg: String, motion: bool) -> Result<()> {
@@ -158,22 +166,48 @@ fn curves() -> Result<()> {
     let x = |k: usize| 92 + 83 * k;
     let max = (data.iter().flatten().copied().fold(0., f64::max) * 2. + 0.15).ceil() / 2.;
     let y = |v: f64| 244. - 218. * (v - 1.) / (max - 1.);
-    let mut s = open(
-        1200,
-        326,
+    // The outer canvas has no viewBox so text stays at README body size.
+    // Only the data layer scales horizontally. Keep its data coordinates
+    // stable for the independent comparison against the recorded timings.
+    let mut s = canvas(
+        r#"width="100%""#,
+        320,
         "Speedup over the original code, geometric mean across 61 tasks",
         false,
     );
+    s += r#"<style>
+    .narrow{display:none}
+    .legend{transform:translateX(calc(100% - 164px))}
+    .engine{transform:translateY(42px)}
+    .plain{transform:translateY(134px)}
+    @media(max-width:759px){
+      .wide{display:none}
+      .narrow{display:inline}
+      .legend{transform:none;text-anchor:middle}
+      .engine{transform:translate(25%,22px)}
+      .plain{transform:translate(73%,22px)}
+    }
+    @media(max-width:344px){.odd{display:none}}
+    </style><symbol id="series" overflow="visible">"#;
     for v in 1..=max as usize {
-        let top = y(v as f64);
-        s += &label(26, top + 8., format!("{v}×"), 23, GRAY, 0.);
-        write!(s, r##"<path d="M92 {top} L922 {top}" stroke="#dedfe0"/>"##)?;
+        let top = format!("{}%", 100. * (max - v as f64) / (max - 1.));
+        s += &label(-14, &top, format!("{v}×"), 16, GRAY, 0.)
+            .replace("<text ", r#"<text text-anchor="end" dy="5" "#);
+        write!(
+            s,
+            r##"<line x2="100%" y1="{top}" y2="{top}" stroke="#dedfe0"/>"##
+        )?;
     }
     for k in 0..=10 {
-        s += &label(x(k), 279, k, 22, GRAY, 0.).replace("<text ", "<text text-anchor=\"middle\" ");
+        let class = if k % 2 == 1 { "odd" } else { "even" };
+        s += &label(format!("{}%", k * 10), "100%", k, 16, GRAY, 0.).replace(
+            "<text ",
+            &format!(r#"<text class="{class}" text-anchor="middle" dy="31" "#),
+        );
     }
-    s += &label(x(5), 316, "Optimization round", 22, GRAY, 0.)
-        .replace("<text ", "<text text-anchor=\"middle\" ");
+    s += &label("50%", "100%", "Optimization round", 16, GRAY, 0.)
+        .replace("<text ", r#"<text text-anchor="middle" dy="61" "#);
+    s += r#"<svg viewBox="92 26 830 218" width="100%" height="100%" preserveAspectRatio="none" overflow="visible">"#;
     let points = [0, 1].map(|i| {
         data.iter()
             .enumerate()
@@ -190,31 +224,41 @@ fn curves() -> Result<()> {
         s,
         r##"<defs><pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1" fill="#c4c6c8"/></pattern></defs><polygon points="{gap}" fill="url(#dots)"/>"##
     )?;
-    for (i, name, color, stroke, dash) in [
-        (0, "Plain prompting", GRAY, 3, "stroke-dasharray=\"9 8\""),
-        (1, "Zuse Engine", INK, 4, ""),
-    ] {
+    for (i, color, stroke, dash) in [(0, GRAY, 2, "stroke-dasharray=\"9 8\""), (1, INK, 3, "")] {
         write!(
             s,
-            r#"<polyline points="{}" fill="none" stroke="{color}" stroke-width="{stroke}" stroke-linejoin="round" stroke-linecap="round" {dash}/>"#,
+            r#"<polyline points="{}" fill="none" stroke="{color}" stroke-width="{stroke}" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round" {dash}/>"#,
             points[i].join(" ")
         )?;
+    }
+    s += "</svg>";
+    for (i, color) in [GRAY, INK].iter().enumerate() {
         for (k, r) in data.iter().enumerate() {
-            let radius = if k == 10 { 6. } else { 3.5 };
-            let fill = if i == 1 { color } else { "#ffffff" };
+            let radius = if k == 10 { 4.5 } else { 3. };
+            let fill = if i == 1 { *color } else { "#ffffff" };
             write!(
                 s,
-                r#"<circle cx="{}" cy="{}" r="{radius}" fill="{fill}" stroke="{color}" stroke-width="2.5"/>"#,
-                x(k),
-                y(r[i])
+                r#"<circle cx="{}%" cy="{}%" r="{radius}" fill="{fill}" stroke="{color}" stroke-width="2"/>"#,
+                k * 10,
+                100. * (max - r[i]) / (max - 1.)
             )?;
         }
-        let end = data[10][i];
-        let h = y(end) + if i == 1 { -7. } else { 14. };
-        s += &label(953, h - 8., name, 24, color, -0.35);
-        s += &label(953, h + 28., format!("{end:.3}×"), 32, color, -1.)
-            .replace("<text ", "<text class=\"value\" ");
     }
+    s += r##"</symbol>
+    <use href="#series" class="wide" x="44" y="28" width="67%" height="214"/>
+    <use href="#series" class="narrow" x="40" y="94" width="81%" height="158"/>
+    <g class="legend">"##;
+    for (i, class, name, color) in [
+        (1, "engine", "Zuse Engine", INK),
+        (0, "plain", "Plain prompting", GRAY),
+    ] {
+        write!(s, r#"<g class="{class}">"#)?;
+        s += &label(0, 0, name, 16, color, 0.);
+        s += &label(0, 29, format!("{:.3}×", data[10][i]), 16, color, 0.)
+            .replace("<text ", "<text class=\"value\" ");
+        s += "</g>";
+    }
+    s += "</g>";
     save("rounds", s, false)
 }
 pub fn run() -> Result<()> {

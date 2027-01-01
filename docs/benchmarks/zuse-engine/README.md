@@ -42,7 +42,7 @@ P means plain, B means Zuse Engine with MCP, T adds Zuse APIs, and X also permit
 
 ## Round-by-round comparison
 
-![Speedup over the original program after each optimization round](../../../docs/art/rounds.svg)
+<img src="../../../docs/art/rounds.svg?v=readable" width="100%" height="320" alt="Speedup over the original program after each optimization round">
 
 The lines track **the program a user would have after each round**. Plain prompting carries the latest edit forward, even if it runs slower. Zuse Engine carries forward the build selected by its judge. A flat stretch can mean the judge kept an earlier build. The held-out timings here did not guide those choices.
 

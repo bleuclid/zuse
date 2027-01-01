@@ -74,6 +74,15 @@ pub fn run() -> Result<()> {
     let data = rounds::curves()?;
     let svg = fs::read_to_string("docs/art/rounds.svg")?;
     let doc = roxmltree::Document::parse(&svg)?;
+    let canvas = doc.root_element();
+    assert_eq!(canvas.attribute("width"), Some("100%"));
+    assert!(
+        canvas.attribute("viewBox").is_none(),
+        "scale the plot, not its labels"
+    );
+    for label in doc.descendants().filter(|n| n.has_tag_name("text")) {
+        assert_eq!(label.attribute("font-size"), Some("16"));
+    }
     let labels: Vec<_> = doc
         .descendants()
         .filter(|n| n.has_tag_name("text"))
