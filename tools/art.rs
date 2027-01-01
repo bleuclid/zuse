@@ -8,6 +8,22 @@ use std::{
 const INK: &str = "#101112";
 const GRAY: &str = "#595b5e";
 const TYPE: &str = r##"<style>@font-face{font-family:RobotoMono;src:url(data:font/woff2;base64,@FONT@) format("woff2");font-weight:100 700}text{font-weight:400}.value{font-weight:520}</style>"##;
+// Keep the canvas transparent. Only the foreground and the internal faces
+// of the stacked Z and chart markers need a dark-scheme palette.
+const THEME: &str = r##"<style>
+@media (prefers-color-scheme:dark){
+  [fill="#090a09"],[fill="#0c0c0e"],[fill="#101112"]{fill:#f0f3f6}
+  [fill="#292a2b"],[fill="#333333"]{fill:#d1d7de}
+  [fill="#595b5e"],[fill="#555555"]{fill:#adb6c0}
+  [fill="#f7f7f7"]{fill:#171b21}
+  [fill="#efefef"]{fill:#21262d}
+  [fill="#ffffff"]{fill:#0d1117}
+  [fill="#c4c6c8"]{fill:#58616b}
+  [stroke="#101112"],[stroke="#111111"]{stroke:#f0f3f6}
+  [stroke="#595b5e"],[stroke="#555555"],[stroke="#6e6d6c"]{stroke:#adb6c0}
+  [stroke="#dedfe0"]{stroke:#373e47}
+}
+</style>"##;
 const MOTION: &str = r##"<style>
 @keyframes zuse-dim{0%,100%{opacity:1}10%{opacity:.2}15%{opacity:.52}21%{opacity:.32}36%{opacity:1}62%{opacity:.8}}
 @keyframes zuse-glint{0%,100%{opacity:0}26%{opacity:.18}43%{opacity:.94}48%{opacity:.54}54%{opacity:.82}70%{opacity:0}}
@@ -26,7 +42,7 @@ fn open(w: u32, h: u32, title: &str, motion: bool) -> String {
     });
     let animation = if motion { MOTION } else { "" };
     format!(
-        r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img"><title>{title}</title>{style}<rect width="100%" height="100%" fill="#ffffff"/>{animation}"##
+        r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img"><title>{title}</title>{style}{THEME}{animation}"##
     )
 }
 fn save(name: &str, svg: String, motion: bool) -> Result<()> {
