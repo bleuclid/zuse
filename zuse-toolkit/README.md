@@ -6,13 +6,19 @@ Open a module for setup instructions. See [zmap](zmap/) for the optional string 
 
 **Origin** distinguishes Zuse code and patches from standard tools and third-party crates. Some measurements used previously compiled binaries. Speedups apply to individual workloads and cannot be multiplied together.
 
-![Build](../docs/art/build.svg)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../docs/art/build-motion.svg?v=transparent">
+  <img src="../docs/art/build.svg?v=transparent" width="100%" alt="Build">
+</picture>
 
 | Module | Origin | Measured result | Baseline | When to use it |
 |:--|:--|:--|:--|:--|
 | [zbuild](zbuild/) | Cargo | **1.220×** | Cargo release defaults, nom_parse | Try ThinLTO when parsing dominates CPU time and longer release builds are acceptable. |
 
-![Algorithms](../docs/art/algorithms.svg)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../docs/art/algorithms-motion.svg?v=transparent">
+  <img src="../docs/art/algorithms.svg?v=transparent" width="100%" alt="Algorithms">
+</picture>
 
 | Module | Origin | Measured result | Baseline | When to use it |
 |:--|:--|:--|:--|:--|
@@ -25,7 +31,10 @@ Open a module for setup instructions. See [zmap](zmap/) for the optional string 
 | [Routed literal search](../docs/benchmarks/routing/) | Zuse | **1.144–1.157×** | daachorse 5.1.0 | Reuse 16 patterns across short records when only a yes or no is needed. |
 | [zio](zio/) | Zuse | **1.98–2.03× vs Rust, 1.06× vs bstr** | Rust BufRead::read_until and bstr 1.14.0 on five warm files | Read lines with a known size limit when a record can span buffers or a read can block partway through. |
 
-![Crates](../docs/art/crates.svg)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../docs/art/crates-motion.svg?v=transparent">
+  <img src="../docs/art/crates.svg?v=transparent" width="100%" alt="Crates">
+</picture>
 
 | Module | Origin | Measured result | Baseline | When to use it |
 |:--|:--|:--|:--|:--|
@@ -39,7 +48,10 @@ Open a module for setup instructions. See [zmap](zmap/) for the optional string 
 | [hashbrown](hashbrown/) | Third-party | **2.42–3.10×** | Rust HashMap::entry with owned strings on repeated keys | Use entry_ref when counting recurring string keys in an owned map. Compare a borrowed Rust lookup before adding a dependency. |
 | [zstd](zstd/) | Third-party | **3.46–3.50× · full-frame decoding** | zstd 0.14.5 vs ruzstd 0.9.1 on five identical Zstandard frames, Apple Silicon | Test zstd when decoding many small Zstandard frames and native dependencies are acceptable. Keep ruzstd when pure Rust is required. |
 
-![Systems](../docs/art/systems.svg)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../docs/art/systems-motion.svg?v=transparent">
+  <img src="../docs/art/systems.svg?v=transparent" width="100%" alt="Systems">
+</picture>
 
 | Module | Origin | Measured result | Baseline | When to use it |
 |:--|:--|:--|:--|:--|
@@ -48,3 +60,11 @@ Open a module for setup instructions. See [zmap](zmap/) for the optional string 
 | [bytes](bytes/) | Third-party | **2.91–3.14×** | bytes 1.12.2, initially empty BytesMut buffer | Preallocate a BytesMut buffer when messages arrive in small fragments and the buffer repeatedly grows. |
 | [zweb](zweb/) | Zuse integration | **1.525× combined, 1.462× page only** | Rust sort_unstable_by and sort_unstable in HTTP handlers | Use partial selection when an HTTP handler sorts every match to return one page, the top few results or a few percentiles. |
 | [zasync](zasync/) | Zuse integration | **14.07 → 1.26 ms p99** | Inline CPU work on one Tokio event loop, eight streams | Use a bounded worker when CPU work stalls a Tokio event loop. Throughput fell 1.63% in this test. |
+
+```text
+    ██████  ██  ██  ██████  ██████        ░░▒▒▓███    "Automation must bite its own tail, that is,
+       ██   ██  ██  ██      ██          ░░▒▒▒▓▓███    it must be applied to the manufacture of
+      ██    ██  ██  ██████  █████        ░░▒▓▓████    the means of production themselves"
+     ██     ██  ██      ██  ██             ░▒▒▓▓██
+    ██████  ██████  ██████  ██████      ░░▒▒▓▓████    - Konrad Zuse (Evolutionssprung, 1978)
+```

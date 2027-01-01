@@ -82,14 +82,16 @@ pub fn html() -> Result<String> {
         .skip(1)
         .filter_map(|s| s.split_once("\n```").map(|x| x.0));
     let prompt = blocks.next().ok_or("missing instruction")?;
-    let footer = blocks.last().unwrap_or(prompt);
+    let toolkit = fs::read_to_string("zuse-toolkit/README.md")?;
+    let footer = toolkit
+        .split_once("```text\n")
+        .and_then(|(_, s)| s.split_once("\n```"))
+        .ok_or("missing toolkit footer")?
+        .0;
     type Module = (usize, String, String, String, String, String);
     let modules: Vec<Module> = serde_json::from_str(&fs::read_to_string("tools/modules.json")?)?;
     let mut measurements: BTreeMap<String, Vec<String>> = BTreeMap::new();
-    for line in fs::read_to_string("zuse-toolkit/README.md")?
-        .lines()
-        .filter(|l| l.starts_with("| ["))
-    {
+    for line in toolkit.lines().filter(|l| l.starts_with("| [")) {
         let parts: Vec<_> = line.trim_matches('|').split('|').map(str::trim).collect();
         let [key, origin, result, base, guidance] = parts.as_slice() else {
             return Err("invalid component".into());

@@ -189,29 +189,29 @@ fn check_components(tracked: &BTreeSet<&str>, modules: &[Value]) -> Result<()> {
     for claim in ["1.307×", "58 of 63", "3.70×", "2.83×", "30.7%", "61 tasks"] {
         assert!(home.contains(claim), "missing benchmark claim {claim}");
     }
-    let tables: Vec<_> = home
-        .split("\n\n")
-        .filter(|block| block.starts_with("| Module |"))
-        .collect();
-    assert_eq!(tables.len(), 3);
-    assert!(
-        tables
-            .iter()
-            .flat_map(|block| block.lines().skip(2))
-            .eq(featured.iter().copied()),
-        "broken toolkit table"
-    );
-    let expected = rows
-        .into_iter()
-        .filter(|r| r.split('|').nth(2).unwrap().trim().starts_with("Zuse"));
-    assert!(
-        expected
-            .map(|row| row
-                .replacen("](", "](zuse-toolkit/", 1)
-                .replace("](zuse-toolkit/../", "]("))
-            .eq(featured),
-        "README must include every Zuse component with its origin and measured baseline"
-    );
+    // The homepage curates a subset. Check each result and its baseline
+    // against the full toolkit table, including the referenced module.
+    assert!(home.contains("](zuse-toolkit/)"));
+    assert!(home.contains(
+        "Optimize this Rust project using https://github.com/bleuclid/zuse/blob/main/OPTIMIZE.md"
+    ));
+    for row in featured {
+        let cells: Vec<_> = row.trim_matches('|').split('|').map(str::trim).collect();
+        assert_eq!(cells.len(), 3, "invalid homepage row {row}");
+        let (module, operation) = cells[0].split_once(" · ").ok_or("missing operation")?;
+        assert!(!operation.is_empty());
+        let link = module.replacen("](zuse-toolkit/", "](", 1);
+        assert!(
+            rows.iter().any(|entry| {
+                let full: Vec<_> = entry.trim_matches('|').split('|').map(str::trim).collect();
+                full[0] == link
+                    && full[1].starts_with("Zuse")
+                    && full[2] == cells[1]
+                    && full[3] == cells[2]
+            }),
+            "unmatched homepage result or baseline for {module}"
+        );
+    }
     Ok(())
 }
 
