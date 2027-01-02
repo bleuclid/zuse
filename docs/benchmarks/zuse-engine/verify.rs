@@ -72,6 +72,21 @@ pub fn run() -> Result<()> {
     }
     assert!(seen.contains("XP"));
     let data = rounds::curves()?;
+    let cohort: BTreeSet<_> = load("rounds_ns")?
+        .into_iter()
+        .map(|row| row["app"].clone())
+        .collect();
+    let ratios: Vec<f64> = paired
+        .iter()
+        .filter(|row| cohort.contains(&row["app"]))
+        .map(|row| row["XP"].parse())
+        .collect::<std::result::Result<_, _>>()?;
+    assert_eq!(ratios.len(), 61);
+    let wins = ratios.iter().filter(|&&ratio| ratio > 1.).count();
+    let ratio = geomean(&ratios);
+    assert_eq!(wins, 56);
+    assert_eq!(format!("{ratio:.3}"), "1.298");
+    println!("README paired comparison {ratio:.3}× {wins}/61");
     let svg = fs::read_to_string("docs/art/rounds.svg")?;
     let doc = roxmltree::Document::parse(&svg)?;
     let canvas = doc.root_element();

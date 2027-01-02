@@ -29,9 +29,7 @@ Your agent reports before-and-after timings, trade-offs and what it tried.
 
 [<img src="docs/art/rounds.svg?v=shimmer" width="100%" height="320" alt="Speedup over the original code by round. Zuse rises from 1× to 3.70× and plain prompting from 1× to 2.83×.">](docs/benchmarks/zuse-engine/)
 
-After ten rounds, Zuse reached **3.70×** the original speed. Repeating “optimize this Rust code” reached **2.83×**. Both are geometric means across 61 tasks with synthetic inputs on Apple Silicon.
-
-On held-out inputs, **Zuse won 58 of 63 tasks**. Programs ran **30.7% faster** than with plain prompting (1.307× geometric mean). Two tasks qualified only for the final comparison. [See the method and timings](docs/benchmarks/zuse-engine/).
+We measured wall-clock execution time, including process startup, across 61 synthetic Rust applications on Apple Silicon. After ten optimization rounds, the geometric mean speedup over the original builds was **3.70× with Zuse** and 2.83× with repeated plain prompting. In a separate head-to-head test on held-out inputs, **Zuse was 29.8% faster** than plain prompting and won 56 of 61 benchmarks. [See the method and timings](docs/benchmarks/zuse-engine/).
 
 ### How Zuse works
 

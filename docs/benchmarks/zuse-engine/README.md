@@ -2,6 +2,8 @@
 
 On Apple Silicon, Zuse Engine with MCP, Zuse APIs and optional external crates won **58 of 63** comparisons. The geometric mean was **1.307×** and the median was **1.161×**. That corresponds to about **23.5% less elapsed time** on a geometric-mean basis.
 
+**README comparison.** The graph and homepage use the same 61 applications with complete round histories. On those applications, Zuse won 56 of 61 final comparisons with a geometric mean speedup of 1.298× (29.8%) over plain prompting. We calculated this ratio from the final paired timings in [timings_ns.csv](timings_ns.csv) for the application IDs in [rounds_ns.csv](rounds_ns.csv). The full results below include two additional valid finalists.
+
 ## What the mean tells you
 
 The comparison measures how fast the programs ran after optimization. It does not measure how quickly the agent finished editing. A task that takes 120 ms after plain prompting and 100 ms after Zuse Engine scores 1.20×. A score below 1× means plain won.

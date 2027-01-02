@@ -186,7 +186,13 @@ fn check_components(tracked: &BTreeSet<&str>, modules: &[Value]) -> Result<()> {
     let home = fs::read_to_string("README.md")?;
     let featured: Vec<_> = home.lines().filter(|l| l.starts_with("| [")).collect();
     assert!(!featured.is_empty());
-    for claim in ["1.307×", "58 of 63", "3.70×", "2.83×", "30.7%", "61 tasks"] {
+    for claim in [
+        "56 of 61",
+        "3.70×",
+        "2.83×",
+        "29.8%",
+        "61 synthetic Rust applications",
+    ] {
         assert!(home.contains(claim), "missing benchmark claim {claim}");
     }
     assert!(home.contains("](zuse-toolkit/)"));
