@@ -21,6 +21,7 @@ const THEME: &str = r##"<style>
   [fill="#c4c6c8"]{fill:#58616b}
   [stroke="#101112"],[stroke="#111111"]{stroke:#f0f3f6}
   [stroke="#595b5e"],[stroke="#555555"],[stroke="#6e6d6c"]{stroke:#adb6c0}
+  [fill="#dedfe0"]{fill:#373e47}
   [stroke="#dedfe0"]{stroke:#373e47}
 }
 </style>"##;
@@ -113,10 +114,15 @@ fn dither(rect: [usize; 4], motion: bool, ink: &str, shade: impl Fn(f64, f64) ->
     }
     s
 }
+// A solid paper layer keeps all four edges visible, even between animation frames.
+fn panel(w: usize, h: usize) -> String {
+    format!(r##"<rect width="{w}" height="{h}" fill="#dedfe0"/>"##)
+}
 fn strip(rect: [usize; 4], motion: bool, k: f64) -> String {
-    dither(rect, motion, "#292a2b", |x, y| {
-        x * 0.95 + 0.15 * (9. * x + 3. * y + k).cos()
-    })
+    panel(rect[2], rect[3])
+        + &dither(rect, motion, "#292a2b", |x, y| {
+            (0.21 + x * 0.82 + 0.12 * (9. * x + 3. * y + k).cos()).max(0.21)
+        })
 }
 fn banners(motion: bool) -> Result<()> {
     let hero = include_str!("../docs/art/zuse.svg.in")
@@ -139,12 +145,11 @@ fn banners(motion: bool) -> Result<()> {
     {
         let mut s = open(1040, 91, &format!("Zuse · {name}"), motion);
         // Keep the title on solid ink. Only the pixels beyond it shimmer.
-        s += r##"<style>@media(prefers-color-scheme:dark){.paper{fill:#adb6c0}}</style><rect class="paper" width="1040" height="91" fill="none"/><rect width="217" height="91" fill="#090909"/>"##;
+        s += r##"<style>@media(prefers-color-scheme:dark){.paper{fill:#adb6c0}}</style><rect class="paper" width="1040" height="91" fill="#dedfe0"/><rect width="217" height="91" fill="#090909"/>"##;
         s += &dither([216, 0, 825, 93], motion, "#090909", |x, y| {
             let phase = i as f64 * 1.57;
             let diagonal = x + 0.13 * (y - 0.5);
-            1.08 - 1.16 * diagonal
-                + 0.16 * (diagonal * 16. + phase).sin() * (4. * x * (1. - x))
+            1.07 - 0.85 * diagonal + 0.15 * (diagonal * 16. + phase).sin() * (4. * x * (1. - x))
         });
         s += &label(34, 54, name, 24, "#fff", 0.25);
         save(&name.to_lowercase(), s, motion)?;
@@ -153,9 +158,11 @@ fn banners(motion: bool) -> Result<()> {
         .replace('\n', "")
         .replace(
             "@STRIP@",
-            &dither([0, 0, 228, 333], motion, "#292a2b", |x, y| {
-                1.66 * x - 0.68 + 0.19 * (6. * y + 1.).cos() + 0.09 * (15. * x - 9. * y).sin()
-            }),
+            &(panel(228, 333)
+                + &dither([0, 0, 228, 333], motion, "#292a2b", |x, y| {
+                    (0.22 + 0.78 * x + 0.14 * (6. * y + 1.).cos() + 0.09 * (15. * x - 9. * y).sin())
+                        .max(0.2)
+                })),
         );
     save(
         "workflow-tree",
