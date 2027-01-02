@@ -41,6 +41,14 @@ fn arr(v: &V) -> &[V] {
     v.as_array().map_or(&[], |x| x)
 }
 fn clip(t: &str, n: usize) -> &str {
+    // Every scalar takes at least one byte. For ASCII prefixes the byte and
+    // scalar offsets coincide, even if later text contains non-ASCII bytes.
+    if t.len() <= n {
+        return t;
+    }
+    if t.as_bytes()[..n].is_ascii() {
+        return &t[..n];
+    }
     &t[..t.char_indices().nth(n).map_or(t.len(), |x| x.0)]
 }
 fn stale(attempts: &[bool]) -> usize {

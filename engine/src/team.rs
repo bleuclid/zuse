@@ -392,6 +392,7 @@ pub(super) fn delegate(root: &Path, cfg: &V, state: &mut V, retry: bool) -> Resu
         job["running"] = json!(true);
     }
     save(root, state)?;
+    let _workers = Stage::start("worker_batch");
     std::thread::scope(|scope| -> Result<()> {
         let (tx, rx) = std::sync::mpsc::channel();
         for (index, job) in todo {

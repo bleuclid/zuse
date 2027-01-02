@@ -105,31 +105,75 @@ pub fn read_bounded(root: &Path, name: &str) -> Option<String> {
     }
     fs::read_to_string(path).ok()
 }
+// A location ends in :line[:column] or ::name. Only the final .rs can
+// introduce that suffix. Keep the Unicode grammar for non-ASCII input.
+fn split_location(location: &str) -> Option<(&str, &str, Option<&str>)> {
+    if !location.is_ascii() {
+        static UNICODE_LOC: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
+            Regex::new(r"^(.+?\.rs)(?::(\d{1,9})(?::\d+)?|::(\w+))$").unwrap()
+        });
+        let m = UNICODE_LOC.captures(location)?;
+        return Some((
+            m.get(1)?.as_str(),
+            m.get(2).map_or("", |v| v.as_str()),
+            m.get(3).map(|v| v.as_str()),
+        ));
+    }
+    let pos = location.rfind(".rs:")?;
+    if pos == 0 || location.as_bytes().contains(&b'\n') {
+        return None;
+    }
+    let path = &location[..pos + 3];
+    let suffix = &location[pos + 4..];
+    if let Some(name) = suffix.strip_prefix(':') {
+        return (!name.is_empty() && name.bytes().all(|c| c == b'_' || c.is_ascii_alphanumeric()))
+            .then_some((path, "", Some(name)));
+    }
+    let digits = |s: &str| !s.is_empty() && s.bytes().all(|c| c.is_ascii_digit());
+    let line = if let Some((line, col)) = suffix.split_once(':') {
+        if !digits(col) {
+            return None;
+        }
+        line
+    } else {
+        suffix
+    };
+    (line.len() <= 9 && digits(line)).then_some((path, line, None))
+}
+
 pub fn source_at(root: &Path, location: &str) -> Option<String> {
-    let re = Regex::new(r"^(.+?\.rs)(?::(\d{1,9})(?::\d+)?|::(\w+))$").ok()?;
-    let m = re.captures(location)?;
-    let src = read_bounded(root, &m[1])?;
+    let (path, line, name) = split_location(location)?;
+    let src = read_bounded(root, path)?;
     let mut masked = src.as_bytes().to_vec();
-    let literals =
+    static LITERALS: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
         Regex::new(r##"(?s)/\*.*?\*/|//[^\n]*|r#".*?"#|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])'"##)
-            .ok()?;
-    for lit in literals.find_iter(&src) {
+            .unwrap()
+    });
+    for lit in LITERALS.find_iter(&src) {
         masked[lit.range()].fill(b' ')
     }
     let text = std::str::from_utf8(&masked).ok()?;
-    let functions = Regex::new(r"\bfn\s+(\w+)\s*(?:<|\()").ok()?;
+    // Masked source often contains only ASCII, even with UTF-8 comments.
+    // Keep Unicode identifiers and boundaries intact on every other input.
+    static ASCII_FN: std::sync::LazyLock<Regex> =
+        std::sync::LazyLock::new(|| Regex::new(r"(?-u)\bfn\s+(\w+)\s*(?:<|\()").unwrap());
+    static UNICODE_FN: std::sync::LazyLock<Regex> =
+        std::sync::LazyLock::new(|| Regex::new(r"\bfn\s+(\w+)\s*(?:<|\()").unwrap());
+    let functions = if text.is_ascii() {
+        &*ASCII_FN
+    } else {
+        &*UNICODE_FN
+    };
     let mut line_start = 0;
-    let start = if let Some(name) = m.get(3) {
-        let mut it = functions
-            .captures_iter(text)
-            .filter(|c| &c[1] == name.as_str());
+    let start = if let Some(name) = name {
+        let mut it = functions.captures_iter(text).filter(|c| &c[1] == name);
         let first = it.next()?.get(0)?.start();
         if it.next().is_some() {
             return None;
         }
         first
     } else {
-        let line = m[2].parse::<usize>().ok()?.checked_sub(1)?;
+        let line = line.parse::<usize>().ok()?.checked_sub(1)?;
         line_start = if line == 0 {
             0
         } else {

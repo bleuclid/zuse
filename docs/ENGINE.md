@@ -151,6 +151,24 @@ Resume using the same engine and state directory. Use `profile` to retry an inte
 From the Zuse root run `cargo build --release --locked --manifest-path engine/Cargo.toml --bins --examples && engine/target/release/examples/cycles ../zuse-demo` with a new directory. This [offline example](benchmarks/cycles/demo.rs) creates a tiny Git project, measures two statistics stages and uses scripted workers to replace full sorting for the most expensive stage first. Check `../zuse-demo/run/state.json` for the observed order, raw pairs and final decision. The measurements include startup and input generation. The example needs Git and Rust on macOS or Linux. It tests orchestration without contacting an AI provider. Timing and the number of accepted changes vary by machine.
 
 
+## Measure time to a verified patch
+
+Set `ZUSE_TIMING=1` on the engine command. Each stderr record has the form
+`zuse-stage <name> <microseconds>`. Compare `total` across fresh runs with the
+same project, commands, workers and pair count. Check the final verdict and
+patch before comparing times. A failed run also emits timings.
+
+- `total` covers one supervisor invocation from start or resume through return.
+  For manual sessions, separately time gaps between commands and any outside agent work.
+- `worker_batch` measures elapsed time across concurrent workers. Individual
+  `worker` times can overlap. `supervisor` measures the external planner.
+- `checks` includes `build`, `test` and the clean checkout check.
+- `profile`, `train`, `validation` and `final` track profiling and paired comparisons.
+  Setup, baseline probes, research and other orchestration also count toward the total.
+
+The engine builds first, then runs tests in the same Cargo target directory.
+Both must succeed before measurements begin.
+
 ## Early rejection
 
 New runs default to `"fast_reject": false` so measured branches can be revisited.

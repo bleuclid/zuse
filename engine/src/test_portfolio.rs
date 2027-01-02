@@ -40,3 +40,32 @@ fn manifest() -> Result<()> {
     );
     Ok(())
 }
+
+#[test]
+fn ascii_and_unicode_rank_the_same_signals() {
+    for code in [
+        "HASHMAP .entry( .entry(",
+        "sort_unstable_by_key sort_by_key",
+        "fft BLUR convolution",
+        "memchr find( split_once",
+    ] {
+        let row = json!({});
+        let ascii = portfolio::operations(&row, code, &[]);
+        assert!(!ascii.is_empty());
+        assert_eq!(
+            ascii,
+            portfolio::operations(&row, &format!("{code} λ"), &[])
+        );
+    }
+}
+
+#[test]
+fn ranked_names_and_malformed_rows() {
+    let sample =
+        "# test\n[batch]\n1.missing `x`\n2. bad.name `x`\n3. tied fast_1-a `x` 2×\n4. tied `y`";
+    let mut call = |_: &str, _: V| Ok(sample.to_owned());
+    let result = portfolio::advise(&mut call, &json!({"operation":"byte-search"}), "", &[], &[]);
+    let rows = &result["benchmarks"]["rows"];
+    assert_eq!(rows[0]["crate"], "fast_1-a");
+    assert_eq!(rows[1]["crate"], "tied");
+}

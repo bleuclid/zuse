@@ -11,6 +11,24 @@ use std::{
     process::{Command, Stdio},
     time::Duration,
 };
+struct Stage<'a>(&'a str, Option<std::time::Instant>);
+impl<'a> Stage<'a> {
+    fn start(label: &'a str) -> Self {
+        Self(
+            label,
+            std::env::var_os("ZUSE_TIMING")
+                .filter(|v| v == "1")
+                .map(|_| std::time::Instant::now()),
+        )
+    }
+}
+impl Drop for Stage<'_> {
+    fn drop(&mut self) {
+        if let Some(start) = self.1 {
+            eprintln!("zuse-stage {} {}", self.0, start.elapsed().as_micros());
+        }
+    }
+}
 fn git(dir: &Path, args: &[&str]) -> Result<Vec<u8>> {
     let out = Command::new("git")
         .current_dir(dir)
@@ -42,6 +60,7 @@ fn command(v: &V) -> Result<Vec<String>> {
     Ok(a)
 }
 fn call(dir: &Path, cfg: &V, key: &str, input: Option<&V>) -> Result<Vec<u8>> {
+    let _stage = Stage::start(key);
     let a = command(&cfg[key])?;
     let mut child = Command::new(&a[0])
         .args(&a[1..])
@@ -108,6 +127,7 @@ fn checkout(root: &Path, name: &str, id: &str) -> Result<PathBuf> {
     Ok(folder)
 }
 fn build(dir: &Path, cfg: &V) -> Result<()> {
+    let _checks = Stage::start("checks");
     for key in ["build", "test"] {
         call(dir, cfg, key, None)?;
     }
@@ -424,6 +444,7 @@ fn evaluate(
     Ok(r)
 }
 fn timed(base: &Path, candidate: &Path, cfg: &V, phase: &str) -> Result<V> {
+    let _stage = Stage::start(phase);
     judge::compare(
         base,
         candidate,
@@ -460,6 +481,7 @@ fn revision() -> Result<String> {
     ))
 }
 pub fn start(config: V, project: &Path, root: &Path, auto: bool) -> Result<V> {
+    let _total = Stage::start("total");
     let cfg = normalized(config)?;
     if auto != cfg.get("worker").is_some() {
         return Err("run requires a trusted worker, start takes manual edits only".into());
@@ -622,6 +644,7 @@ fn config_digest(cfg: &V) -> String {
     format!("{:x}", Sha256::digest(cfg.to_string()))
 }
 pub fn resume(root: &Path, action: &str, method: Option<&str>) -> Result<V> {
+    let _total = Stage::start("total");
     let root = &root.canonicalize()?;
     let _lock = lock(root)?;
     let mut state = read(&root.join("state.json"))?;

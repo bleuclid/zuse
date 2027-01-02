@@ -77,3 +77,43 @@ fn no_server() {
     assert_eq!(trace["errors"], trace["tools"]);
     assert_eq!(trace["brief"], "");
 }
+
+#[test]
+fn mixed_source_encodings() -> Result<()> {
+    let dir = tempfile::tempdir()?;
+    for (file, name) in [
+        ("first.rs", "scan"),
+        ("測試.rs", "café"),
+        ("last.rs", "rank"),
+    ] {
+        let function = format!("fn {name}() {{ /* }} */ }}");
+        fs::write(dir.path().join(file), &function)?;
+        for suffix in [format!("::{name}"), ":1:2".to_string()] {
+            assert_eq!(
+                retrieval::source_at(dir.path(), &format!("{file}{suffix}")),
+                Some(function.clone())
+            );
+        }
+    }
+    assert_eq!(clip("aλb", 2), "aλ");
+    Ok(())
+}
+
+#[test]
+fn location_suffix_is_checked_in_full() -> Result<()> {
+    let dir = tempfile::tempdir()?;
+    let source = "fn scan() {}";
+    fs::write(dir.path().join("a.rs.rs"), source)?;
+    for suffix in [":000000001:004", "::scan"] {
+        let loc = format!("a.rs.rs{suffix}");
+        assert_eq!(
+            retrieval::source_at(dir.path(), &loc).as_deref(),
+            Some(source)
+        );
+    }
+    for suffix in [":1:", ":1:2:3", ":0000000001", "::scan!", "::", ":1\n"] {
+        let loc = format!("a.rs.rs{suffix}");
+        assert_eq!(retrieval::source_at(dir.path(), &loc), None, "{loc}");
+    }
+    Ok(())
+}
