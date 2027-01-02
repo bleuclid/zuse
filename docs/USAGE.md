@@ -1,4 +1,4 @@
-# Using the Zuse Toolkit
+# Using Zuse Research
 
 Use the Rust library directly or install the optional Cargo tool to compare builds. For agent-led optimization, start with the [connection steps and prompt](../README.md#optimize-your-rust-project).
 
@@ -24,7 +24,7 @@ let page = zuse::sort::page_by(&prices, 1, 2, Ord::cmp);
 assert_eq!(page, [0, 2]);
 ```
 
-No feature flag or installed command is needed. [See the cost and limits of partial selection](../zuse-toolkit/zsort/).
+No feature flag or installed command is needed. [See the cost and limits of partial selection](../zuse-research/zsort/).
 
 ## Run the demo
 
@@ -54,10 +54,10 @@ The homepage includes both packaged APIs and separate upstream patches. Check th
 
 | Benchmark | What to test | What the same-named Cargo feature provides |
 |---|---|---|
-| Identifier conversion | [ztext patches for heck](../zuse-toolkit/ztext/) | Search and number formatting |
-| Glob matching | [zglob patches for glob](../zuse-toolkit/zglob/) | A pattern matcher with specialized paths |
-| BERT and MiniLM | [ztoken development stack](../zuse-toolkit/ztoken/) | Whitespace-based WordPiece segmentation only |
-| Typed JSON | [zjson-parse](../zuse-toolkit/zjson/) | The patched parser, available through the explicit API |
+| Identifier conversion | [ztext patches for heck](../zuse-research/ztext/) | Search and number formatting |
+| Glob matching | [zglob patches for glob](../zuse-research/zglob/) | A pattern matcher with specialized paths |
+| BERT and MiniLM | [ztoken development stack](../zuse-research/ztoken/) | Whitespace-based WordPiece segmentation only |
+| Typed JSON | [zjson-parse](../zuse-research/zjson/) | The patched parser, available through the explicit API |
 
 ## Choose a tool
 
@@ -74,7 +74,7 @@ Run engine commands from Zuse. Run installed Cargo commands from your target pro
 
 ## Intelligent routing
 
-Prefer build-time selection for stable workloads. For batches that change over time, the root API [Route::calibrate](../zuse-toolkit/src/route.rs) compares two supplied functions on each of your calibration batches. Use the [routing guide and Rust example](ROUTING.md) to enable the four built-in batch routes. Profile recommendations work without installing the library.
+Prefer build-time selection for stable workloads. For batches that change over time, the root API [Route::calibrate](../zuse-research/src/route.rs) compares two supplied functions on each of your calibration batches. Use the [routing guide and Rust example](ROUTING.md) to enable the four built-in batch routes. Profile recommendations work without installing the library.
 
 ## Which code runs?
 
@@ -92,7 +92,7 @@ zuse = { path = "../zuse", features = ["ztext", "zio", "zsort"] }
 | Feature and module | APIs | When to try it |
 | --- | --- | --- |
 | `phase3` | `routing::{sort, utf8, decimal, search}` | Calibrate repeated batches against the current implementation and fall back on ineligible inputs. |
-| `ztoken` | WordPiece segmentation | Split whitespace-separated words into token pieces. The [full tokenizer benchmark](../zuse-toolkit/ztoken/) uses a separate implementation. |
+| `ztoken` | WordPiece segmentation | Split whitespace-separated words into token pieces. The [full tokenizer benchmark](../zuse-research/ztoken/) uses a separate implementation. |
 | `ztext` | `memchr`, `aho_corasick`, `itoa` | Reuse a literal finder, match many patterns or append decimal integers. |
 | `zio` | `bytes`, `bstr` | Preallocate fragmented messages or compare byte readers with Zuse’s bounded `ByteLines` and `VisitError`. |
 | `zsort` | `itertools` | Compare shallow top-k selection with Zuse’s `page_by`, `by_u64` and `copy_by_u64` for pagination or full sorting. |
@@ -152,7 +152,7 @@ From a trusted project with an up-to-date Cargo.lock, list binary targets and de
 cargo zuse inspect
 ```
 
-For `tokenizers`, inspection gives separate guidance for each resolved version. It does not upgrade dependencies or apply patches. Check the active dependency path and features with [the agent checklist](../zuse-toolkit/ztoken/#agent-checklist) before changing code.
+For `tokenizers`, inspection gives separate guidance for each resolved version. It does not upgrade dependencies or apply patches. Check the active dependency path and features with [the agent checklist](../zuse-research/ztoken/#agent-checklist) before changing code.
 
 Choose a short, deterministic workload that produces a checksum or another stable result on standard output. Replace the package name, binary and flags below with those of your program.
 
@@ -188,7 +188,7 @@ zuse::sort::by_u64(&mut rows, |r| r.0);
 assert_eq!(rows[1], (3, "a"));
 ```
 
-Use `cargo test --locked --release` here. To try whole-program optimization in a consumer, pass `--config /path/to/package/zuse-toolkit/profiles/lto.toml` to Cargo before `build --release`. Measure build time, memory and runtime for your application. The profile leaves CPU targeting alone.
+Use `cargo test --locked --release` here. To try whole-program optimization in a consumer, pass `--config /path/to/package/zuse-research/profiles/lto.toml` to Cargo before `build --release`. Measure build time, memory and runtime for your application. The profile leaves CPU targeting alone.
 
 ## Optional typed JSON parsing
 
@@ -216,7 +216,7 @@ fn parse_issues(bytes: &[u8]) -> zuse::zjson_parse::Result<Vec<Issue>> {
 }
 ```
 
-This experimental feature bundles [a modified serde_json 1.0.157](../zuse-toolkit/zjson/parser/) with default parser settings. It supports borrowed fields when the input permits borrowing. Its `Error` type is distinct from `serde_json::Error`. Check error handling at the call site. Your application's serde_json features, including `raw_value`, `float_roundtrip` and `arbitrary_precision`, do not carry over. Keep the existing parser where these settings matter.
+This experimental feature bundles [a modified serde_json 1.0.157](../zuse-research/zjson/parser/) with default parser settings. It supports borrowed fields when the input permits borrowing. Its `Error` type is distinct from `serde_json::Error`. Check error handling at the call site. Your application's serde_json features, including `raw_value`, `float_roundtrip` and `arbitrary_precision`, do not carry over. Keep the existing parser where these settings matter.
 
 Agents should [check the backend](TYPED-JSON.md#agent-decision) and automatically benchmark compatible text-heavy typed imports. Keep serde_json for [integer arrays](TYPED-JSON.md#integer-arrays) unless the full release application shows a repeatable gain. To also use the dynamic helpers, enable `features = ["zjson-parse", "zjson"]`. Neither feature replaces the application's parser automatically.
 

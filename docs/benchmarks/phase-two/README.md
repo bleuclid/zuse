@@ -4,7 +4,7 @@ Run one query when a dashboard needs both percentiles and top rows from the same
 
 ## Dashboard
 
-[Source](../../../zuse-toolkit/examples/combined.rs) · [Seed 16421](16421.csv) · [Seed 86413](86413.csv)
+[Source](../../../zuse-research/examples/combined.rs) · [Seed 16421](16421.csv) · [Seed 86413](86413.csv)
 
 Inputs are pre-split endpoint names and two-decimal amounts. Every method returns owned totals, exact nearest-rank p50/p95/p99 and the original indices of the top ten values, preserving ties. The original experiment describes the baseline algorithms. All methods run in one binary. Stock uses owned entries and full stable sorting. Tuned Rust uses borrowed probes, partitioned indices and in-place suffix selection. Phase one and phase two share decimal parsing and aggregation. Only phase two calls `zstats::percentiles_with_top`. The phase-one comparison isolates the cost of combining the two queries.
 

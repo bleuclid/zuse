@@ -123,7 +123,7 @@ fn main() -> Result<()> {
  "build":["cargo","build","--manifest-path","engine/Cargo.toml","--release","--offline","--locked"],
  "test":["cargo","test","--manifest-path","engine/Cargo.toml","--release","--offline","--locked"],
  "profile":[bin,"profile-scan",engine],"train":[bin,"scan",engine],
- "validation":[bin,"scan",root.join("zuse-toolkit/zjson/parser")],"final":[bin,"scan",holdout],
+ "validation":[bin,"scan",root.join("zuse-research/zjson/parser")],"final":[bin,"scan",holdout],
  "frozen":["Cargo.toml","engine/Cargo.lock","engine/Cargo.toml","mcp/catalog.json","engine/optimizations.json"]});
     let file = dest.join("config.json");
     fs::write(&file, serde_json::to_vec_pretty(&cfg)?)?;

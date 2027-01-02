@@ -197,22 +197,22 @@ fn parser_verification() -> Result<()> {
     }
     for f in [
         "Cargo.toml",
-        "zuse-toolkit/zjson/parser/Cargo.toml",
-        "zuse-toolkit/zjson/parser/build.rs",
+        "zuse-research/zjson/parser/Cargo.toml",
+        "zuse-research/zjson/parser/build.rs",
     ] {
         fs::create_dir_all(target.join(f).parent().unwrap())?;
         fs::copy(root.join(f), target.join(f))?;
     }
     copy(
-        &root.join("zuse-toolkit/zjson/parser/src"),
-        &target.join("zuse-toolkit/zjson/parser/src"),
+        &root.join("zuse-research/zjson/parser/src"),
+        &target.join("zuse-research/zjson/parser/src"),
     )?;
     assert_eq!(
         checklist::parser_action_at(target),
         "benchmark_if_compatible"
     );
     fs::write(
-        target.join("zuse-toolkit/zjson/parser/build.rs"),
+        target.join("zuse-research/zjson/parser/build.rs"),
         "fn main() {}",
     )?;
     assert_eq!(checklist::parser_action_at(target), "reverify_backend");

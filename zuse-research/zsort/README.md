@@ -24,7 +24,7 @@ For a 50-row middle page of 50,000 product prices, this method was 1.81–2.06×
 
 A few extreme prices can crowd the remaining prices into a single bucket. On the outlier test, throughput fell to **0.47–0.49×** packed selection. Keep this example outside the default API. Prefer ordinary selection until both the input distribution and end-to-end cost of building the numeric column have been measured.
 
-To run a standalone check from the repository root, compile `rustc --edition 2021 -O -C overflow-checks=yes zuse-toolkit/zsort/check_numeric.rs -o /tmp/zuse-check-numeric` and run `/tmp/zuse-check-numeric 906704`. Each seed compares 12,000 pages with stable sorting.
+To run a standalone check from the repository root, compile `rustc --edition 2021 -O -C overflow-checks=yes zuse-research/zsort/check_numeric.rs -o /tmp/zuse-check-numeric` and run `/tmp/zuse-check-numeric 906704`. Each seed compares 12,000 pages with stable sorting.
 
 ```text
 ░░▒▒▓▓██    ZSORT

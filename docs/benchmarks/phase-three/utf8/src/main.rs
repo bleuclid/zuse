@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-#[path = "../../../../../zuse-toolkit/src/utf8_candidate.rs"]
+#[path = "../../../../../zuse-research/src/utf8_candidate.rs"]
 mod candidate;
 use std::{hint::black_box, time::Instant};
 

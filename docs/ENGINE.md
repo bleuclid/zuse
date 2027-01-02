@@ -16,11 +16,11 @@ For the one-prompt workflow the coding agent supplies the edits. It can use the 
 
 The agent can implement assignments itself with the manual loop. The `auto` command requires a trusted worker. The chat connector and command-line engine have separate network access. The agent can use [one Zuse connection](../mcp/#connect-an-mcp-client) to look up candidates and optionally submit reviewed feedback. Set `"hosted_mcp": true` only when the terminal can also reach Zuse MCP. The CLI otherwise uses its bundled catalog or a configured local server. If only the chat connection works, use its candidates for manual Cargo trials. The hosted resolver checks the exact candidate named in the bundled catalog. The full local resolver can also search beyond it.
 
-Zuse Engine supplies `toolkit_candidates` in each assignment when the project has a Rust source tree. These are possible matches from source patterns. Check the cited location and the measured cost before spending a proposal. A catalog match alone does not justify adding a dependency.
+Zuse Engine supplies `research_candidates` in each assignment when the project has a Rust source tree. These are possible matches from source patterns. Check the cited location and the measured cost before spending a proposal. A catalog match alone does not justify adding a dependency.
 
 For a compatible hot operation, point the project's Cargo dependency at the local Zuse checkout and enable only the feature named in the candidate. An empty feature field uses the default API. Use a path valid in the actual project and its isolated build worktrees. Keep the checkout available for future builds if it remains a path dependency. For example, a stable ascending integer-key sort on compact Copy records can try `zuse::sort::copy_by_u64(&mut rows, |r| r.key)` without optional features. Preserve signed ordering and tie semantics.
 
-When a winning change includes several edits, benchmark the same implementation with only the toolkit call replaced by its standard Rust or upstream equivalent. Check outputs and repeat on another input. Record the API, baseline, measurements and decision in the worker notes. Drop the dependency if its benefit does not repeat. Reserve no fixed number of rounds for library trials.
+When a winning change includes several edits, benchmark the same implementation with only the Zuse Research call replaced by its standard Rust or upstream equivalent. Check outputs and repeat on another input. Record the API, baseline, measurements and decision in the worker notes. Drop the dependency if its benefit does not repeat. Reserve no fixed number of rounds for library trials.
 
 For a staged ten-round search, set `"serial_cycles": 5`, `"cycles": 10`, `"patience": 10`, `"agents": 1` and `"proposal_limit": 10`. Cycles 1–5 focus on reducing serial work. Starting at cycle 6, workers may add safe parallelism when the whole workload benefits. Keep the same timing and correctness requirements. Omit `serial_cycles` for unrestricted Zuse Engine.
 
@@ -42,7 +42,7 @@ On subsequent cycles the integrator can reuse up to two complementary trials for
 
 Use this optional check on trusted, deterministic, read-only release CLIs with absolute input paths and stable nonempty stdout. Independently test each binary first. All launches use the binary's parent directory. Use equivalent runtime assets. Keep the deployment CPU and memory limits fixed. Do not run a binary that mutates data, contacts services or needs secrets.
 
-Use `"$ZUSE_TOOLKIT/engine/target/release/zuse-engine" planning guided deployment.json`. A minimal configuration looks like this.
+Use `"$ZUSE_RESEARCH/engine/target/release/zuse-engine" planning guided deployment.json`. A minimal configuration looks like this.
 
 ```json
 {
@@ -64,10 +64,10 @@ Set rayon only if the program uses Rayon's configurable global pool. The script 
 
 Use Rust 1.88+, Git, a trusted, committed project root, and a new private state directory outside the project. Use an explicit snapshot if there are pending edits. Never stash or commit user changes without permission. Keep benchmark fixtures, profiler adapters, tests and final inputs outside candidate worktrees. Only run trusted commands. Git worktrees isolate edits but provide no security boundary.
 
-Run from the project with `ZUSE_TOOLKIT` set to the full Zuse checkout. The Rust command and `cargo zuse optimize` with the tuner installed use the same engine.
+Run from the project with `ZUSE_RESEARCH` set to the full Zuse checkout. The Rust command and `cargo zuse optimize` with the tuner installed use the same engine.
 
 ```sh
-ZUSE="$ZUSE_TOOLKIT/engine/target/release/zuse-engine"
+ZUSE="$ZUSE_RESEARCH/engine/target/release/zuse-engine"
 "$ZUSE" start ../workload.json . ../run-01
 ```
 

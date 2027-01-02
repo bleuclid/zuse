@@ -1,6 +1,6 @@
 # Intelligent routing
 
-Use the [Crate Map](ROUTER.md) to shortlist compatible alternatives. For a stable workload, measure them before deployment. The [runtime router](../zuse-toolkit/src/route.rs) remains available when the workload changes enough to justify dispatch.
+Use the [Crate Map](ROUTER.md) to shortlist compatible alternatives. For a stable workload, measure them before deployment. The [runtime router](../zuse-research/src/route.rs) remains available when the workload changes enough to justify dispatch.
 
 ## Build-time selection
 
@@ -97,7 +97,7 @@ The four specialized entries in [optimizations.json](../engine/optimizations.jso
 
 ## Run an adaptive batch
 
-The generic `zuse::route::Route` is available in the root crate. Enable the existing `phase3` feature for [four ready-made routes](../zuse-toolkit/src/routing.rs). Existing application calls stay unchanged until you use a route. Each constructor accepts the current operation and calibration batches. The search constructor also takes the dictionary first.
+The generic `zuse::route::Route` is available in the root crate. Enable the existing `phase3` feature for [four ready-made routes](../zuse-research/src/routing.rs). Existing application calls stay unchanged until you use a route. Each constructor accepts the current operation and calibration batches. The search constructor also takes the dictionary first.
 
 ```rust
 use zuse::routing::{self, Rows};

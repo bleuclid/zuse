@@ -130,7 +130,7 @@ fn banners(motion: bool) -> Result<()> {
         .replace("@STRIP@", &strip([0, 0, 489, 54], motion, 1.));
     save(
         "zuse",
-        open(1200, 428, "Zuse · Rust performance toolkit", motion) + &hero,
+        open(1200, 428, "Zuse · Rust performance research", motion) + &hero,
         motion,
     )?;
     for (i, name) in ["Build", "Algorithms", "Crates", "Systems"]

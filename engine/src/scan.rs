@@ -9,7 +9,7 @@ pub fn lookup(query: &str) -> Result<V> {
         .split_whitespace()
         .collect::<Vec<_>>()
         .join("-");
-    // Toolkit IDs and MCP topics have different names. A topic is a lead,
+    // Research IDs and MCP topics have different names. A topic is a lead,
     // never evidence that the catalog implementation wins in this project.
     let op = match op.as_str() {
         "allocator" => "memory-allocator",

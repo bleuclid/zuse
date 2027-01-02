@@ -145,7 +145,7 @@ fn validate_links(tracked: &BTreeSet<&str>) -> Result<()> {
 }
 
 fn check_components(tracked: &BTreeSet<&str>, modules: &[Value]) -> Result<()> {
-    let index = fs::read_to_string("zuse-toolkit/README.md")?;
+    let index = fs::read_to_string("zuse-research/README.md")?;
     let categories = modules
         .iter()
         .map(|m| m[0].as_u64().unwrap())
@@ -166,7 +166,7 @@ fn check_components(tracked: &BTreeSet<&str>, modules: &[Value]) -> Result<()> {
     }
     for module in modules {
         let name = module[1].as_str().ok_or("missing module name")?;
-        let readme = format!("zuse-toolkit/{name}/README.md");
+        let readme = format!("zuse-research/{name}/README.md");
         assert!(
             tracked.contains(readme.as_str()) && index.contains(&format!("]({name}/)")),
             "missing module {name}"
@@ -195,7 +195,7 @@ fn check_components(tracked: &BTreeSet<&str>, modules: &[Value]) -> Result<()> {
     ] {
         assert!(home.contains(claim), "missing benchmark claim {claim}");
     }
-    assert!(home.contains("](zuse-toolkit/)"));
+    assert!(home.contains("](zuse-research/)"));
     let (setup, rest) = home.split_once(
         "Optimize this Rust project using https://github.com/bleuclid/zuse/blob/main/OPTIMIZE.md"
     ).expect("missing optimization prompt");
@@ -234,7 +234,7 @@ fn check_components(tracked: &BTreeSet<&str>, modules: &[Value]) -> Result<()> {
             .iter()
             .flat_map(|block| block.lines().skip(2))
             .eq(featured.iter().copied()),
-        "broken toolkit table"
+        "broken research table"
     );
     let expected = rows
         .into_iter()
@@ -242,8 +242,8 @@ fn check_components(tracked: &BTreeSet<&str>, modules: &[Value]) -> Result<()> {
     assert!(
         expected
             .map(|row| row
-                .replacen("](", "](zuse-toolkit/", 1)
-                .replace("](zuse-toolkit/../", "]("))
+                .replacen("](", "](zuse-research/", 1)
+                .replace("](zuse-research/../", "]("))
             .eq(featured),
         "README must include every Zuse component with its origin and measured baseline"
     );

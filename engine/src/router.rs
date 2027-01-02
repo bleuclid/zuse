@@ -12,8 +12,8 @@ mod report;
 #[cfg(test)]
 #[path = "test_router.rs"]
 mod tests;
-#[path = "toolkit.rs"]
-pub mod toolkit;
+#[path = "research_candidates.rs"]
+pub mod research_candidates;
 const HEADER: &str = r###"<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Zuse · Crate Map</title>
@@ -27,7 +27,7 @@ h1{font-size:clamp(36px,6vw,74px);letter-spacing:-.05em;margin:.35em 0}
 h2{font-size:19px;margin:10px 0} p{color:#ccc} a{color:white}
 input{font:inherit;padding:12px;width:100%;box-sizing:border-box}
 output{display:block;margin:16px 0;color:#ccc} [hidden]{display:none}
-</style><header>█▓▒░ ZUSE / RUST PERFORMANCE TOOLKIT</header>
+</style><header>█▓▒░ ZUSE / RUST PERFORMANCE RESEARCH</header>
 <h1>Crate Map</h1><p>Find a workload, then test the suggested option against your own code.
 Results apply to the linked comparisons only.</p>
 <input type="search" aria-label="Search comparisons" placeholder="Search workloads or crates">

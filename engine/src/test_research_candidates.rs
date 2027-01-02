@@ -1,6 +1,6 @@
 use super::*;
 #[test]
-fn toolkit_without_operation() -> Result<()> {
+fn research_without_operation() -> Result<()> {
     let d = tempfile::tempdir()?;
     let root = d.path();
     let src = root.join("src");
@@ -28,12 +28,12 @@ fn toolkit_without_operation() -> Result<()> {
 }
 
 #[test]
-fn toolkit_scans_reorganized_library() -> Result<()> {
+fn research_scans_reorganized_library() -> Result<()> {
     let d = tempfile::tempdir()?;
-    let src = d.path().join("zuse-toolkit/src");
+    let src = d.path().join("zuse-research/src");
     fs::create_dir_all(&src)?;
     fs::write(src.join("lib.rs"), "v.truncate(5);")?;
     let hits = candidates(d.path(), &V::Null, None)?;
-    assert_eq!(hits[0]["location"], "zuse-toolkit/src/lib.rs:1");
+    assert_eq!(hits[0]["location"], "zuse-research/src/lib.rs:1");
     Ok(())
 }

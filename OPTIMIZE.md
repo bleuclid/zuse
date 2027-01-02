@@ -21,7 +21,7 @@ Use Git, Rust 1.88+ for the engine and the project's toolchain for the applicati
 ### Run the optimization
 
 1. Start with the baseline below. Pick a representative end-to-end workload from project tests, examples or fixtures. Reserve the final input before tuning. If the app requires unavailable services, use a local deterministic workload and disclose what it excludes.
-2. Default to Zuse Engine with the toolkit, MCP catalog and eligible Cargo dependencies. Budget up to ten sequential proposals per project unless the user gives another budget. Use one agent, ten cycles, ten proposals, patience ten and zero serial-only cycles. Consider safe threading from round one. Stop when evidence or project limits justify it.
+2. Default to Zuse Engine with Zuse Research, MCP catalog and eligible Cargo dependencies. Budget up to ten sequential proposals per project unless the user gives another budget. Use one agent, ten cycles, ten proposals, patience ten and zero serial-only cycles. Consider safe threading from round one. Stop when evidence or project limits justify it.
 3. For each measured bottleneck, compare eliminating work, a project-specific algorithm, matching Zuse APIs and compatible crates. If no operation matches and live search is available, try a public crate prefix and inspect its symbols before ruling out library options.
 4. Test dependencies in an isolated build when project policy permits. Use Cargo to resolve and fetch compatible versions. Preserve production lockfiles until a change qualifies. Keep working with local alternatives if a dependency cannot be fetched. If no worker adapter exists, implement each assignment yourself. Never start a nested paid agent session by default.
 5. Apply only verified changes to the project. Run the final tests, report the independent result and trade-offs, return the checklist and follow the cleanup rules below. A failed trial is useful evidence. Do not force a dependency or claim an unmeasured speedup.
@@ -159,7 +159,7 @@ Follow the [routing guide](docs/ROUTING.md) for commands. Never tune in build.rs
 
 - For pages and percentiles check ties, original indices, duplicate ranks, nearest-rank rounding, outliers and boundary pages. Include index construction.
 - Check string separators, overflow, Unicode, key ownership and retained capacity for buffer reuse. For fixed literals try Rust string methods before glob engines. Verify separator rules, decoder limits and pixel equality.
-- For tokenizers check installed versions, multilingual punctuation, offsets and IDs. Measure version migration separately. Use the [WordPiece checklist](zuse-toolkit/ztoken/#agent-checklist).
+- For tokenizers check installed versions, multilingual punctuation, offsets and IDs. Measure version migration separately. Use the [WordPiece checklist](zuse-research/ztoken/#agent-checklist).
 - For servers compare response bodies or digests, status codes, tail latency, throughput and peak memory under the same traffic mix.
 
 ### Choose the JSON operation

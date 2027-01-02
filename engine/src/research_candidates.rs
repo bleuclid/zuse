@@ -1,6 +1,6 @@
-//! Toolkit leads from local source signals.
+//! Zuse Research leads from local source signals.
 use super::*;
-pub const INSTRUCTION:&str="Check toolkit_candidates against the workload semantics. For each relevant candidate benchmark an isolated direct call from the local Zuse checkout or record a concrete incompatibility in notes. Include API and feature. Compare against the current code, including conversions and allocations. Prior results do not prove local gains. Keep the dependency only with verified use and repeatable gains.";
+pub const INSTRUCTION:&str="Check research_candidates against the workload semantics. For each relevant candidate benchmark an isolated direct call from the local Zuse checkout or record a concrete incompatibility in notes. Include API and feature. Compare against the current code, including conversions and allocations. Prior results do not prove local gains. Keep the dependency only with verified use and repeatable gains.";
 const APIS:&[(&str,&str,&str,&str)]=&[
 ("integer-sort","\\bsort(?:_unstable)?(?:_by(?:_key)?|_by_cached_key)?\\s*\\(","","zuse::sort::by_u64(&mut rows, |r| r.key) stable ascending u64. For compact Copy rows try zuse::sort::copy_by_u64 instead. Preserve tie order and signed keys. Scratch allocation may lose on small, ordered or duplicate-heavy inputs."),
 ("page","\\b(?:truncate|take|select_nth_unstable\\w*|top_k)\\s*\\(","","zuse::sort::page_by(&rows, offset, limit, |a,b| a.cmp(b)) returns stable Vec<usize> indices. Only if the rest need not be sorted. O(n) scratch. 6.22x vs Rust full sort_by_key in a separate random-key page test."),
@@ -15,7 +15,7 @@ const APIS:&[(&str,&str,&str,&str)]=&[
 ("substring","\\.find\\(|\\.contains\\(|memmem","","zuse::find::Finder::new(needle).find(hay) on &str returns Option<usize>. Reuse finder across many haystacks. Wraps upstream memchr, report separately."),
 ];
 #[cfg(test)]
-#[path = "test_toolkit.rs"]
+#[path = "test_research_candidates.rs"]
 mod tests;
 pub fn candidates(root: &Path, hotspot: &V, files: Option<&[String]>) -> Result<V> {
     let root = root.canonicalize()?;
@@ -26,11 +26,11 @@ pub fn candidates(root: &Path, hotspot: &V, files: Option<&[String]>) -> Result<
         // Zuse declares a custom library path in its root Cargo manifest.
         let src = if !root.join("src").exists()
             && root
-                .join("zuse-toolkit")
+                .join("zuse-research")
                 .symlink_metadata()
                 .is_ok_and(|m| m.is_dir())
         {
-            root.join("zuse-toolkit/src")
+            root.join("zuse-research/src")
         } else {
             root.join("src")
         };

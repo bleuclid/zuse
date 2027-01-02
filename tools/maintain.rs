@@ -1,4 +1,4 @@
-//! Repository maintenance tools. Keep these dependencies out of the toolkit.
+//! Repository maintenance tools. Keep these dependencies out of the library.
 use std::{
     collections::{BTreeMap, BTreeSet},
     fs,

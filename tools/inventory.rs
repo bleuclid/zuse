@@ -11,7 +11,7 @@ pub fn run(mode: &str) -> Result<()> {
     let groups: Vec<(String, Vec<(String, String)>)> =
         serde_json::from_str(&fs::read_to_string("tools/inventory.json")?)?;
     let mut owners = BTreeMap::new();
-    let mut text=format!("# Repository map\n\nAll {} tracked files are grouped by purpose. A folder includes its local tests, data and notices. Toolkit entries include optional features, standalone crates and upstream patches. See the [project guide](INDEX.md) for how each is used.\n\nRun `cargo run --manifest-path tools/Cargo.toml -- inventory --json` for individual file paths. When adding a new area, update [the rules](../tools/inventory.json), stage the new files and run `cargo run --manifest-path tools/Cargo.toml -- inventory --write`.\n",files.len());
+    let mut text=format!("# Repository map\n\nAll {} tracked files are grouped by purpose. A folder includes its local tests, data and notices. Zuse Research entries include optional features, standalone crates and upstream patches. See the [project guide](INDEX.md) for how each is used.\n\nRun `cargo run --manifest-path tools/Cargo.toml -- inventory --json` for individual file paths. When adding a new area, update [the rules](../tools/inventory.json), stage the new files and run `cargo run --manifest-path tools/Cargo.toml -- inventory --write`.\n",files.len());
     for (category, topics) in &groups {
         text += &format!("\n## {category}\n\n| Purpose | Files | Locations |\n|---|---:|---|\n");
         for (topic, patterns) in topics {

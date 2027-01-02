@@ -9,7 +9,7 @@ Run commands from the repository root. Use Git, Rust 1.88+ for the library and c
 | Documentation or catalog | `cargo run --locked --manifest-path tools/Cargo.toml -- audit` | Tracked files, links, artwork, module tables and recorded benchmark results |
 | Engine or feedback client | `cargo test --locked --release --manifest-path engine/Cargo.toml` | Rust tests including trial selection, routing and feedback validation |
 | Hosted connector | `cargo test --locked --manifest-path mcp/Cargo.toml` | Search, consent checks and receipts with mock storage |
-| Rust toolkit | `cargo test --locked --release --all-features` | Library, integration tests and examples covered by the test suite |
+| Zuse Research | `cargo test --locked --release --all-features` | Library, integration tests and examples covered by the test suite |
 | Feature combinations | `cargo run --locked --manifest-path tools/Cargo.toml -- check` | Individual features, optional JSON and routing builds, Rust tests, zio and zmap |
 | Release candidate | `cargo run --locked --manifest-path tools/Cargo.toml -- verify-release` | Repository audit, feature checks, patched parser, CLI, Cargo archive and source bundle |
 

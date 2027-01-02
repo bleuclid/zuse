@@ -15,7 +15,7 @@ const HELP: &str = "Zuse · Compare Rust release builds
 
   cargo zuse optimize start CONFIG PROJECT OUT
   cargo zuse optimize status|delegate|judge|finish|auto OUT
-      Run profile-driven cycles. Set ZUSE_TOOLKIT to the trusted Zuse checkout.
+      Run profile-driven cycles. Set ZUSE_RESEARCH to the trusted Zuse checkout.
   cargo zuse inspect [--offline]
       List binaries, dependencies and potential comparisons.
   cargo zuse tune --bin NAME --out NEW_DIR [OPTIONS] -- ARGS...
@@ -445,13 +445,14 @@ fn main() -> Result<()> {
             inspect(a.iter().any(|s| s == "--offline"))
         }
         Some("optimize") => {
-            let home = env::var_os("ZUSE_TOOLKIT")
+            let home = env::var_os("ZUSE_RESEARCH")
+                .or_else(|| env::var_os("ZUSE_TOOLKIT")) // Existing installations.
                 .map(PathBuf::from)
                 .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")));
             let engine = home.join("engine/Cargo.toml");
             if !engine.is_file() {
                 return Err(
-                    "Set ZUSE_TOOLKIT to a full Zuse checkout containing engine/Cargo.toml".into(),
+                    "Set ZUSE_RESEARCH to a full Zuse checkout containing engine/Cargo.toml".into(),
                 );
             }
             let status = Command::new("cargo")
@@ -512,7 +513,7 @@ mod tests {
     #[test]
     fn bounded_child() -> Result<()> {
         let fixture = env::current_exe()?.with_extension("fixture");
-        let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("zuse-toolkit/src/bin/cargo-zuse/fixture.rs");
+        let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("zuse-research/src/bin/cargo-zuse/fixture.rs");
         assert!(
             Command::new(env::var_os("RUSTC").unwrap_or_else(|| "rustc".into()))
                 .arg("--edition=2021")

@@ -99,7 +99,7 @@ fn parser_digest(root: &Path) -> Result<String> {
         }
         Ok(())
     }
-    let dir = root.join("zuse-toolkit/zjson/parser");
+    let dir = root.join("zuse-research/zjson/parser");
     let mut files = vec![dir.join("Cargo.toml"), dir.join("build.rs")];
     collect(&dir.join("src"), &mut files)?;
     files.sort();

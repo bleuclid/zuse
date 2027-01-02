@@ -17,10 +17,10 @@ The scan reads local files. Confirm each hint with a profiler. Some results use 
 
 | Workload | Crates to match | Try first | Origin | Baseline | Evidence | Check before switching |
 |:--|:--|:--|:--|:--|:--|:--|
-| [Build · Release profile for parsing](../zuse-toolkit/zbuild/) | — | ThinLTO trial | Cargo | Cargo release defaults | 1.220× on nom_parse | Measure clean build time and binary size. Keep portable CPU settings. |
+| [Build · Release profile for parsing](../zuse-research/zbuild/) | — | ThinLTO trial | Cargo | Cargo release defaults | 1.220× on nom_parse | Measure clean build time and binary size. Keep portable CPU settings. |
 | [Memory · Repeated numbered records](benchmarks/record-reuse/) | — | zsystem RecordBuffers and increment | Zuse | Rust format!, fresh strings and owned map entries | 3.354–3.371× vs fresh strings, format! and owned key lookups on Apple Silicon | Check separators, Unicode expansion, count overflow, mostly unique keys and retained capacity. |
 | [Memory · Reuse response buffers](CHOICES.md#memory-allocation) | — | Reuse existing buffers | Rust | Fresh allocations with Rust System | 3.12× with Rust System vs fresh allocation in the response buffer study | Bound retained capacity and check peak memory during bursts. |
-| [Memory · Level 1 DEFLATE streams](../zuse-toolkit/zminiz/) | miniz_oxide | zminiz experimental patch | Zuse patch | miniz_oxide 7600725 (upstream commit) | 38.5% less resident memory per stream after reset vs miniz_oxide 7600725 | Memory metric only. Check level changes and reset behavior. |
+| [Memory · Level 1 DEFLATE streams](../zuse-research/zminiz/) | miniz_oxide | zminiz experimental patch | Zuse patch | miniz_oxide 7600725 (upstream commit) | 38.5% less resident memory per stream after reset vs miniz_oxide 7600725 | Memory metric only. Check level changes and reset behavior. |
 | [I/O · Warm lines, 64 KiB buffer](benchmarks/router/matched-controls/#byte-lines) | bstr, linereader, zuse-byte-lines | zio | Zuse | bstr 1.14.0 and Rust BufRead::read_until | 1.98–2.03× vs read_until, 1.06× vs bstr on Apple Silicon | All lines fit. Excludes disk and network. |
 | [I/O · Registry lines, 128-byte buffer](COVERAGE.md) | bstr, zuse-byte-lines | zio | Zuse | bstr 1.14.0 | 1.12 ms vs bstr 1.51 ms | Test long lines and interrupted reads. |
 | [I/O · Registry lines, 7-byte buffer](COVERAGE.md) | bstr, zuse-byte-lines | bstr | Third-party | Rust BufRead with a seven-byte buffer | 6.59 ms vs 6.83 ms with a seven-byte buffer | Verify line limits and recovery after a stall. |
@@ -35,8 +35,8 @@ The scan reads local files. Confirm each hint with a profiler. Some results use 
 |:--|:--|:--|:--|:--|:--|:--|
 | [JSON · Typed text records](TYPED-JSON.md) | serde_json, simd-json | zjson-parse | Zuse patch | serde_json 1.0.157 | 1.333–1.339× vs serde_json on 100 issues | Check parser_action, resolved features, errors and application timings. |
 | [JSON · Integer arrays](TYPED-JSON.md#integer-arrays) | serde_json | Keep serde_json | Third-party | serde_json 1.0.157 | Stock wins. The patched parser reached 0.984–0.986× stock in the larger program | Repeat in the full binary. |
-| [JSON · Borrowed dynamic reads](../zuse-toolkit/zjson/) | serde_json, simd-json | simd-json | Third-party | serde_json::Value and pointer | 2.68–2.69× on nine documents with borrowed data | Requires mutable input and borrowed lifetimes. Include copy costs. |
-| [JSON · Owned dynamic paths](../zuse-toolkit/zjson/) | serde_json, simd-json | zjson | Zuse | serde_json 1.0.157 pointer and pointer_mut | 1.500–1.514× vs serde_json on nine documents | Test path reuse. Prepared paths can win. |
+| [JSON · Borrowed dynamic reads](../zuse-research/zjson/) | serde_json, simd-json | simd-json | Third-party | serde_json::Value and pointer | 2.68–2.69× on nine documents with borrowed data | Requires mutable input and borrowed lifetimes. Include copy costs. |
+| [JSON · Owned dynamic paths](../zuse-research/zjson/) | serde_json, simd-json | zjson | Zuse | serde_json 1.0.157 pointer and pointer_mut | 1.500–1.514× vs serde_json on nine documents | Test path reuse. Prepared paths can win. |
 
 </details>
 
@@ -48,9 +48,9 @@ The scan reads local files. Confirm each hint with a profiler. Some results use 
 | [Sorting · Full stable u32 key sort](COVERAGE.md) | voracious_radix_sort | voracious_radix_sort | Third-party | Rust sort_by_key | 192 µs vs 459 µs for 24,576 records | Include cloning, ties and scratch space. |
 | [Sorting · First 50 of 50,000 u64 keys](benchmarks/router/pages/) | itertools, zuse | itertools k_smallest_relaxed | Third-party | Rust select_nth_unstable and prefix sort | 1.78–2.02× across two seeds and two key distributions | Break ties with the original index. Test deeper offsets. |
 | [Sorting · Offset 45,000 of 50,000](benchmarks/router/pages/) | itertools, zuse | Rust two-boundary selection or zsort | Zuse + Rust | itertools 0.14.0 reverse-tail selection | zsort reached 2.42–2.52× for 50 keys. Rust two-boundary selection remained competitive. | Rust selection remained competitive. Test both. |
-| [Sorting · Small stable page](../zuse-toolkit/zsort/) | zuse | zsort | Zuse | Rust sort_by_key | 6.22–6.23× on Apple Silicon with random keys | Test duplicate keys and deep offsets. |
+| [Sorting · Small stable page](../zuse-research/zsort/) | zuse | zsort | Zuse | Rust sort_by_key | 6.22–6.23× on Apple Silicon with random keys | Test duplicate keys and deep offsets. |
 | [Statistics · Three latency percentiles](COVERAGE.md) | zuse | Compare Rust selection and zstats | Zuse + Rust | Rust select_nth_unstable, median first | zstats reached 1.119–1.144× on two 16,384-sample traces. A separate trace was effectively tied. | Repeat on other sizes and distributions. |
-| [Statistics · 128 narrow integer ranks](../zuse-toolkit/zstats/) | zuse | zstats counting | Zuse | Rust sort_unstable on a copy | 13.45–13.77× on Apple Silicon vs sort_unstable on a copy | Check span, requested ranks and memory. |
+| [Statistics · 128 narrow integer ranks](../zuse-research/zstats/) | zuse | zstats counting | Zuse | Rust sort_unstable on a copy | 13.45–13.77× on Apple Silicon vs sort_unstable on a copy | Check span, requested ranks and memory. |
 
 </details>
 
@@ -69,7 +69,7 @@ The scan reads local files. Confirm each hint with a profiler. Some results use 
 | [Text · Append u32 to String](COVERAGE.md) | itoa | itoa | Third-party | Rust write! | 201 µs vs 526 µs for u32 output | Check destination reuse. |
 | [Text · Repeated string keys](benchmarks/router/matched-controls/#repeated-keys) | hashbrown, str-aggregate | hashbrown entry_ref | Third-party | Rust HashMap::entry with owned keys | 2.42–3.10× on 128 or 4,096 distinct keys, 1.14–1.18× on unique keys | Compare borrowed get_mut first. It was competitive on repeated keys. |
 | [Text · Count registry keys](COVERAGE.md) | hashbrown, str-aggregate | Rust borrowed probe | Rust | Rust HashMap::entry with owned keys | 428 µs vs 842 µs for the registry field | Measure unique keys and use the same hasher. |
-| [Text · Identifier case](../zuse-toolkit/ztext/) | heck | ztext | Zuse patch | heck 0.5.0 | 3.227× vs heck on Python identifiers | Check Unicode and acronym splits. |
+| [Text · Identifier case](../zuse-research/ztext/) | heck | ztext | Zuse patch | heck 0.5.0 | 3.227× vs heck on Python identifiers | Check Unicode and acronym splits. |
 
 </details>
 
@@ -78,11 +78,11 @@ The scan reads local files. Confirm each hint with a profiler. Some results use 
 
 | Workload | Crates to match | Try first | Origin | Baseline | Evidence | Check before switching |
 |:--|:--|:--|:--|:--|:--|:--|
-| [Parsing · Valid JSON or TOML grammars](../zuse-toolkit/zpeg/) | pest | zpeg | Zuse patch | pest 2.9.7 | 1.38–1.42× JSON and 1.266–1.269× TOML vs pest | Check diagnostics on invalid inputs. |
+| [Parsing · Valid JSON or TOML grammars](../zuse-research/zpeg/) | pest | zpeg | Zuse patch | pest 2.9.7 | 1.38–1.42× JSON and 1.266–1.269× TOML vs pest | Check diagnostics on invalid inputs. |
 | [Paths · All matching IDs for 32 patterns](benchmarks/router/globs/) | glob, globset | globset | Third-party | glob 0.3.4 | 24.35–30.91× for 32 precompiled patterns | Only precompiled compatible patterns. Check Unicode wildcards and braces. |
 | [Paths · One .rs suffix rule](benchmarks/router/literals/) | glob, globset, fast-glob | Rust ends_with | Rust | globset 0.4.22 | 14.67–15.56× for a fixed suffix | Fixed case-sensitive suffix only. Wildcards must span separators. |
 | [Paths · Single fixed substring](benchmarks/router/literals/) | glob, globset, fast-glob | Rust contains | Rust | globset 0.4.22 | 9.48–11.66× for the literal src/ anywhere in a path | Only when both stars can cross separators. No general glob syntax. |
-| [Paths · Match existing paths](../zuse-toolkit/zglob/) | glob | zglob | Zuse patch | glob 0.3.4 | 4.55–4.60× vs glob on mixed patterns | Excludes directory traversal. Test terminal stars. |
+| [Paths · Match existing paths](../zuse-research/zglob/) | glob | zglob | Zuse patch | glob 0.3.4 | 4.55–4.60× vs glob on mixed patterns | Excludes directory traversal. Test terminal stars. |
 
 </details>
 
@@ -91,11 +91,11 @@ The scan reads local files. Confirm each hint with a profiler. Some results use 
 
 | Workload | Crates to match | Try first | Origin | Baseline | Evidence | Check before switching |
 |:--|:--|:--|:--|:--|:--|:--|
-| [Inference · MiniLM on CPU](../zuse-toolkit/zembed/) | tokenizers | zembed | Zuse patch | Hugging Face TEI 1.10.1 | 1.371× short prose and 1.483× paragraphs vs TEI | Check varied lengths and numerical agreement. |
-| [Web · Ordered pages and ranks](../zuse-toolkit/zweb/) | axum | zweb handler changes | Zuse integration | Rust sort_unstable_by and sort_unstable | 1.525× vs full sorting across three handler changes | Check filter selectivity and pagination depth. |
-| [Async · CPU work on a Tokio loop](../zuse-toolkit/zasync/) | tokio | Bounded Rayon worker with Tokio | Zuse integration | Inline CPU work on Tokio | p99 fell from 14.07 to 1.26 ms on eight streams. Throughput fell 1.63% | Monitor throughput and cancellation. |
-| [Text · Normalize Unicode](../zuse-toolkit/zunicode/) | unicode-normalization | zunicode | Zuse patch | unicode-normalization 0.1.26 | 2.478× NFC and 2.546× NFKC vs unicode-normalization | Match normalization form and Unicode version. |
-| [Text · Warm WordPiece IDs](../zuse-toolkit/ztoken/) | tokenizers | ztoken with upstream WordPiece work | Zuse + upstream | Hugging Face tokenizers 1.0.0 | Full stack · 3.396–3.402× BERT, 2.773–2.776× MiniLM vs tokenizers 1.0.0 | Keep legacy punctuation off for 1.0.0 behavior. Check model and language. Keep upstream for offsets. |
+| [Inference · MiniLM on CPU](../zuse-research/zembed/) | tokenizers | zembed | Zuse patch | Hugging Face TEI 1.10.1 | 1.371× short prose and 1.483× paragraphs vs TEI | Check varied lengths and numerical agreement. |
+| [Web · Ordered pages and ranks](../zuse-research/zweb/) | axum | zweb handler changes | Zuse integration | Rust sort_unstable_by and sort_unstable | 1.525× vs full sorting across three handler changes | Check filter selectivity and pagination depth. |
+| [Async · CPU work on a Tokio loop](../zuse-research/zasync/) | tokio | Bounded Rayon worker with Tokio | Zuse integration | Inline CPU work on Tokio | p99 fell from 14.07 to 1.26 ms on eight streams. Throughput fell 1.63% | Monitor throughput and cancellation. |
+| [Text · Normalize Unicode](../zuse-research/zunicode/) | unicode-normalization | zunicode | Zuse patch | unicode-normalization 0.1.26 | 2.478× NFC and 2.546× NFKC vs unicode-normalization | Match normalization form and Unicode version. |
+| [Text · Warm WordPiece IDs](../zuse-research/ztoken/) | tokenizers | ztoken with upstream WordPiece work | Zuse + upstream | Hugging Face tokenizers 1.0.0 | Full stack · 3.396–3.402× BERT, 2.773–2.776× MiniLM vs tokenizers 1.0.0 | Keep legacy punctuation off for 1.0.0 behavior. Check model and language. Keep upstream for offsets. |
 | [Memory · 24 queued responses](CHOICES.md#memory-allocation) | mimalloc | mimalloc | Third-party | Rust System | 8.03 ms vs System 30.02 ms on a warm Linux test | Check peak RSS and get approval for global allocator changes. |
 
 </details>
@@ -109,7 +109,7 @@ The scan reads local files. Confirm each hint with a profiler. Some results use 
 | [Decoding · Padded Base64](benchmarks/router/base64/) | base64, base64-simd | base64-simd | Third-party | base64 0.23.1 | 2.27–2.31× vs base64 0.23.1 for 1, 4 and 64 KiB outputs | Verify errors, capacity and padding rules. Streaming was untested. |
 | [Image · JPEG to owned RGBA8](benchmarks/router/jpeg/) | image, zune-jpeg | zune-jpeg 0.5.17 with direct RGBA output | Third-party | image 0.25.10 | 1.21–1.24× vs image 0.25.10 on synthetic 256–257 × 193 tiles | Both use the same decoder. Grain reached 1.02–1.03×. Test real photos and color conversion. |
 | [Compression · Warm raw LZ4 blocks](benchmarks/router/lz4-paired/) | lz4, lz4_flex | lz4 1.28.1 if native code is allowed | Third-party | lz4_flex 0.11.7 | 1.13–1.30× for 128-byte and 4 KiB raw blocks with reusable output | The Zuse zlz4 feature re-exports lz4_flex only. Test invalid input and size limits. |
-| [Compression · Zstandard frames](../zuse-toolkit/zstd/) | zstd, ruzstd | zstd | Third-party | ruzstd 0.9.1 | 3.46–3.50× vs ruzstd 0.9.1 on five small frames on Apple Silicon | Check native dependency constraints, dictionaries and complete frame output. |
+| [Compression · Zstandard frames](../zuse-research/zstd/) | zstd, ruzstd | zstd | Third-party | ruzstd 0.9.1 | 3.46–3.50× vs ruzstd 0.9.1 on five small frames on Apple Silicon | Check native dependency constraints, dictionaries and complete frame output. |
 
 </details>
 

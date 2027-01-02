@@ -11,17 +11,17 @@ Run `cargo run --release --quiet --locked --manifest-path engine/Cargo.toml -- r
 - Confirm the actual dependency resolution, target and required semantics. The digest cannot inspect the application's Cargo overrides or features. Preserve calls requiring a concrete serde_json error, nondefault parsing behavior or incompatible borrowing. For other platforms or modified backends, verify that configuration separately.
 - Always compare output, invalid input handling, release performance, memory and relevant latency on the actual project and an independent input. Follow the [release criteria](../OPTIMIZE.md#release-criteria). A matching digest authorizes a trial only.
 
-The stable Apple silicon rerun also passed 97 upstream documentation tests. The [typed expense record test](../zuse-toolkit/tests/typed_json.rs) compares against stock across 91,974 cases including truncated records, single-byte mutations, escaped strings, borrowed fields, numeric limits and malformed UTF-8. These checks apply to the archived serde_json 1.0.157 backend with both Zuse patches.
+The stable Apple silicon rerun also passed 97 upstream documentation tests. The [typed expense record test](../zuse-research/tests/typed_json.rs) compares against stock across 91,974 cases including truncated records, single-byte mutations, escaped strings, borrowed fields, numeric limits and malformed UTF-8. These checks apply to the archived serde_json 1.0.157 backend with both Zuse patches.
 
 ## Public feature benchmark
 
-A separate consumer parsed the [original 100 GitHub issues](../zuse-toolkit/zjson/#parsing-typed-github-issues) with `zuse::zjson_parse::from_slice` and with serde_json 1.0.157. Both builds returned byte-identical serialized records for title, number and optional body. The feature reached **1.321× and 1.323×**, winning all 24 pairs in each run. The executable grew from 580,632 to 593,880 bytes. Both builds used stock serde_json to serialize the untimed correctness check.
+A separate consumer parsed the [original 100 GitHub issues](../zuse-research/zjson/#parsing-typed-github-issues) with `zuse::zjson_parse::from_slice` and with serde_json 1.0.157. Both builds returned byte-identical serialized records for title, number and optional body. The feature reached **1.321× and 1.323×**, winning all 24 pairs in each run. The executable grew from 580,632 to 593,880 bytes. Both builds used stock serde_json to serialize the untimed correctness check.
 
 Rust 1.100.1, Linux x86-64, default Cargo release builds, one pinned CPU per run. The timed operation parsed and dropped the records. Each process loaded the fixture outside timing and checked the record count. Each sample row holds one warmup and five measured groups of eight parses in nanoseconds. Process order alternated and reversed between runs. These numbers describe the separate issue importer. The broader tests below used directly patched dependencies.
 
 ## Independent inputs
 
-Two separate Cargo release builds parsed nine generated datasets. The control used released serde_json and the candidate applied [strings.patch](../zuse-toolkit/zjson/strings.patch) followed by [inline.patch](../zuse-toolkit/zjson/inline.patch). Both produced identical serialized records and matched an independent Python generator on 22,368 records. The table reports throughput relative to stock, with wins across 32 paired timings per row.
+Two separate Cargo release builds parsed nine generated datasets. The control used released serde_json and the candidate applied [strings.patch](../zuse-research/zjson/strings.patch) followed by [inline.patch](../zuse-research/zjson/inline.patch). Both produced identical serialized records and matched an independent Python generator on 22,368 records. The table reports throughput relative to stock, with wins across 32 paired timings per row.
 
 | Input | First run | Reverse run | Wins |
 |:--|--:|--:|--:|
@@ -47,8 +47,8 @@ Linux x86-64, Rust 1.100.1, one pinned CPU per run. Each process read the input 
 | Parser | Multi-schema application | Numeric-only application |
 |:--|--:|--:|
 | serde_json 1.0.157 | 1.000× | 1.000× |
-| [Earlier scanner](../zuse-toolkit/zjson/strings.patch) alone | 0.996–0.998× | 1.078× |
-| Scanner and [inlining hints](../zuse-toolkit/zjson/inline.patch) applied directly | 0.923–0.925× | 1.080–1.085× |
+| [Earlier scanner](../zuse-research/zjson/strings.patch) alone | 0.996–0.998× | 1.078× |
+| Scanner and [inlining hints](../zuse-research/zjson/inline.patch) applied directly | 0.923–0.925× | 1.080–1.085× |
 | Packaged [`zjson-parse`](USAGE.md#optional-typed-json-parsing) | 0.984–0.986× | 1.015–1.019× |
 
 This follow-up reused the stock and directly patched executables from the preceding study. All eight executables produced byte-identical output for the same 1,536 arrays of 16 signed 64-bit integers. The input contains no strings. The packaged feature uses the same scanner and hints as the directly patched build, but the two applications link the parser differently. The cause of the timing differences remains unresolved.

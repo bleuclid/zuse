@@ -9,13 +9,13 @@ repository = "https://github.com/bleuclid/zuse"
 documentation = "https://github.com/bleuclid/zuse/blob/main/docs/USAGE.md"
 description = "Research preview of Zuse Rust performance utilities"
 include = [
-    "/zuse-toolkit/src/**",
-    "/zuse-toolkit/examples/combined.rs",
-    "/zuse-toolkit/zjson/pointer.rs",
-    "/zuse-toolkit/zjson/check_pointer.rs",
-    "/zuse-toolkit/zjson/bench.rs",
-    "/zuse-toolkit/tests/**",
-    "/zuse-toolkit/profiles/**",
+    "/zuse-research/src/**",
+    "/zuse-research/examples/combined.rs",
+    "/zuse-research/zjson/pointer.rs",
+    "/zuse-research/zjson/check_pointer.rs",
+    "/zuse-research/zjson/bench.rs",
+    "/zuse-research/tests/**",
+    "/zuse-research/profiles/**",
     "/README.md",
     "/LICENSE",
     "/NOTICE.md",
@@ -27,7 +27,7 @@ include = [
 ]
 
 [lib]
-path = "zuse-toolkit/src/lib.rs"
+path = "zuse-research/src/lib.rs"
 
 [dependencies]
 globset = { version = "=0.4.22", optional = true }
@@ -36,18 +36,18 @@ zune-jpeg = { version = "=0.5.17", optional = true }
 zune-core = { version = "=0.5.5", optional = true }
 simdutf8 = { version = "=0.1.5", optional = true }
 smoothutf8 = { version = "=0.2.3", optional = true }
-str-aggregate = { path = "zuse-toolkit/zmap", version = "=0.0.0", optional = true }
+str-aggregate = { path = "zuse-research/zmap", version = "=0.0.0", optional = true }
 base64-simd = { version = "=0.8.0", optional = true }
 lz4_flex = { version = "=0.11.7", default-features = false, features = ["std", "safe-encode", "safe-decode", "checked-decode"], optional = true }
 aho-corasick = { version = "1.1.5", optional = true }
 upstream-itoa = { package = "itoa", version = "1.0.19", optional = true }
 bstr = { version = "1.14", default-features = false, features = ["std"], optional = true }
 bytes = { version = "1", optional = true }
-zuse-byte-lines = { path = "zuse-toolkit/zio", version = "=0.1.0-alpha.0", optional = true }
+zuse-byte-lines = { path = "zuse-research/zio", version = "=0.1.0-alpha.0", optional = true }
 itertools = { version = "0.14", optional = true }
 memchr = "2.7"
 serde_json = { version = "1", optional = true }
-zuse-json-parser = { path = "zuse-toolkit/zjson/parser", version = "=1.0.157-zuse.1", optional = true }
+zuse-json-parser = { path = "zuse-research/zjson/parser", version = "=1.0.157-zuse.1", optional = true }
 
 [dev-dependencies]
 serde = { version = "1", features = ["derive"] }
@@ -75,52 +75,52 @@ tuner = ["dep:serde_json"]
 
 [[bin]]
 name = "cargo-zuse"
-path = "zuse-toolkit/src/bin/cargo-zuse.rs"
+path = "zuse-research/src/bin/cargo-zuse.rs"
 required-features = ["tuner"]
 
 [[test]]
 name = "check_pointer"
-path = "zuse-toolkit/zjson/check_pointer.rs"
+path = "zuse-research/zjson/check_pointer.rs"
 required-features = ["zjson"]
 
 [[example]]
 name = "zjson"
-path = "zuse-toolkit/zjson/bench.rs"
+path = "zuse-research/zjson/bench.rs"
 required-features = ["zjson"]
 
 [[example]]
 name = "combined"
-path = "zuse-toolkit/examples/combined.rs"
+path = "zuse-research/examples/combined.rs"
 required-features = ["zmap", "zstats", "ztext", "zsort"]
 
 [[test]]
 name = "build_select"
-path = "zuse-toolkit/tests/build_select.rs"
+path = "zuse-research/tests/build_select.rs"
 
 [[test]]
 name = "bundles"
-path = "zuse-toolkit/tests/bundles.rs"
+path = "zuse-research/tests/bundles.rs"
 
 [[test]]
 name = "consolidation"
-path = "zuse-toolkit/tests/consolidation.rs"
+path = "zuse-research/tests/consolidation.rs"
 
 [[test]]
 name = "parity"
-path = "zuse-toolkit/tests/parity.rs"
+path = "zuse-research/tests/parity.rs"
 
 [[test]]
 name = "phase_two"
-path = "zuse-toolkit/tests/phase_two.rs"
+path = "zuse-research/tests/phase_two.rs"
 
 [[test]]
 name = "rank_regression"
-path = "zuse-toolkit/tests/rank_regression.rs"
+path = "zuse-research/tests/rank_regression.rs"
 
 [[test]]
 name = "routing"
-path = "zuse-toolkit/tests/routing.rs"
+path = "zuse-research/tests/routing.rs"
 
 [[test]]
 name = "typed_json"
-path = "zuse-toolkit/tests/typed_json.rs"
+path = "zuse-research/tests/typed_json.rs"

@@ -25,47 +25,47 @@
     ]
   ],
   [
-    "Zuse Toolkit",
+    "Zuse Research",
     [
       [
         "Library and example",
-        "Cargo.toml Cargo.lock zuse-toolkit/src/lib.rs zuse-toolkit/examples/ docs/USAGE.md"
+        "Cargo.toml Cargo.lock zuse-research/src/lib.rs zuse-research/examples/ docs/USAGE.md"
       ],
       [
         "Build profiles and selection",
-        "zuse-toolkit/zbuild/ zuse-toolkit/profiles/ zuse-toolkit/src/bin/"
+        "zuse-research/zbuild/ zuse-research/profiles/ zuse-research/src/bin/"
       ],
       [
         "Runtime routing and calibration",
-        "docs/ROUTING.md zuse-toolkit/src/route.rs zuse-toolkit/src/routing.rs"
+        "docs/ROUTING.md zuse-research/src/route.rs zuse-research/src/routing.rs"
       ],
       [
         "Sorting and statistics",
-        "zuse-toolkit/zsort/ zuse-toolkit/zstats/ zuse-toolkit/src/sort.rs zuse-toolkit/src/stats.rs zuse-toolkit/src/zstats.rs zuse-toolkit/src/bytesort_candidate.rs"
+        "zuse-research/zsort/ zuse-research/zstats/ zuse-research/src/sort.rs zuse-research/src/stats.rs zuse-research/src/zstats.rs zuse-research/src/bytesort_candidate.rs"
       ],
       [
         "Text, search and formatting",
-        "zuse-toolkit/ztext/ zuse-toolkit/src/text.rs zuse-toolkit/src/itoa.rs zuse-toolkit/src/find.rs zuse-toolkit/src/decimal_candidate.rs zuse-toolkit/src/search_candidate.rs zuse-toolkit/src/utf8_candidate.rs"
+        "zuse-research/ztext/ zuse-research/src/text.rs zuse-research/src/itoa.rs zuse-research/src/find.rs zuse-research/src/decimal_candidate.rs zuse-research/src/search_candidate.rs zuse-research/src/utf8_candidate.rs"
       ],
       [
         "Line reading and aggregation",
-        "zuse-toolkit/zio/ zuse-toolkit/zmap/"
+        "zuse-research/zio/ zuse-research/zmap/"
       ],
       [
         "Parsing and matching",
-        "zuse-toolkit/zjson/ docs/TYPED-JSON.md zuse-toolkit/zpeg/ zuse-toolkit/zglob/ zuse-toolkit/src/zglob.rs"
+        "zuse-research/zjson/ docs/TYPED-JSON.md zuse-research/zpeg/ zuse-research/zglob/ zuse-research/src/zglob.rs"
       ],
       [
         "Unicode, tokenization and embeddings",
-        "zuse-toolkit/zunicode/ zuse-toolkit/ztoken/ zuse-toolkit/src/ztoken.rs zuse-toolkit/zembed/"
+        "zuse-research/zunicode/ zuse-research/ztoken/ zuse-research/src/ztoken.rs zuse-research/zembed/"
       ],
       [
         "Compression and image decoding",
-        "zuse-toolkit/zminiz/ zuse-toolkit/src/zimage.rs"
+        "zuse-research/zminiz/ zuse-research/src/zimage.rs"
       ],
       [
         "Buffers and application integrations",
-        "zuse-toolkit/zsystem/ zuse-toolkit/src/zsystem.rs zuse-toolkit/zweb/ zuse-toolkit/zasync/"
+        "zuse-research/zsystem/ zuse-research/src/zsystem.rs zuse-research/zweb/ zuse-research/zasync/"
       ]
     ]
   ],
@@ -74,7 +74,7 @@
     [
       [
         "Released libraries and guidance",
-        "zuse-toolkit/bytes/ zuse-toolkit/hashbrown/ zuse-toolkit/mimalloc/ zuse-toolkit/zstd/ docs/CHOICES.md"
+        "zuse-research/bytes/ zuse-research/hashbrown/ zuse-research/mimalloc/ zuse-research/zstd/ docs/CHOICES.md"
       ]
     ]
   ],
@@ -100,7 +100,7 @@
     [
       [
         "Shared tests and fixtures",
-        "zuse-toolkit/tests/ docs/benchmarks/typed/ docs/bases.tsv"
+        "zuse-research/tests/ docs/benchmarks/typed/ docs/bases.tsv"
       ],
       [
         "Checks and packaging",
@@ -113,7 +113,7 @@
     [
       [
         "Navigation and inventory",
-        "README.md zuse-toolkit/README.md docs/INDEX.md docs/FILES.md tools/inventory.rs tools/inventory.json tools/modules.json"
+        "README.md zuse-research/README.md docs/INDEX.md docs/FILES.md tools/inventory.rs tools/inventory.json tools/modules.json"
       ],
       [
         "Artwork and preview",

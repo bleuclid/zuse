@@ -5,7 +5,7 @@
     "Build profiles",
     "Cargo tool",
     "Compare the current release profile with single-unit, thin and fat LTO builds. Use the tuner on a real job, then check the recommendation against an independent input.",
-    "For fast edits try `cargo --config zuse-toolkit/profiles/iterate.toml build --profile iterate`. The [balanced profile](../../zuse-toolkit/profiles/balanced.toml) keeps local LTO available. Only benchmark shipping settings for release claims."
+    "For fast edits try `cargo --config zuse-research/profiles/iterate.toml build --profile iterate`. The [balanced profile](../../zuse-research/profiles/balanced.toml) keeps local LTO available. Only benchmark shipping settings for release claims."
   ],
   [
     2,
@@ -13,7 +13,7 @@
     "Partial selection",
     "Library",
     "Get a stable page without fully sorting all rows. Call `zuse::sort::page_by(rows, offset, limit, compare)`. It returns original indices and preserves ties by input position.",
-    "See [the library](../../zuse-toolkit/src/sort.rs). A scan detects ordered input. Otherwise the algorithm partitions near the requested boundaries and sorts only the selected range. Duplicate-heavy inputs can lose speed. The separate nearly_sorted.rs file targets the Rust standard library and is excluded from the crate."
+    "See [the library](../../zuse-research/src/sort.rs). A scan detects ordered input. Otherwise the algorithm partitions near the requested boundaries and sorts only the selected range. Duplicate-heavy inputs can lose speed. The separate nearly_sorted.rs file targets the Rust standard library and is excluded from the crate."
   ],
   [
     2,
@@ -29,7 +29,7 @@
     "Identifier conversion",
     "Patch",
     "The measured gain comes from [the heck 0.5.0 patch](heck-ascii-runs.patch). The ztext Cargo feature exposes separate search and formatting APIs.",
-    "[Search](../../zuse-toolkit/src/find.rs) · [Formatting](../../zuse-toolkit/src/itoa.rs). The two separate patches target heck 0.5.0 and nu-ansi-term 0.50.3. Keep CRLF source endings for the ANSI patch. Check Unicode case boundaries, customized styles and short or failing writers."
+    "[Search](../../zuse-research/src/find.rs) · [Formatting](../../zuse-research/src/itoa.rs). The two separate patches target heck 0.5.0 and nu-ansi-term 0.50.3. Keep CRLF source endings for the ANSI patch. Check Unicode case boundaries, customized styles and short or failing writers."
   ],
   [
     2,

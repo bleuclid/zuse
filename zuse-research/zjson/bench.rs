@@ -1,5 +1,5 @@
 //! Time stock and Zuse JSON Pointer lookups on the same parsed-value workload.
-//! See zuse-toolkit/zjson/README.md for inputs and how to compare parser builds.
+//! See zuse-research/zjson/README.md for inputs and how to compare parser builds.
 #![forbid(unsafe_code)]
 use serde_json::Value;
 use std::{env, error::Error, fs, hint::black_box, time::Instant};

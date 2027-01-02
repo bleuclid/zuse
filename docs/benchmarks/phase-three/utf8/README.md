@@ -15,7 +15,7 @@ The control versions are pinned in Cargo.lock and all seven downloaded dependenc
 
 In the pilot, the 8–32 byte ASCII path looked promising, but the scalar fallback lost heavily on multibyte fields. A malformed last byte in 64 KiB also overstated the value of the candidate because it alone checked the endpoint before scanning.
 
-The [Zuse experiment](../../../../zuse-toolkit/src/utf8_candidate.rs) now tests the high bits of overlapping 8-byte words only on fields of 8–32 bytes. Two loads cover 8–16 bytes and four cover 17–32 bytes. Repeated bits do not affect OR, and all loads stay within the slice. Any high bit requires validation of the entire field, including sequences that straddle the loads.
+The [Zuse experiment](../../../../zuse-research/src/utf8_candidate.rs) now tests the high bits of overlapping 8-byte words only on fields of 8–32 bytes. Two loads cover 8–16 bytes and four cover 17–32 bytes. Repeated bits do not affect OR, and all loads stay within the slice. Any high bit requires validation of the entire field, including sequences that straddle the loads.
 
 The **guarded** control uses the same backend as the candidate with the short ASCII check removed. Below 64 bytes it uses smoothutf8. From 64 bytes it rejects impossible initial or final bytes and otherwise uses simdutf8 compat to stop on invalid blocks. The **guard** control separately tests Rust’s is_ascii followed by standard validation. For long fields the candidate and guarded control share the same logic, so differences there reflect overhead and measurement variation. An endpoint rejection is no evidence of faster scanning. Dense multilingual input and unpredictable mixtures can still lose due to the added ASCII test.
 

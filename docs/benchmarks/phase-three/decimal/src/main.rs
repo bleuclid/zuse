@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-#[path = "../../../../../zuse-toolkit/src/decimal_candidate.rs"]
+#[path = "../../../../../zuse-research/src/decimal_candidate.rs"]
 mod candidate;
 use lexical_write_integer::ToLexical;
 use std::{fmt::Write, hint::black_box, time::Instant};

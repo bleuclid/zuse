@@ -12,9 +12,9 @@ Use the complete Git checkout. The root package depends on local crates and has 
 
 The [agent guide](../OPTIMIZE.md) describes the optimization loop. A single [MCP connection](../mcp/#connect-an-mcp-client) supports public crate searches and [reviewed contributions](FEEDBACK.md). Connecting does not grant permission to send code. The [engine comparison](benchmarks/zuse-engine/) measures program runtime after ten rounds.
 
-## Toolkit
+## Zuse Research
 
-The scanner supports operation filters and compact summaries. The build-time selector confirms a candidate before selecting it. The source bundle includes the local map, byte-line and JSON backends. The optional [zsystem](../zuse-toolkit/zsystem/) feature supports record reuse and repeated key counts.
+The scanner supports operation filters and compact summaries. The build-time selector confirms a candidate before selecting it. The source bundle includes the local map, byte-line and JSON backends. The optional [zsystem](../zuse-research/zsystem/) feature supports record reuse and repeated key counts.
 
 ## Limits
 

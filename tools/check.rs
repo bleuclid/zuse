@@ -43,8 +43,8 @@ pub fn run_checks() -> Result<()> {
         ],
         &["--features", "phase3", "--test", "routing"],
         &["--all-features"],
-        &["--manifest-path", "zuse-toolkit/zmap/Cargo.toml"],
-        &["--manifest-path", "zuse-toolkit/zio/Cargo.toml"],
+        &["--manifest-path", "zuse-research/zmap/Cargo.toml"],
+        &["--manifest-path", "zuse-research/zio/Cargo.toml"],
     ] {
         run(Command::new("cargo")
             .args(["test", "--locked", "--release"])

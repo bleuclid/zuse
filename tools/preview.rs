@@ -24,7 +24,7 @@ fn links(mut text: &str, module: Option<&str>) -> Result<String> {
             let root = std::env::current_dir()?;
             let (target, fragment) = path.split_at(path.find('#').unwrap_or(path.len()));
             let p = root
-                .join("zuse-toolkit")
+                .join("zuse-research")
                 .join(name)
                 .join(target)
                 .canonicalize()?;
@@ -82,16 +82,16 @@ pub fn html() -> Result<String> {
         .skip(1)
         .filter_map(|s| s.split_once("\n```").map(|x| x.0));
     let prompt = blocks.next().ok_or("missing instruction")?;
-    let toolkit = fs::read_to_string("zuse-toolkit/README.md")?;
-    let footer = toolkit
+    let research = fs::read_to_string("zuse-research/README.md")?;
+    let footer = research
         .split_once("```text\n")
         .and_then(|(_, s)| s.split_once("\n```"))
-        .ok_or("missing toolkit footer")?
+        .ok_or("missing research footer")?
         .0;
     type Module = (usize, String, String, String, String, String);
     let modules: Vec<Module> = serde_json::from_str(&fs::read_to_string("tools/modules.json")?)?;
     let mut measurements: BTreeMap<String, Vec<String>> = BTreeMap::new();
-    for line in toolkit.lines().filter(|l| l.starts_with("| [")) {
+    for line in research.lines().filter(|l| l.starts_with("| [")) {
         let parts: Vec<_> = line.trim_matches('|').split('|').map(str::trim).collect();
         let [key, origin, result, base, guidance] = parts.as_slice() else {
             return Err("invalid component".into());
@@ -127,7 +127,7 @@ pub fn html() -> Result<String> {
             let key = escape(key);
             write!(
                 sections,
-                r#"<details><summary><strong>{key}</strong><div class="measure">{values}</div><span class="tag">{kind}</span></summary><div class="content"><strong>{display}</strong><p>{lead}</p><p>{body}</p><a href="{REPO}/tree/main/zuse-toolkit/{key}">View {key} on GitHub ↗</a></div></details>"#
+                r#"<details><summary><strong>{key}</strong><div class="measure">{values}</div><span class="tag">{kind}</span></summary><div class="content"><strong>{display}</strong><p>{lead}</p><p>{body}</p><a href="{REPO}/tree/main/zuse-research/{key}">View {key} on GitHub ↗</a></div></details>"#
             )?;
         }
         sections.push_str("</section>");
@@ -142,7 +142,7 @@ pub fn html() -> Result<String> {
         .replace("{{FOOTER}}", &escape(footer)))
 }
 
-const TEMPLATE: &str = r###"<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zuse · Rust performance toolkit</title>
+const TEMPLATE: &str = r###"<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zuse · Rust performance research</title>
 <style>
 *{box-sizing:border-box}html{color-scheme:dark;scroll-behavior:smooth}body{background:#111213;color:#e9e9e8;font:16px/1.56 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0}
 main{max-width:1190px;margin:auto;padding:0 4vw 70px}header,.links,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:20px}header{height:70px;border-bottom:1px solid #393a3b}header,button,nav,.tag,small,.row{font:12px/1.5 ui-monospace,Menlo,monospace;letter-spacing:1px;text-transform:uppercase}button,summary{cursor:pointer}a{color:inherit;text-decoration:none}a:hover{color:white;text-decoration:underline}header span,small,.tag{color:#afafaf}svg{width:100%;height:auto;display:block}a.button,button{border:1px solid #5a5a5a;padding:9px 15px;background:transparent;color:#eee}button:hover,a.button:hover{background:#e4e4e3;color:#111;text-decoration:none}.row{margin:30px 0 12px}.prompt{font:14px/1.67 ui-monospace,Menlo,monospace;display:block;overflow-wrap:anywhere;border:1px solid #555;padding:18px 20px;background:#191a1b;color:#f4f4f4;border-left:3px solid #eee}h1{font-size:clamp(26px,4.3vw,53px);line-height:1.12;font-weight:550;letter-spacing:-.045em;margin:25px 0 15px}p{color:#bcbdbf;margin:10px 0 18px;max-width:74ch}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#383838;border:1px solid #383838;margin-top:38px}.grid div{background:#151617;padding:21px 18px}.grid b{display:block;font-size:clamp(24px,3.4vw,38px);letter-spacing:-1px;font-weight:500}nav{margin:45px 0 30px;justify-content:start;flex-wrap:wrap}nav a{border-bottom:1px solid #999;padding:6px 0}section{margin-top:32px;scroll-margin-top:22px}section svg{border:1px solid #434343}details{border-bottom:1px solid #373839}summary{display:grid;grid-template-columns:25% 45% 1fr 20px;align-items:center;min-height:67px;padding:10px}summary:after{content:'+';color:#aaa;font:20px monospace}details[open] summary:after{content:'−'}summary:hover{background:#1d1e1f}summary::-webkit-details-marker{display:none}summary strong{font:600 18px ui-monospace,Menlo,monospace;color:white}summary span{color:#c7c7c6}.content{padding:0 15px 22px 25.8%}.content a{text-decoration:underline;color:#eee}.content p{overflow-wrap:anywhere}footer{margin:50px 0 0;white-space:pre;color:#bbb;font:12px/1.3 monospace}code{color:#fff}::selection{background:#ddd;color:#111}

@@ -24,13 +24,13 @@ Rebuild the original and candidate with the same profile. Measure steady traffic
 
 ## BERT tokenization
 
-Benchmark the version your project uses and reuse the loaded model. Follow the [version checklist](../zuse-toolkit/ztoken/#agent-checklist) to compare an upstream upgrade separately from a Zuse change. For ID-only indexing, compare [ztoken](../zuse-toolkit/ztoken/) on the same documents. Leave legacy punctuation off for 1.0.0 behavior. Verify IDs and special tokens before migrating an index. Keep a tokenizer with native offsets for highlighting.
+Benchmark the version your project uses and reuse the loaded model. Follow the [version checklist](../zuse-research/ztoken/#agent-checklist) to compare an upstream upgrade separately from a Zuse change. For ID-only indexing, compare [ztoken](../zuse-research/ztoken/) on the same documents. Leave legacy punctuation off for 1.0.0 behavior. Verify IDs and special tokens before migrating an index. Keep a tokenizer with native offsets for highlighting.
 
 ## Fragmented network reads
 
 **Try [BytesMut::with_capacity](https://docs.rs/bytes/latest/bytes/struct.BytesMut.html#method.with_capacity) on the first nonempty read.** With bytes 1.12.2, constructing a 4 KiB buffer at that point and using `split_to` and `freeze` produced 2.91–3.15× the throughput of starting with an empty buffer. Four local framed-file workloads used 1–57 byte fragments and a 32-message queue. An existing eager 8 KiB buffer was slightly faster, so keep it for busy connections. Try copying when a small retained message keeps a large allocation alive.
 
-**Zuse status** — The [tested blocking example](../zuse-toolkit/zio/fragmented.rs) uses bytes 1.12.2 directly. It rejects lengths over 1 MiB, keeps at most 32 recent messages and treats WouldBlock as terminal. The preallocation timings above refer to the earlier workload. The example requires a separate bytes dependency.
+**Zuse status** — The [tested blocking example](../zuse-research/zio/fragmented.rs) uses bytes 1.12.2 directly. It rejects lengths over 1 MiB, keeps at most 32 recent messages and treats WouldBlock as terminal. The preallocation timings above refer to the earlier workload. The example requires a separate bytes dependency.
 
 ## Huffman decoding
 

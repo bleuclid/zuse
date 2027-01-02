@@ -10,20 +10,20 @@ For a bug, include the smallest example you can share, the expected and actual r
 |---|---|
 | [engine](engine/) | Optimization cycles, candidate selection and validation |
 | [mcp](mcp/) | MCP server, crate search and opt-in feedback |
-| [zuse-toolkit](zuse-toolkit/) | Rust library, Cargo command, profiles, examples and tests |
+| [zuse-research](zuse-research/) | Rust library, Cargo command, profiles, examples and tests |
 | [docs](docs/INDEX.md) | Guides, [benchmark evidence](docs/benchmarks/) and [README artwork](docs/art/) |
 | [tools](tools/) | Repository checks, packaging and chart generation |
 
-Run Cargo from the repository root. Register new integration tests and examples in [Cargo.toml](Cargo.toml) so Cargo finds them in the toolkit. When optimizing Zuse itself, include `zuse-toolkit/tests` in the engine’s `frozen` paths.
+Run Cargo from the repository root. Register new integration tests and examples in [Cargo.toml](Cargo.toml) so Cargo finds them in the research. When optimizing Zuse itself, include `zuse-research/tests` in the engine’s `frozen` paths.
 
 ## Where to make a change
 
 | Area | Start here | Check |
 |---|---|---|
 | Agent workflow | [Agent instructions](OPTIMIZE.md) and [engine](docs/ENGINE.md) | `cargo test --locked --release --manifest-path engine/Cargo.toml` |
-| Rust toolkit | [Library and features](docs/USAGE.md) | `cargo test --locked --release --all-features` |
+| Zuse Research | [Library and features](docs/USAGE.md) | `cargo test --locked --release --all-features` |
 | MCP connector | [Server and local tests](mcp/#verify-the-worker) | `cargo test --locked --manifest-path mcp/Cargo.toml` |
-| Documentation or benchmarks | [Workload comparisons](zuse-toolkit/README.md) and [benchmark methods](docs/BASELINES.md) | `cargo run --locked --manifest-path tools/Cargo.toml -- audit` |
+| Documentation or benchmarks | [Workload comparisons](zuse-research/README.md) and [benchmark methods](docs/BASELINES.md) | `cargo run --locked --manifest-path tools/Cargo.toml -- audit` |
 
 ## Before opening a pull request
 

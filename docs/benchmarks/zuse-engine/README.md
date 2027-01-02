@@ -19,10 +19,10 @@ The comparison measures how fast the programs ran after optimization. It does no
 | Ten rounds per variant | All 63 | 46 computational programs | 17 consumer backends |
 |---|---:|---:|---:|
 | Zuse Engine with MCP | 1.302× | 1.364× | 1.147× |
-| Zuse Engine with the Zuse toolkit | 1.268× | 1.297× | 1.193× |
-| Zuse Engine with the toolkit and optional external crates | **1.307×** | 1.345× | 1.208× |
+| Zuse Engine with Zuse Research | 1.268× | 1.297× | 1.193× |
+| Zuse Engine with Zuse Research and optional external crates | **1.307×** | 1.345× | 1.208× |
 
-Each column compares with repeated plain prompting. Directly comparing the last variant with the MCP-only variant gave **1.002×** with a task bootstrap interval of **0.974–1.034×**. This study cannot establish an overall benefit from adding the toolkit and crate access to the MCP configuration. A retained dependency may be one part of a larger change.
+Each column compares with repeated plain prompting. Directly comparing the last variant with the MCP-only variant gave **1.002×** with a task bootstrap interval of **0.974–1.034×**. This study cannot establish an overall benefit from adding Zuse Research and crate access to the MCP configuration. A retained dependency may be one part of a larger change.
 
 [View results by task](applications.csv)
 

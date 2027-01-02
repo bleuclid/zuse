@@ -10,7 +10,7 @@ use std::{
 pub mod bundle;
 #[path = "check.rs"]
 pub mod check;
-#[path = "../zuse-toolkit/zbuild/verify_tuner.rs"]
+#[path = "../zuse-research/zbuild/verify_tuner.rs"]
 pub mod tuner;
 #[path = "check_typed_json.rs"]
 pub mod typed;
@@ -71,11 +71,11 @@ pub fn verify() -> Result<()> {
         "--locked",
         "--all-features",
         "--config",
-        r#"patch.crates-io.zuse-byte-lines.path="zuse-toolkit/zio""#,
+        r#"patch.crates-io.zuse-byte-lines.path="zuse-research/zio""#,
         "--config",
-        r#"patch.crates-io.str-aggregate.path="zuse-toolkit/zmap""#,
+        r#"patch.crates-io.str-aggregate.path="zuse-research/zmap""#,
         "--config",
-        r#"patch.crates-io.zuse-json-parser.path="zuse-toolkit/zjson/parser""#,
+        r#"patch.crates-io.zuse-json-parser.path="zuse-research/zjson/parser""#,
     ]))?;
     bundle::package()
 }

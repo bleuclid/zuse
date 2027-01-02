@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-#[path = "../../../../../zuse-toolkit/src/search_candidate.rs"]
+#[path = "../../../../../zuse-research/src/search_candidate.rs"]
 mod candidate;
 use aho_corasick::{packed::Searcher, AhoCorasick};
 use candidate::{AdaptiveSet, PairSet};

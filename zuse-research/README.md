@@ -1,4 +1,4 @@
-# Zuse Toolkit
+# Zuse Research
 
 [Try the library](../docs/USAGE.md#try-the-library) · [Check the benchmark method](../docs/BASELINES.md) · [Find a workload](../docs/ROUTER.md)
 

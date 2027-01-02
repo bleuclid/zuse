@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-#[path = "../../../../../zuse-toolkit/src/bytesort_candidate.rs"]
+#[path = "../../../../../zuse-research/src/bytesort_candidate.rs"]
 mod candidate;
 use std::{hint::black_box, time::Instant};
 use voracious_radix_sort::RadixSort;
