@@ -36,8 +36,8 @@ On held-out inputs, **Zuse won 58 of 63 tasks**. Programs ran **30.7% faster** t
 ### How Zuse works
 
 <picture>
-  <source media="(prefers-reduced-motion: no-preference)" srcset="docs/art/workflow-tree-motion.svg?v=readable">
-  <img src="docs/art/workflow-tree.svg?v=readable" width="100%" height="365" alt="Zuse Engine profiles the application, consults MCP and the toolkit, benchmarks candidates against the fastest verified build, then profiles again.">
+  <source media="(prefers-reduced-motion: no-preference)" srcset="docs/art/workflow-tree-motion.svg?v=research">
+  <img src="docs/art/workflow-tree.svg?v=research" width="100%" height="365" alt="Zuse Engine profiles the application, consults Zuse MCP and Zuse Research, benchmarks candidates against the fastest verified build, then profiles again.">
 </picture>
 
 [Zuse Engine](engine/) is the experiment harness behind your coding agent. **Your agent proposes and writes changes. Zuse tests them and tracks the fastest verified build.** By default, the agent runs up to ten cycles. What it measures in one cycle determines what it tries next.
@@ -53,7 +53,9 @@ For example, a search page might spend most of its time sorting thousands of res
 
 **How the agent searches 400,000+ Rust crates**
 
-[Zuse MCP](mcp/) gives the agent access to a snapshot of **420,684 crate names** and **57.5 million functions, methods, types and macros**. A separate catalog covers **151 operations** with candidate libraries, benchmark results and trade-offs. The agent uses the catalog to narrow the search, then looks up crate names and relevant functions without downloading the full index. Your application's own benchmarks decide which changes stay.
+[Zuse MCP](mcp/) gives the agent access to a snapshot of **420,684 crate names** and **57.5 million functions, methods, types and macros**. The agent can look up crate names and relevant functions without downloading the full index.
+
+**Zuse Research** combines our custom algorithms with benchmark results we’ve kept from earlier experiments. The agent uses those results to shortlist approaches that worked on similar inputs, then tests them on your application. Your benchmarks decide which changes stay.
 
 Searches use public terms, crate names and symbols. Sharing code changes and benchmark results requires [your approval](docs/FEEDBACK.md).
 

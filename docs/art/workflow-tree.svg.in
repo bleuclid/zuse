@@ -1,4 +1,4 @@
-<desc>Profile the application. Research alternatives through MCP and the toolkit. Test proposals against the fastest verified build and profile again.</desc>
+<desc>Profile the application. Research alternatives through Zuse MCP and Zuse Research. Test proposals against the fastest verified build and profile again.</desc>
 <style>
   .flow-narrow{display:none}
   .flow-main{transform:translate(158px,34px)}
@@ -9,11 +9,11 @@
   @media(max-width:619px){
     .flow-wide{display:none}
     .flow-narrow{display:inline}
-    .flow-main{transform:translate(calc(50% + 8px),28px)}
-    .propose{transform:translateY(64px)}
-    .test{transform:translateY(182px)}
-    .keep{transform:translateY(246px)}
-    .verify{transform:translateY(310px)}
+    .flow-main{transform:translate(calc(50% + 8px),24px)}
+    .propose{transform:translateY(58px)}
+    .test{transform:translateY(208px)}
+    .keep{transform:translateY(266px)}
+    .verify{transform:translateY(320px)}
   }
 </style>
 <defs>
@@ -41,18 +41,21 @@
     <path d="M-124 228H-144V0H-124m-5-5 5 5-5 5 M192 0H163V152H192 M163 76H124m5-5-5 5 5 5" stroke="#555555" stroke-width="1.5" fill="none"/>
     <g transform="translate(316 0)">
       <use href="#brackets"/>
-      <text y="6" font-size="16">MCP server</text>
-      <text y="48" font-size="16" fill="#555555">Crates and benchmarks</text>
+      <text y="6" font-size="16">Zuse MCP</text>
+      <text y="48" font-size="16" fill="#555555">420K+ Rust crates</text>
       <use href="#brackets" y="152"/>
-      <text y="158" font-size="16">Zuse Toolkit</text>
-      <text y="200" font-size="16" fill="#555555">Local algorithms</text>
+      <text y="158" font-size="16">Zuse Research</text>
+      <text y="200" font-size="16" fill="#555555">Custom algorithms and</text>
+      <text y="224" font-size="16" fill="#555555">retained benchmarks</text>
     </g>
   </g>
   <g class="flow-narrow">
-    <use href="#down" y="32"/><use href="#down" y="150"/><use href="#down" y="214"/><use href="#down" y="278"/>
-    <path d="M-122 246H-136V0H-122m-5-5 5 5-5 5" stroke="#555555" stroke-width="1.5" fill="none"/>
-    <text y="104" font-size="16" fill="#555555">MCP crate search</text>
-    <text y="127" font-size="16" fill="#555555">Zuse Toolkit algorithms</text>
+    <use href="#down" y="29"/><use href="#down" y="178"/><use href="#down" y="237"/><use href="#down" y="295"/>
+    <path d="M-122 266H-136V0H-122m-5-5 5 5-5 5" stroke="#555555" stroke-width="1.5" fill="none"/>
+    <text y="98" font-size="16">Zuse MCP · 420K+ crates</text>
+    <text y="121" font-size="16">Zuse Research</text>
+    <text y="141" font-size="16" fill="#555555">Custom algorithms and</text>
+    <text y="161" font-size="16" fill="#555555">retained benchmarks</text>
   </g>
 </g>
 <g class="flow-ink">@STRIP@</g>
