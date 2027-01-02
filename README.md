@@ -44,8 +44,8 @@ We measured wall-clock execution time, including process startup, across 61 synt
 [Zuse Engine](engine/) is the experiment harness behind your coding agent. **Your agent proposes and writes changes. Zuse tests them and tracks the fastest verified build.** By default, the agent runs up to ten cycles. What it measures in one cycle determines what it tries next.
 
 <picture>
-  <source media="(prefers-reduced-motion: no-preference)" srcset="docs/art/workflow-tree-motion.svg?v=rect">
-  <img src="docs/art/workflow-tree.svg?v=rect" width="100%" height="365" alt="Zuse Engine profiles the application, consults Zuse MCP and Zuse Research, benchmarks candidates against the fastest verified build, then profiles again.">
+  <source media="(prefers-reduced-motion: no-preference)" srcset="docs/art/workflow-tree-motion.svg?v=methods">
+  <img src="docs/art/workflow-tree.svg?v=methods" width="100%" height="365" alt="Zuse Engine profiles the application, consults Zuse MCP and Zuse Research, benchmarks candidates against the fastest verified build, then profiles again.">
 </picture>
 
 **Inside each cycle**
@@ -61,7 +61,7 @@ For example, a search page might spend most of its time sorting thousands of res
 
 [Zuse MCP](mcp/) gives the agent access to a snapshot of **420,684 crate names** and **57.5 million functions, methods, types and macros**. The agent can look up crate names and relevant functions without downloading the full index.
 
-**Zuse Research** combines our custom algorithms with benchmark results we’ve kept from earlier experiments. The agent uses those results to shortlist approaches that worked on similar inputs, then tests them on your application. Your benchmarks decide which changes stay.
+**Zuse Research** gives your agent access to algorithms we developed and optimizations we discovered through benchmarking. The agent uses our results to identify promising changes for similar workloads, then tests them on your application.
 
 Searches use public terms, crate names and symbols. Sharing code changes and benchmark results requires [your approval](docs/FEEDBACK.md).
 
@@ -73,7 +73,7 @@ Before tuning starts, the agent sets aside an input. Once the cycles end, Zuse c
 
 ### Zuse Research
 
-The [full research library](zuse-research/) includes setup instructions and trade-offs. Each result below measures one operation. **Zuse patch** means the result requires changes to an upstream crate.
+We developed and benchmarked the implementations below. For example, our `zsort` algorithm selects a page of results while preserving the order of ties, and our `zpeg` patches speed up `pest` by delaying work on error messages until needed. The **Origin** column distinguishes our own implementations from patches and integrations. Each speedup applies to the operation shown. [Setup and trade-offs](zuse-research/).
 
 <picture>
   <source media="(prefers-reduced-motion: no-preference)" srcset="docs/art/algorithms-motion.svg?v=rect">

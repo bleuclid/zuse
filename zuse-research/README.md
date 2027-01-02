@@ -2,6 +2,8 @@
 
 [Try the library](../docs/USAGE.md#try-the-library) · [Check the benchmark method](../docs/BASELINES.md) · [Find a workload](../docs/ROUTER.md)
 
+Zuse Research collects the algorithms we developed, the optimizations we found in existing Rust crates and the benchmarks we used to evaluate them. We also list third-party alternatives for comparison.
+
 Open a module for setup instructions. See [zmap](zmap/) for the optional string aggregation backend. **Zuse patch** means the benchmark used modified upstream code. The ztext, zglob and ztoken results require separate patches even if you enable the Cargo features with those names. The typed JSON patches ship with `zjson-parse`.
 
 **Origin** distinguishes Zuse code and patches from standard tools and third-party crates. Some measurements used previously compiled binaries. Speedups apply to individual workloads and cannot be multiplied together.
