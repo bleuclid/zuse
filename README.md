@@ -11,9 +11,7 @@
 
 **1. Connect Zuse MCP once**
 
-Zuse MCP helps your agent efficiently search 420,000+ Rust crates without downloading the full index. Searches use public terms, crate names and symbols.
-
-[Add a remote MCP server](mcp/#connect-an-mcp-client) in your coding agent. Choose **No sign-in** and keep write confirmations enabled.
+[Connect Zuse MCP](mcp/#connect-an-mcp-client) to let your agent search 420,000+ Rust crates. Choose **No sign-in** and keep write confirmations enabled.
 
 ```
 https://zuse-mcp.pages.dev/zuse/mcp
