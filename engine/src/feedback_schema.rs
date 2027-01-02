@@ -4,7 +4,8 @@ use regex::Regex;
 use serde_json::{json, Value as V};
 use std::{collections::BTreeSet, sync::LazyLock};
 
-pub(super) const LIMIT: usize = 262144;
+pub(super) const LIMIT: usize = 262_144;
+pub(super) const CONNECTOR_LIMIT: usize = 12_288;
 pub(super) static ID: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^c[1-9][0-9]{0,3}-e[1-9][0-9]{0,3}$").unwrap());
 static SENSITIVE: LazyLock<Regex> = LazyLock::new(|| {

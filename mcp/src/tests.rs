@@ -209,6 +209,7 @@ fn catalog_and_index() {
         assert_eq!(text(&none), "No indexed match.");
         for (name, args) in [
             ("search_functions", json!({"code":"x"})),
+            ("list_operations", json!({"query":"hash\nmap"})),
             ("crate_symbols", json!({"crate":"../../private"})),
         ] {
             assert_eq!(store.call(path, name, args)["error"]["code"], -32602);

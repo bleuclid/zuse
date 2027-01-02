@@ -73,7 +73,9 @@ fn main() {
     } else {
         "decimal-reverse.csv"
     };
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../fixtures").join(file);
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../fixtures")
+        .join(file);
     let mut rounds = Vec::new();
     let mut times = Vec::new();
     for line in std::fs::read_to_string(path).unwrap().lines() {

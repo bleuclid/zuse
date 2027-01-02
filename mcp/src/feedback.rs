@@ -9,7 +9,7 @@ mod schema;
 mod strict;
 
 pub const MAX_BYTES: usize = schema::LIMIT;
-const CONNECTOR_LIMIT: usize = 12_288;
+use schema::CONNECTOR_LIMIT;
 
 fn matches_digest(bytes: &[u8], digest: &str) -> bool {
     digest.len() == 64 && format!("{:x}", Sha256::digest(bytes)) == digest

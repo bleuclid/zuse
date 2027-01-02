@@ -274,7 +274,10 @@ fn submit(
     match mode {
         "connector" | "record" => {
             let compact = preview.to_string();
-            require(compact.len() <= 12288, "too large for connector")?;
+            require(
+                compact.len() <= schema::CONNECTOR_LIMIT,
+                "too large for connector",
+            )?;
             if mode == "connector" {
                 return Ok(json!({"consent":"reviewed-v1","sha256":approved,"preview":compact}));
             }

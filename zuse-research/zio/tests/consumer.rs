@@ -28,10 +28,10 @@ struct Short<'a> {
 impl Read for Short<'_> {
     fn read(&mut self, b: &mut [u8]) -> io::Result<usize> {
         self.step += 1;
-        if self.step % 5 == 0 {
+        if self.step.is_multiple_of(5) {
             return Err(ErrorKind::Interrupted.into());
         }
-        if self.step % 3 == 0 {
+        if self.step.is_multiple_of(3) {
             return Err(ErrorKind::WouldBlock.into());
         }
         let n = b.len().min(self.step % 4 + 1);

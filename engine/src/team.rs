@@ -321,7 +321,8 @@ pub(super) fn assign(root: &Path, cfg: &V, s: &mut V, plan: V) -> Result<V> {
         }
         t["worktree"] = json!(path);
         t["workspace"] = json!(path);
-        t["research_candidates"] = router::research_candidates::candidates(&path, &t["hotspot"], None)?;
+        t["research_candidates"] =
+            router::research_candidates::candidates(&path, &t["hotspot"], None)?;
         t["research_policy"] = json!(router::research_candidates::INSTRUCTION);
         t["planned_method"] = t["method"].clone();
         instructions(t, cfg, i);

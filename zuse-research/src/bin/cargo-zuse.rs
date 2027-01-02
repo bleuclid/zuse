@@ -513,7 +513,8 @@ mod tests {
     #[test]
     fn bounded_child() -> Result<()> {
         let fixture = env::current_exe()?.with_extension("fixture");
-        let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("zuse-research/src/bin/cargo-zuse/fixture.rs");
+        let source = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("zuse-research/src/bin/cargo-zuse/fixture.rs");
         assert!(
             Command::new(env::var_os("RUSTC").unwrap_or_else(|| "rustc".into()))
                 .arg("--edition=2021")

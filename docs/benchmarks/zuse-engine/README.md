@@ -1,8 +1,10 @@
 # Zuse Engine vs plain prompting
 
-On Apple Silicon, Zuse Engine with MCP, Zuse APIs and optional external crates won **58 of 63** comparisons. The geometric mean was **1.307×** and the median was **1.161×**. That corresponds to about **23.5% less elapsed time** on a geometric-mean basis.
+The README reports results for the 61 synthetic Rust applications with valid builds in every round. On Apple Silicon, Zuse won **56 of 61** final comparisons with a geometric mean speedup of **1.298×** (29.8%) over plain prompting. We calculated this ratio from the final paired timings in [timings_ns.csv](timings_ns.csv) for the application IDs in [rounds_ns.csv](rounds_ns.csv). The full results below include two additional valid finalists.
 
-**README comparison.** The graph and homepage use the same 61 applications with complete round histories. On those applications, Zuse won 56 of 61 final comparisons with a geometric mean speedup of 1.298× (29.8%) over plain prompting. We calculated this ratio from the final paired timings in [timings_ns.csv](timings_ns.csv) for the application IDs in [rounds_ns.csv](rounds_ns.csv). The full results below include two additional valid finalists.
+## Full sample of 63 applications
+
+On Apple Silicon, Zuse Engine with MCP, Zuse APIs and optional external crates won **58 of 63** comparisons. The geometric mean was **1.307×** and the median was **1.161×**. That corresponds to about **23.5% less elapsed time** on a geometric-mean basis.
 
 ## What the mean tells you
 
@@ -10,7 +12,7 @@ The comparison measures how fast the programs ran after optimization. It does no
 
 | Across 63 tasks | Speedup | Interpretation |
 |---|---:|---|
-| Geometric mean | **1.307×** | Headline comparison. Doubling speed on one task and halving it on another cancel out. |
+| Geometric mean | **1.307×** | Full-sample comparison. Doubling speed on one task and halving it on another cancel out. |
 | Median | **1.161×** | The middle task after sorting the 63 speedups. |
 | Arithmetic mean | **1.423×** | The sum of all speedups divided by 63. Large wins, including one at 5.579×, pull this figure upward. |
 
@@ -32,7 +34,7 @@ We built 50 synthetic computational programs and 20 synthetic consumer app backe
 
 Plain received the current application code and “optimize this rust code” each round. Zuse Engine used profiles, search history, MCP hints and a judge to preserve the strongest verified candidate. All methods could use threads from round one. Equal proposal counts do not imply equal tokens, compute or wall time. We reused the saved plain and MCP-only finalists and ran 1,400 additional proposals. One external crate fetch failed during selection and passed a separate check later. We preserved the original decision.
 
-Finalists ran together in randomized order followed by its reverse, ten observations on each of three held-out inputs. Outputs had to match the original. For each task we took the median of 30 paired elapsed-time ratios, then weighted tasks equally in a geometric mean. Wins count ratios above one, including small differences. The 95% bootstrap interval across tasks for the headline was 1.203–1.434×. One search per method leaves model and run variation unmeasured.
+Finalists ran together in randomized order followed by its reverse, ten observations on each of three held-out inputs. Outputs had to match the original. For each task we took the median of 30 paired elapsed-time ratios, then weighted tasks equally in a geometric mean. Wins count ratios above one, including small differences. The 95% bootstrap interval across all 63 tasks was 1.203–1.434×. One search per method leaves model and run variation unmeasured.
 
 The research harness used the full local MCP index. The public workflow uses hosted operation hints and crate lookups with a smaller offline fallback. These timings describe the tested harness. The public agent workflow and other projects can produce different results.
 

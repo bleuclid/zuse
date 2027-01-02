@@ -1,6 +1,6 @@
 # Repository map
 
-All 374 tracked files are grouped by purpose. A folder includes its local tests, data and notices. Zuse Research entries include optional features, standalone crates and upstream patches. See the [project guide](INDEX.md) for how each is used.
+All 375 tracked files are grouped by purpose. A folder includes its local tests, data and notices. Zuse Research entries include optional features, standalone crates and upstream patches. See the [project guide](INDEX.md) for how each is used.
 
 Run `cargo run --manifest-path tools/Cargo.toml -- inventory --json` for individual file paths. When adding a new area, update [the rules](../tools/inventory.json), stage the new files and run `cargo run --manifest-path tools/Cargo.toml -- inventory --write`.
 
@@ -12,7 +12,7 @@ Run `cargo run --manifest-path tools/Cargo.toml -- inventory --json` for individ
 | Rust supervisor, research, routing and tests | 49 | [`engine/src/`](../engine/src/) · [`engine/examples/`](../engine/examples/) · [`engine/Cargo.*`](../engine/) · [`engine/README.md`](../engine/README.md) |
 | Agent workflow | 2 | [`OPTIMIZE.md`](../OPTIMIZE.md) · [`docs/ENGINE.md`](../docs/ENGINE.md) |
 | Workload matching | 2 | [`engine/optimizations.json`](../engine/optimizations.json) · [`docs/ROUTER.md`](../docs/ROUTER.md) |
-| MCP service and client | 17 | [`mcp/`](../mcp/) |
+| MCP service and client | 18 | [`mcp/`](../mcp/) |
 
 ## Zuse Research
 

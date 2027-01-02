@@ -93,14 +93,22 @@ fn validate_links(tracked: &BTreeSet<&str>) -> Result<()> {
         {
             return Err(format!("unbalanced markup in {name}").into());
         }
-        for rest in text.split("](").skip(1) {
-            let Some((rel, _)) = rest.split_once(')') else {
-                continue;
-            };
+        let links = text
+            .split("](")
+            .skip(1)
+            .filter_map(|s| s.split_once(')').map(|v| v.0));
+        // The README uses HTML picture elements for motion and static fallbacks.
+        let images = ["src=\"", "srcset=\""].into_iter().flat_map(|prefix| {
+            text.split(prefix)
+                .skip(1)
+                .filter_map(|s| s.split_once('"').map(|v| v.0))
+        });
+        for rel in links.chain(images) {
             if rel.starts_with("https://") || rel.starts_with("http://") {
                 continue;
             }
             let (path, anchor) = rel.split_once('#').unwrap_or((rel, ""));
+            let path = path.split_once('?').map_or(path, |v| v.0);
             let to = if path.is_empty() {
                 file.to_owned()
             } else {
@@ -306,6 +314,8 @@ fn check_setup() -> Result<()> {
 fn check_reports(count: usize) -> Result<()> {
     let preview = super::preview::html()?;
     assert_eq!(preview.matches("<details>").count(), count);
+    assert!(preview.contains("29.8% faster") && preview.contains("56 of 61"));
+    assert!(preview.contains("id=\"instruction\">Optimize this Rust project using "));
     let export = output(
         "cargo",
         &[

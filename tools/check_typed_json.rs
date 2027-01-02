@@ -107,7 +107,10 @@ pub fn verify(archive: Option<PathBuf>) -> Result<()> {
         .arg("-C")
         .arg(&work))?;
     let src = work.join("serde_json-1.0.157");
-    for patch in ["zuse-research/zjson/strings.patch", "zuse-research/zjson/inline.patch"] {
+    for patch in [
+        "zuse-research/zjson/strings.patch",
+        "zuse-research/zjson/inline.patch",
+    ] {
         run(Command::new("git")
             .arg("apply")
             .arg(Path::new(patch).canonicalize()?)
@@ -118,7 +121,10 @@ pub fn verify(archive: Option<PathBuf>) -> Result<()> {
         "0d5cda5bd58ae97ffad9ec87a6fa1647ee8f43c2a439216d23a4e9d010ad7556",
     )?;
     for file in ["src", "build.rs", "LICENSE-MIT", "LICENSE-APACHE"] {
-        compare(&src.join(file), &Path::new("zuse-research/zjson/parser").join(file))?;
+        compare(
+            &src.join(file),
+            &Path::new("zuse-research/zjson/parser").join(file),
+        )?;
     }
     let cargo = |dir: &Path| {
         let mut cmd = Command::new("cargo");

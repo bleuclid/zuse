@@ -77,11 +77,28 @@ pub fn html() -> Result<String> {
         .and_then(|p| p["version"].as_str())
         .ok_or("missing package")?;
     let readme = fs::read_to_string("README.md")?;
+    let benchmark = readme
+        .lines()
+        .find_map(|line| {
+            line.split_once(" [See the method and timings](docs/benchmarks/zuse-engine/)")
+        })
+        .ok_or("missing README benchmark summary")?
+        .0;
+    let mut parts = benchmark.split("**");
+    let mut summary = escape(parts.next().unwrap_or_default());
+    while let Some(bold) = parts.next() {
+        let tail = parts
+            .next()
+            .ok_or("unbalanced emphasis in benchmark summary")?;
+        write!(summary, "<strong>{}</strong>{}", escape(bold), escape(tail))?;
+    }
     let mut blocks = readme
         .split("```text\n")
         .skip(1)
         .filter_map(|s| s.split_once("\n```").map(|x| x.0));
-    let prompt = blocks.next().ok_or("missing instruction")?;
+    let prompt = blocks
+        .find(|block| block.contains("/OPTIMIZE.md"))
+        .ok_or("missing instruction")?;
     let research = fs::read_to_string("zuse-research/README.md")?;
     let footer = research
         .split_once("```text\n")
@@ -137,6 +154,7 @@ pub fn html() -> Result<String> {
         .replace("REPO", REPO)
         .replace("MODULE_COUNT", &modules.len().to_string())
         .replace("{{TITLE}}", &fs::read_to_string("docs/art/zuse.svg")?)
+        .replace("{{BENCHMARK}}", &summary)
         .replace("{{INSTRUCTION}}", &escape(prompt))
         .replace("{{MODULES}}", &sections)
         .replace("{{FOOTER}}", &escape(footer)))
@@ -150,7 +168,7 @@ main{max-width:1190px;margin:auto;padding:0 4vw 70px}header,.links,nav,.row{disp
 summary{grid-template-columns:22% 47% 1fr 20px;gap:8px}summary strong{overflow-wrap:anywhere}.measure{padding:10px 0}.measure b{display:block;font-size:21px;letter-spacing:-.03em}.measure span{font-size:14px;display:block}.measure small{display:block;letter-spacing:0;text-transform:none;margin:4px 0;font-size:12px}.content{padding-left:23%}
 @media(max-width:730px){summary{grid-template-columns:1fr 20px;padding:14px 6px;gap:0}summary strong{font-size:17px}summary:after{grid-row:1;grid-column:2}.measure{grid-row:2;grid-column:1/3;padding-bottom:0}.content{padding-left:6px}}
 summary .measure .guidance{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.04em;text-transform:uppercase;margin-right:4px;color:#eee}
-</style><main><header><div>▨　 ZUSE <span>　/　PACKAGE_VERSION</span></div><div class="links"><a href="#modules">MODULE_COUNT modules</a><a class="button" href="REPO">GitHub ↗</a></div></header>{{TITLE}}<h1>Rust optimizations by workload</h1><p>We measured wall-clock execution time, including process startup, across 61 synthetic Rust applications on Apple Silicon. After ten optimization rounds, the geometric mean speedup over the original builds was <strong>3.70× with Zuse</strong> and 2.83× with repeated plain prompting. In a separate head-to-head test on held-out inputs, <strong>Zuse was 29.8% faster</strong> than plain prompting and won 56 of 61 benchmarks.</p><p><a href="https://github.com/bleuclid/zuse/tree/main/mcp#connect-an-mcp-client">Connect Zuse once</a> for crate search. After the run, you can <a href="REPO/blob/main/docs/FEEDBACK.md">contribute to Zuse Research</a> by sharing code changes and benchmark results from each cycle.</p><p><a href="https://github.com/bleuclid/zuse/blob/main/docs/USAGE.md">Quick start</a> · <a href="https://github.com/bleuclid/zuse/blob/main/docs/ROUTER.md">Crate Map</a> · <a href="https://github.com/bleuclid/zuse/tree/main/docs/benchmarks/zuse-engine">Benchmarks</a></p>
+</style><main><header><div>▨　 ZUSE <span>　/　PACKAGE_VERSION</span></div><div class="links"><a href="#modules">MODULE_COUNT modules</a><a class="button" href="REPO">GitHub ↗</a></div></header>{{TITLE}}<h1>Rust optimizations by workload</h1><p>{{BENCHMARK}}</p><p><a href="https://github.com/bleuclid/zuse/tree/main/mcp#connect-an-mcp-client">Connect Zuse once</a> for crate search. After the run, you can <a href="REPO/blob/main/docs/FEEDBACK.md">contribute to Zuse Research</a> by sharing code changes and benchmark results from each cycle.</p><p><a href="https://github.com/bleuclid/zuse/blob/main/docs/USAGE.md">Quick start</a> · <a href="https://github.com/bleuclid/zuse/blob/main/docs/ROUTER.md">Crate Map</a> · <a href="https://github.com/bleuclid/zuse/tree/main/docs/benchmarks/zuse-engine">Benchmarks</a></p>
 <div class="row"><span>1. <a href="REPO/tree/main/mcp#connect-an-mcp-client">Connect Zuse MCP</a>　2. Paste the prompt</span><button id="copy">Copy ↗</button></div><div class="prompt" id="instruction">{{INSTRUCTION}}</div>
 {{MODULES}}<footer>{{FOOTER}}</footer></main><script>
 const btn=document.querySelector('#copy'),promptText=document.querySelector('#instruction');

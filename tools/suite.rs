@@ -112,10 +112,17 @@ pub fn run(name: &str, paths: Vec<String>) -> Result<()> {
     let dir = Path::new("docs/benchmarks").join(name);
     let mut paths: Vec<PathBuf> = paths.into_iter().map(PathBuf::from).collect();
     match name {
-        "phase-three" if paths.len()<=1 => return phase_three::run(paths.first().unwrap_or(&dir)),
+        "phase-three" if paths.len() <= 1 => {
+            return phase_three::run(paths.first().unwrap_or(&dir))
+        }
         "phase-two" | "phase-three/utf8" => {}
-        "routing" if paths.is_empty()=>{}
-        _=>return Err("expected phase-two [CSVs], phase-three [DIR], phase-three/utf8 [CSVs] or routing".into()),
+        "routing" if paths.is_empty() => {}
+        _ => {
+            return Err(
+                "expected phase-two [CSVs], phase-three [DIR], phase-three/utf8 [CSVs] or routing"
+                    .into(),
+            )
+        }
     }
     if paths.is_empty() {
         paths = files(&dir, matches!(name, "phase-three/utf8" | "routing"))?;

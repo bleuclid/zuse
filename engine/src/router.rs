@@ -9,11 +9,11 @@ mod project_hints;
 mod recipes;
 #[path = "report.rs"]
 mod report;
+#[path = "research_candidates.rs"]
+pub mod research_candidates;
 #[cfg(test)]
 #[path = "test_router.rs"]
 mod tests;
-#[path = "research_candidates.rs"]
-pub mod research_candidates;
 const HEADER: &str = r###"<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Zuse · Crate Map</title>

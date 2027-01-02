@@ -7,15 +7,15 @@ use std::{
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 type Row = BTreeMap<String, String>;
 mod art;
-mod verify_release;
-mod suite;
 mod audit;
 mod inventory;
 mod preview;
 #[path = "../docs/benchmarks/zuse-engine/rounds.rs"]
 mod rounds;
+mod suite;
 #[path = "../docs/benchmarks/zuse-engine/verify.rs"]
 mod verify;
+mod verify_release;
 fn load(name: &str) -> Result<Vec<Row>> {
     Ok(
         csv::Reader::from_path(format!("docs/benchmarks/zuse-engine/{name}.csv"))?

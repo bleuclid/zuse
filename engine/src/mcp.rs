@@ -1,6 +1,8 @@
 //! Local, read-only transport for the four bundled operation tools.
 //! No HTTP, registry, or feedback capability is advertised on this transport.
 use super::*;
+#[path = "../../mcp/src/catalog.rs"]
+mod catalog;
 use std::io::{self, BufRead, Read, Write};
 
 const TOOLS: [(&str, &str, &str); 4] = [
@@ -33,52 +35,6 @@ fn tools() -> Vec<V> {
  "required":if *name=="list_operations"{vec![]}else{vec![key]},"additionalProperties":false}
  })).collect()
 }
-fn search(rows: &V, tool: &str, key: &str) -> String {
-    let q = key
-        .trim()
-        .to_lowercase()
-        .split([' ', '_', '-'])
-        .filter(|x| !x.is_empty())
-        .collect::<Vec<_>>()
-        .join(" ");
-    let op = q.replace(' ', "-");
-    let mut matches = vec![];
-    if let Some(row) = rows.get(&op) {
-        matches.push((op.as_str(), row))
-    } else {
-        for (name, row) in rows.as_object().unwrap() {
-            if name.replace('-', " ").contains(&q)
-                || std::iter::once(&row["title"])
-                    .chain(row["aliases"].as_array().into_iter().flatten())
-                    .any(|v| v.as_str().is_some_and(|s| s.to_lowercase().contains(&q)))
-            {
-                matches.push((name.as_str(), row))
-            }
-        }
-    }
-    match tool {
-        "list_operations" => matches
-            .iter()
-            .map(|(n, r)| format!("{n} — {}", r["title"].as_str().unwrap_or_default()))
-            .collect::<Vec<_>>()
-            .join("\n"),
-        "search_functions" => matches
-            .iter()
-            .take(3)
-            .filter_map(|(_, r)| r["functions"].as_str().filter(|s| !s.is_empty()))
-            .collect::<Vec<_>>()
-            .join("\n"),
-        _ if matches.len() == 1 => matches[0].1[if tool == "get_benchmarks" {
-            "benchmarks"
-        } else {
-            "alternatives"
-        }]
-        .as_str()
-        .unwrap_or_default()
-        .into(),
-        _ => String::new(),
-    }
-}
 fn dispatch(rows: &V, msg: &V) -> Option<V> {
     let id = &msg["id"];
     let err = |code: i32, message: &str| {
@@ -94,7 +50,7 @@ fn dispatch(rows: &V, msg: &V) -> Option<V> {
     let p = &msg["params"];
     let result = match msg["method"].as_str()? {
         "initialize" => {
-            let protocols = ["2025-11-25", "2025-06-18", "2025-03-26"];
+            let protocols = catalog::VERSIONS;
             let protocol = p["protocolVersion"]
                 .as_str()
                 .filter(|s| protocols.contains(s))
@@ -110,15 +66,12 @@ fn dispatch(rows: &V, msg: &V) -> Option<V> {
             let blank = json!({});
             let args = p.get("arguments").unwrap_or(&blank);
             let valid = args.as_object().is_some_and(|a| a.keys().all(|k| k == key));
-            let query = args[key].as_str().unwrap_or("");
-            if !valid
-                || query.encode_utf16().count() > 96
-                || (query.trim().is_empty()
-                    && (args.get(key).is_some() || tool != "list_operations"))
-            {
-                return err(-32602, "Provide one public operation name");
-            }
-            let text = search(rows, tool, query);
+            let query = match args.get(key) {
+                Some(V::String(term)) if valid && catalog::valid_term(term) => term.as_str(),
+                None if valid && tool == "list_operations" => "",
+                _ => return err(-32602, "Provide one public operation name"),
+            };
+            let text = catalog::search(rows, tool, query);
             let empty = text.is_empty();
             json!({"content":[{"type":"text","text":if empty{"No unique result. Use list_operations for supported IDs."}else{&text}}],"isError":empty})
         }
@@ -178,4 +131,35 @@ fn local_protocol() {
     assert_eq!(dispatch(&rows, &msg).unwrap()["error"]["code"], -32602);
     msg["params"]["name"] = json!("submit_feedback");
     assert_eq!(dispatch(&rows, &msg).unwrap()["error"]["code"], -32602);
+}
+
+#[test]
+fn local_and_hosted_catalog_contract() {
+    let hosted: Vec<V> = serde_json::from_str(include_str!("../../mcp/tools.json")).unwrap();
+    for tool in tools() {
+        let remote = hosted.iter().find(|t| t["name"] == tool["name"]).unwrap();
+        assert_eq!(tool["inputSchema"], remote["inputSchema"]);
+        assert_eq!(tool["annotations"], remote["annotations"]);
+    }
+    let rows = research::catalog::entries();
+    for (op, row) in rows.as_object().unwrap() {
+        assert!(catalog::valid_term(op));
+        for (tool, field) in [
+            ("get_benchmarks", "benchmarks"),
+            ("find_faster_alternatives", "alternatives"),
+            ("search_functions", "functions"),
+        ] {
+            assert_eq!(catalog::search(rows, tool, op), row[field], "{op}");
+        }
+    }
+    for query in [
+        json!("hash\nmap"),
+        json!("hash\tmap"),
+        json!("a".repeat(97)),
+        json!(null),
+        json!(42),
+    ] {
+        let msg = json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"list_operations","arguments":{"query":query}}});
+        assert_eq!(dispatch(rows, &msg).unwrap()["error"]["code"], -32602);
+    }
 }
