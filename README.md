@@ -5,6 +5,8 @@
 
 **Zuse helps coding agents make Rust programs faster.** Your agent profiles the code, then tries one change at a time. It keeps a change only if tests pass and the speedup holds on a second input.
 
+<br>
+
 ### Optimize your Rust project
 
 **1. Connect Zuse MCP once**
@@ -25,11 +27,15 @@ Optimize this Rust project using https://github.com/bleuclid/zuse/blob/main/OPTI
 
 Your agent reports before-and-after timings, trade-offs and what it tried.
 
+<br>
+
 ### Zuse vs. plain prompting
 
 [<img src="docs/art/rounds.svg?v=shimmer" width="100%" height="320" alt="Speedup over the original code by round. Zuse rises from 1× to 3.70× and plain prompting from 1× to 2.83×.">](docs/benchmarks/zuse-engine/)
 
 We measured wall-clock execution time, including process startup, across 61 synthetic Rust applications on Apple Silicon. After ten optimization rounds, the geometric mean speedup over the original builds was **3.70× with Zuse** and 2.83× with repeated plain prompting. In a separate head-to-head test on held-out inputs, **Zuse was 29.8% faster** than plain prompting and won 56 of 61 benchmarks. [See the method and timings](docs/benchmarks/zuse-engine/).
+
+<br>
 
 ### How Zuse works
 
@@ -60,6 +66,8 @@ Searches use public terms, crate names and symbols. Sharing code changes and ben
 **The final check**
 
 Before tuning starts, the agent sets aside an input. Once the cycles end, Zuse compares the fastest verified build with the original on that unseen input. Your report shows the measured speedup, what the agent kept or rejected, and the costs in memory, build time and binary size.
+
+<br>
 
 ### Zuse Toolkit
 
