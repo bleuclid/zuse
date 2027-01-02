@@ -27,8 +27,6 @@ Open your project in a coding agent with terminal access, Git and Rust 1.88 or n
 Optimize this Rust project using https://github.com/bleuclid/zuse/blob/main/OPTIMIZE.md
 ```
 
-Your agent reports before-and-after timings, trade-offs and what it tried.
-
 <br>
 
 ### Zuse vs. plain prompting
