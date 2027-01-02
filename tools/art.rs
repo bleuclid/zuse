@@ -173,7 +173,7 @@ fn curves() -> Result<()> {
         r#"width="100%""#,
         320,
         "Speedup over the original code, geometric mean across 61 tasks",
-        false,
+        true,
     );
     s += r#"<style>
     .narrow{display:none}
@@ -258,9 +258,9 @@ fn curves() -> Result<()> {
         write!(s, r#"<g class="{class}">"#)?;
         s += &label(0, 0, name, 16, color, 0.).replace("<text ", "<text class=\"name\" ");
         if class == "engine" {
-            s += r#"<g class="flap">"#;
-            s += &strip([0, 0, 126, 21], false, 2.);
-            s += "</g>";
+            s += r#"<g class="flap"><g transform="translate(126 0) scale(-1 1)">"#;
+            s += &strip([0, 0, 126, 21], true, 2.);
+            s += "</g></g>";
         }
         s += &label(0, 29, format!("{:.3}×", data[10][i]), 16, color, 0.)
             .replace("<text ", "<text class=\"value\" ");
