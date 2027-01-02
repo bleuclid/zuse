@@ -179,12 +179,15 @@ fn curves() -> Result<()> {
     .narrow{display:none}
     .legend{transform:translateX(calc(100% - 164px))}
     .engine{transform:translateY(42px)}
+    .flap{transform:translate(50px,-12px) scale(.666667)}
     .plain{transform:translateY(134px)}
     @media(max-width:759px){
       .wide{display:none}
       .narrow{display:inline}
       .legend{transform:none;text-anchor:middle}
       .engine{transform:translate(25%,22px)}
+      .engine .name{transform:translateX(-34px)}
+      .flap{transform:translate(-6px,-12px) scale(.5,.666667)}
       .plain{transform:translate(73%,22px)}
     }
     @media(max-width:344px){.odd{display:none}}
@@ -249,11 +252,16 @@ fn curves() -> Result<()> {
     <use href="#series" class="narrow" x="40" y="94" width="81%" height="158"/>
     <g class="legend">"##;
     for (i, class, name, color) in [
-        (1, "engine", "Zuse Engine", INK),
+        (1, "engine", "Zuse", INK),
         (0, "plain", "Plain prompting", GRAY),
     ] {
         write!(s, r#"<g class="{class}">"#)?;
-        s += &label(0, 0, name, 16, color, 0.);
+        s += &label(0, 0, name, 16, color, 0.).replace("<text ", "<text class=\"name\" ");
+        if class == "engine" {
+            s += r#"<g class="flap">"#;
+            s += &strip([0, 0, 126, 21], false, 2.);
+            s += "</g>";
+        }
         s += &label(0, 29, format!("{:.3}×", data[10][i]), 16, color, 0.)
             .replace("<text ", "<text class=\"value\" ");
         s += "</g>";

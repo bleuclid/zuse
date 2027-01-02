@@ -93,7 +93,7 @@ pub fn run() -> Result<()> {
         .filter(|n| n.has_tag_name("polyline"))
         .collect();
     assert_eq!(lines.len(), 2);
-    for (i, name) in ["Plain prompting", "Zuse Engine"].iter().enumerate() {
+    for (i, name) in ["Plain prompting", "Zuse"].iter().enumerate() {
         let ix = labels
             .iter()
             .position(|l| l == name)
