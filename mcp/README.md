@@ -26,6 +26,8 @@ Clients that support Streamable HTTP can use this configuration.
 }
 ```
 
+The hosted service accepts MCP requests only. Anyone with an MCP client can query the catalog. Direct REST lookups and uploads are disabled.
+
 ## Available tools
 
 Only `submit_feedback` writes data. Use public search terms and crate names for lookups.

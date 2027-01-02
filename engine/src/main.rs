@@ -36,7 +36,7 @@ const HELP: &str = "zuse-engine commands
   scan PROJECT                  list matching Zuse Research comparisons
   profile-scan PROJECT          time source matching
   catalog                       print the embedded Zuse Research catalog
-  feedback SUBCOMMAND           prepare, review, probe, connector, record, send, extract
+  feedback SUBCOMMAND           prepare, review, connector, record, extract
   mcp                           serve four read-only catalog tools over stdio
   lookup OPERATION [--hosted]   search public leads, offline by default
   checklist PROJECT             generate a checklist on stdout

@@ -38,9 +38,6 @@ diff --git a/Cargo.toml b/Cargo.toml
     .unwrap();
     (temp, p, extra)
 }
-fn offline(_: &[u8], _: Option<&str>) -> Result<V> {
-    panic!("unexpected transfer")
-}
 #[test]
 fn minimize() {
     let (tmp, p, extra) = fixture();
@@ -63,41 +60,32 @@ fn connector() {
     let data = encode(&p).unwrap();
     let hash = digest(&data);
     create(&path, &data).unwrap();
-    let args = submit(&path, "connector", &hash, None, offline).unwrap();
+    let args = submit(&path, "connector", &hash, None).unwrap();
     assert_eq!(
         strict::parse(args["preview"].as_str().unwrap().as_bytes()).unwrap(),
         p
     );
-    assert!(submit(&path, "connector", "changed", None, offline).is_err());
-    assert!(submit(&path, "record", &hash, Some("bad"), offline).is_err());
+    assert!(submit(&path, "connector", "changed", None).is_err());
+    assert!(submit(&path, "record", &hash, Some("bad")).is_err());
     assert!(!tmp.path().join("preview.receipt").exists());
-    submit(&path, "record", &hash, Some(&hash), offline).unwrap();
+    submit(&path, "record", &hash, Some(&hash)).unwrap();
+    assert_eq!(
+        submit(&path, "connector", &hash, None).unwrap()["already_submitted"],
+        true
+    );
     assert_eq!(
         fs::read_to_string(tmp.path().join("preview.receipt")).unwrap(),
         format!("{hash}\n")
     );
 }
 #[test]
-fn receipt() {
-    let (tmp, p, _) = fixture();
-    let path = tmp.path().join("preview");
-    let data = encode(&p).unwrap();
-    let hash = digest(&data);
-    create(&path, &data).unwrap();
-    assert!(submit(&path, "send", &hash, None, |_, _| Ok(
-        json!({"receipt":"wrong"})
-    ))
-    .is_err());
-    assert!(!tmp.path().join("preview.receipt").exists());
-    submit(&path, "send", &hash, None, |b, h| {
-        assert_eq!(data, b);
-        Ok(json!({"receipt":h}))
-    })
-    .unwrap();
-    assert_eq!(
-        submit(&path, "send", &hash, None, offline).unwrap()["already_submitted"],
-        true
-    );
+fn direct_transport_is_disabled() {
+    for mode in ["probe", "send"] {
+        assert!(run(&[mode.to_string()])
+            .unwrap_err()
+            .to_string()
+            .contains("Zuse MCP"));
+    }
 }
 #[test]
 fn roundtrip() {
@@ -156,11 +144,6 @@ fn reject_modified_or_noncanonical() {
     let hash = digest(&data);
     data.push(b' ');
     create(&path, &data).unwrap();
-    assert!(submit(&path, "send", &hash, None, offline).is_err());
-    assert!(submit(&path, "send", &digest(&data), None, offline).is_err());
-}
-#[test]
-fn invalid_probe_never_connects() {
-    assert!(post(b"private", None).is_err());
-    assert!(post(b"private", Some("unknown")).is_err());
+    assert!(submit(&path, "connector", &hash, None).is_err());
+    assert!(submit(&path, "connector", &digest(&data), None).is_err());
 }

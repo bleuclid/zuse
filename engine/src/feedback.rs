@@ -1,13 +1,8 @@
-//! Opt-in feedback. Only the explicit send path can transmit preview bytes.
+//! Opt-in feedback. Prepare reviewed arguments locally for the MCP connector.
 //! Treat all checklist fields and patch headers as untrusted input.
 use super::*;
 use sha2::{Digest, Sha256};
-use std::{
-    io::{Read, Write},
-    process::{Command, Stdio},
-};
-
-const URL: &str = "https://zuse-mcp.pages.dev/api/feedback";
+use std::io::{Read, Write};
 #[path = "feedback_schema.rs"]
 mod schema;
 use schema::{validate, ID, LIMIT};
@@ -198,62 +193,7 @@ fn prepare(
 fn digest(data: &[u8]) -> String {
     format!("{:x}", Sha256::digest(data))
 }
-fn post(data: &[u8], approval: Option<&str>) -> Result<V> {
-    // Disable curl configuration and redirects. No preview goes in argv or URLs.
-    let mut cmd = Command::new("curl");
-    cmd.args([
-        "-q",
-        "--proto",
-        "=https",
-        "--silent",
-        "--show-error",
-        "--fail",
-        "--max-redirs",
-        "0",
-        "--max-filesize",
-        "1024",
-        "--write-out",
-        "\n%{http_code}",
-        "--max-time",
-    ]);
-    if let Some(hash) = approval {
-        require(digest(data) == hash, "preview changed")?;
-        cmd.args([
-            "15",
-            "-H",
-            "Content-Type: application/json",
-            "-H",
-            "Zuse-Consent: reviewed-v1",
-            "-H",
-            &format!("Zuse-Preview-SHA256: {hash}"),
-        ]);
-    } else {
-        require(data.is_empty(), "probe must be empty")?;
-        cmd.args(["5", "-H", "Zuse-Probe: 1"]);
-    }
-    let mut child = cmd
-        .args(["--data-binary", "@-", URL])
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .spawn()?;
-    let sent = child.stdin.take().unwrap().write_all(data);
-    let out = child.wait_with_output()?;
-    sent?;
-    let s = std::str::from_utf8(&out.stdout)?;
-    let (body, status) = s.rsplit_once('\n').ok_or("no response")?;
-    require(
-        out.status.success() && status.starts_with('2') && body.len() <= 1024,
-        "feedback unavailable",
-    )?;
-    Ok(strict::parse(body.as_bytes())?)
-}
-fn submit(
-    path: &Path,
-    mode: &str,
-    approved: &str,
-    receipt: Option<&str>,
-    transport: impl FnOnce(&[u8], Option<&str>) -> Result<V>,
-) -> Result<V> {
+fn submit(path: &Path, mode: &str, approved: &str, receipt: Option<&str>) -> Result<V> {
     let data = local(path, LIMIT)?;
     require(digest(&data) == approved, "preview changed, review again")?;
     let preview = strict::parse(&data)?;
@@ -282,13 +222,6 @@ fn submit(
                 return Ok(json!({"consent":"reviewed-v1","sha256":approved,"preview":compact}));
             }
             require(receipt == Some(approved), "missing matching receipt")?;
-        }
-        "send" => {
-            let response = transport(&data, Some(approved))?;
-            require(
-                response["receipt"] == approved,
-                "submission unconfirmed, do not retry automatically",
-            )?;
         }
         _ => return Err("invalid delivery mode".into()),
     }
@@ -346,11 +279,8 @@ fn extract(mut p: V, dir: &Path) -> Result<()> {
 pub fn run(args: &[String]) -> Result<()> {
     let mut args = args.iter().map(String::as_str);
     let mode = args.next().ok_or("expected feedback subcommand")?;
-    if mode == "probe" {
-        require(args.next().is_none(), "probe takes no arguments")?;
-        require(post(&[], None)?["ready"] == true, "feedback unavailable")?;
-        println!("Feedback reachable. No project data sent.");
-        return Ok(());
+    if matches!(mode, "probe" | "send") {
+        return Err("Use feedback_status and submit_feedback through Zuse MCP".into());
     }
     let root = if mode == "prepare" {
         Some(Path::new(args.next().ok_or("expected run directory")?))
@@ -373,7 +303,7 @@ pub fn run(args: &[String]) -> Result<()> {
         };
         require(opts.insert(k, v).is_none(), "duplicate option")?;
     }
-    if matches!(mode, "send" | "record" | "connector") {
+    if matches!(mode, "record" | "connector") {
         require(
             opts.keys()
                 .all(|k| *k == "--approved-sha256" || (*k == "--receipt" && mode == "record")),
@@ -385,7 +315,6 @@ pub fn run(args: &[String]) -> Result<()> {
             opts.get("--approved-sha256")
                 .ok_or("review and approve exact preview first")?,
             opts.get("--receipt").copied(),
-            post,
         )?;
         println!("{result}");
         return Ok(());
@@ -409,7 +338,7 @@ pub fn run(args: &[String]) -> Result<()> {
     } else {
         require(
             mode == "review",
-            "expected prepare, review, probe, send, connector, record or extract",
+            "expected prepare, review, connector, record or extract",
         )?;
         let bytes = local(file, LIMIT)?;
         require(
@@ -435,7 +364,7 @@ pub fn run(args: &[String]) -> Result<()> {
         );
     }
     println!(
-        "Compact preview bytes: {}\nLocal preview only. Direct endpoint: {URL}\nSHA256: {}",
+        "Compact preview bytes: {}\nLocal preview only. Share through Zuse MCP after approval.\nSHA256: {}",
         p.to_string().len(),
         digest(&data)
     );

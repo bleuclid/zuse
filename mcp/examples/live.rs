@@ -40,7 +40,7 @@ fn request(endpoint: &Url, message: Option<Value>, expected: &str) -> Result<Val
     if status != expected {
         return Err(format!("{endpoint} returned HTTP {status}, expected {expected}").into());
     }
-    if expected == "202" {
+    if matches!(expected, "202" | "404") {
         return Ok(Value::Null);
     }
     Ok(serde_json::from_str(body)?)
@@ -81,6 +81,8 @@ impl Client {
 fn main() -> Result<()> {
     let combined = env::args().any(|a| a == "--combined");
     let base = Url::parse("https://zuse-mcp.pages.dev")?;
+    request(&base.join("/api")?, None, "404")?;
+    request(&base.join("/api/feedback")?, None, "404")?;
     let mut client = Client {
         endpoint: base.join(if combined { "/zuse/mcp" } else { "/mcp" })?,
         id: 0,
@@ -154,15 +156,7 @@ fn main() -> Result<()> {
             Regex::new(pattern)?.is_match(&text),
             "{name} did not match {pattern:?}"
         );
-        let mut api = base.join(&format!("/api/{name}"))?;
-        for (key, value) in args.as_object().unwrap() {
-            api.query_pairs_mut()
-                .append_pair(key, value.as_str().unwrap());
-        }
-        assert_eq!(
-            request(&api, None, "200")?,
-            json!({"tool":name,"text":text})
-        );
+        request(&base.join(&format!("/api/{name}"))?, None, "404")?;
         println!("{name} {}", text.lines().next().unwrap_or_default());
     }
     Ok(())

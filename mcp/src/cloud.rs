@@ -88,14 +88,7 @@ pub async fn main(mut req: Request, env: Env, _: Context) -> Result<Response> {
     headers.set("Cache-Control", "no-store")?;
     headers.set("X-Content-Type-Options", "nosniff")?;
     if status == 405 {
-        headers.set(
-            "Allow",
-            if url.path().starts_with("/api") && url.path() != "/api/feedback" {
-                "GET"
-            } else {
-                "POST"
-            },
-        )?
+        headers.set("Allow", "POST")?;
     }
     Ok(res)
 }

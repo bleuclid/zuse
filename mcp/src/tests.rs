@@ -94,16 +94,6 @@ impl Mock {
     fn call(&self, path: &str, name: &str, args: Value) -> Value {
         self.rpc(path, "tools/call", json!({"name":name,"arguments":args}))
     }
-    fn post(&self, payload: &Value, overrides: &[(&str, &str)]) -> (u16, Value) {
-        let bytes = serde_json::to_vec(payload).unwrap();
-        let digest = format!("{:x}", Sha256::digest(&bytes));
-        let mut headers = overrides.to_vec();
-        headers.extend([
-            ("Zuse-Consent", "reviewed-v1"),
-            ("Zuse-Preview-SHA256", digest.as_str()),
-        ]);
-        self.request("POST", "/api/feedback", &headers, &bytes)
-    }
 }
 
 fn text(reply: &Value) -> &str {
@@ -218,37 +208,40 @@ fn catalog_and_index() {
 }
 
 #[test]
-fn get_directory_and_invalid_queries() {
-    let mut store = Mock::default();
-    let (status, dir) = store.get("/api");
-    assert_eq!(status, 200);
-    let tools = dir["tools"].as_array().unwrap();
-    assert_eq!(tools.len(), 6);
-    for tool in tools {
-        let (status, result) = store.get(tool["example"].as_str().unwrap());
-        assert_eq!(status, 200, "{tool}");
-        assert_eq!(result["tool"], tool["name"]);
-    }
-    let (_, symbols) = store.get("/api/crate_symbols?crate=memchr&query=find");
-    assert!(symbols["text"].as_str().unwrap().contains("memmem::find"));
+fn only_mcp_routes_are_public() {
+    let store = Mock::default();
     for path in [
-        "/search_crates",
-        "/search_crates?query=x",
-        "/crate_symbols?crate=..",
-        "/search_functions?query=x&query=y",
-        "/get_benchmarks?code=x",
-        "/list_operations?query=%0A",
-        &format!("/search_functions?query={}", "a".repeat(97)),
+        "/",
+        "/api",
+        "/api/",
+        "/api/list_operations",
+        "/api/find_faster_alternatives?operation=hash-map",
+        "/api/get_benchmarks",
+        "/api/search_functions",
+        "/api/search_crates?query=memchr",
+        "/api/crate_symbols?crate=memchr",
+        "/api/feedback",
+        "/api/feedback/receipt",
+        "/mcp?query=memchr",
     ] {
-        assert_eq!(store.get(&format!("/api{path}")).0, 400, "{path}");
+        assert_eq!(store.get(path).0, 404, "{path}");
+        assert_eq!(
+            store.request("POST", path, &[("Zuse-Probe", "1")], &[]).0,
+            404,
+            "{path}"
+        );
     }
-    assert_eq!(store.get("/api/missing").0, 404);
+    let bytes = serde_json::to_vec(&payload()).unwrap();
+    let digest = format!("{:x}", Sha256::digest(&bytes));
+    let headers = [
+        ("Zuse-Consent", "reviewed-v1"),
+        ("Zuse-Preview-SHA256", digest.as_str()),
+    ];
     assert_eq!(
-        store.request("POST", "/api/list_operations", &[], &[]).0,
-        405
+        store.request("POST", "/api/feedback", &headers, &bytes).0,
+        404
     );
-    store.offline = true;
-    assert_eq!(store.get("/api/search_crates?query=memchr").0, 503);
+    assert!(store.objects.borrow().is_empty());
 }
 
 fn payload() -> Value {
@@ -258,39 +251,39 @@ fn payload() -> Value {
 }
 
 #[test]
-fn feedback_http_checks_before_storage() {
+fn feedback_checks_before_storage() {
     let mut store = Mock::default();
-    let p = payload();
-    assert_eq!(store.get("/api/feedback").0, 405);
-    for (key, value, status) in [
-        ("Zuse-Consent", "", 400),
-        ("Zuse-Preview-SHA256", "changed", 400),
-        ("Content-Type", "text/plain", 415),
-        ("Zuse-Probe", "1", 400),
-    ] {
-        assert_eq!(store.post(&p, &[(key, value)]).0, status);
-    }
-    for (field, value, status) in [
-        ("raw", json!("full checklist"), 422),
-        ("technique", json!("password"), 422),
+    let args = |p: &Value| json!({"preview":p.to_string(),"consent":"reviewed-v1","sha256":format!("{:x}", Sha256::digest(format!("{p:#}\n")))});
+    for (field, value) in [
+        ("raw", json!("full checklist")),
+        ("technique", json!("password")),
         (
             "changes",
             json!([{"before":["private@example.org"],"after":[]}]),
-            422,
         ),
-        ("technique", json!("x".repeat(262_144)), 413),
     ] {
-        let mut bad = p.clone();
+        let mut bad = payload();
         bad[field] = value;
-        assert_eq!(store.post(&bad, &[]).0, status);
+        assert_eq!(
+            store.call("/zuse/mcp", "submit_feedback", args(&bad))["result"]["isError"],
+            true
+        );
     }
     store.rate_limited = true;
-    assert_eq!(store.post(&p, &[]).0, 429);
-    let probe = store.request("POST", "/api/feedback", &[("Zuse-Probe", "1")], &[]);
-    assert_eq!(probe, (200, json!({"ready":true})));
+    assert_eq!(
+        store.call("/zuse/mcp", "submit_feedback", args(&payload()))["result"]["isError"],
+        true
+    );
     store.rate_limited = false;
     store.offline = true;
-    assert_eq!(store.post(&p, &[]).0, 503);
+    assert_eq!(
+        store.call("/zuse/mcp", "submit_feedback", args(&payload()))["result"]["isError"],
+        true
+    );
+    assert_eq!(
+        store.call("/zuse/mcp", "search_crates", json!({"query":"memchr"}))["result"]["isError"],
+        true
+    );
     assert!(store.objects.borrow().is_empty());
 }
 
@@ -299,13 +292,6 @@ fn submission_receipts_and_private_storage() {
     let store = Mock::default();
     let p = payload();
     let compact = p.to_string();
-    let receipt = format!("{:x}", Sha256::digest(&compact));
-    for _ in 0..2 {
-        assert_eq!(store.post(&p, &[]), (200, json!({"receipt":receipt})));
-    }
-    assert_eq!(store.objects.borrow().len(), 1);
-    assert_eq!(store.get(&format!("/api/feedback/{receipt}")).0, 404);
-
     let sha = format!("{:x}", Sha256::digest(format!("{p:#}\n")));
     let args = json!({"consent":"reviewed-v1","sha256":sha,"preview":compact});
     let mut changed = p.clone();
@@ -331,7 +317,8 @@ fn submission_receipts_and_private_storage() {
             let reply = store.call(path, "submit_feedback", args.clone());
             assert_eq!(text(&reply), json!({"receipt":sha}).to_string());
         }
-        assert_eq!(store.objects.borrow().len(), 2);
+        assert_eq!(store.objects.borrow().len(), 1);
+        assert_eq!(store.get(&format!("/api/feedback/{sha}")).0, 404);
         assert_eq!(store.objects.borrow()[&sha], compact.as_bytes());
     }
 }
