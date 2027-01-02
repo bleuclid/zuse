@@ -11,7 +11,7 @@
 
 **1. Connect Zuse MCP once**
 
-Zuse MCP helps your agent efficiently search 420,000+ Rust crates without downloading the full index.
+Zuse MCP helps your agent efficiently search 420,000+ Rust crates without downloading the full index. Searches use public terms, crate names and symbols.
 
 [Add a remote MCP server](mcp/#connect-an-mcp-client) in your coding agent. Choose **No sign-in** and keep write confirmations enabled.
 
@@ -59,15 +59,15 @@ For example, a search page might spend most of its time sorting thousands of res
 
 **How the agent searches 400,000+ Rust crates**
 
-[Zuse MCP](mcp/) gives the agent access to a snapshot of **420,684 crate names** and **57.5 million functions, methods, types and macros**. The agent can look up crate names and relevant functions without downloading the full index.
+[Zuse MCP](mcp/) gives the agent access to a snapshot of **420,684 crate names** and **57.5 million functions, methods, types and macros**. The agent can look up crate names and relevant functions without downloading the full index. Searches use public terms, crate names and symbols.
 
 **Zuse Research** gives your agent access to algorithms we developed and optimizations we discovered through benchmarking. The agent uses our results to identify promising changes for similar workloads, then tests them on your application.
-
-Searches use public terms, crate names and symbols. Sharing code changes and benchmark results requires [your approval](docs/FEEDBACK.md).
 
 **The final check**
 
 Before tuning starts, the agent sets aside an input. Once the cycles end, Zuse compares the fastest verified build with the original on that unseen input. Your report shows the measured speedup, what the agent kept or rejected, and the costs in memory, build time and binary size.
+
+At the end of the run, you can [contribute to Zuse Research](docs/FEEDBACK.md) by sharing code changes and benchmark results from each optimization cycle. Even changes that didn’t help can teach us when to try a different approach.
 
 <br>
 
