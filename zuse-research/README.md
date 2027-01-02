@@ -8,19 +8,23 @@ Open a module for setup instructions. See [zmap](zmap/) for the optional string 
 
 **Origin** distinguishes Zuse code and patches from standard tools and third-party crates. Some measurements used previously compiled binaries. Speedups apply to individual workloads and cannot be multiplied together.
 
+<p>
 <picture>
   <source media="(prefers-reduced-motion: no-preference)" srcset="../docs/art/build-motion.svg?v=grid">
-  <img src="../docs/art/build.svg?v=grid" width="100%" alt="Build">
+  <img src="../docs/art/build.svg?v=grid" width="100%" align="middle" alt="Build">
 </picture>
+</p>
 
 | Module | Origin | Measured result | Baseline | When to use it |
 |:--|:--|:--|:--|:--|
 | [zbuild](zbuild/) | Cargo | **1.220×** | Cargo release defaults, nom_parse | Try ThinLTO when parsing dominates CPU time and longer release builds are acceptable. |
 
+<p>
 <picture>
   <source media="(prefers-reduced-motion: no-preference)" srcset="../docs/art/algorithms-motion.svg?v=grid">
-  <img src="../docs/art/algorithms.svg?v=grid" width="100%" alt="Algorithms">
+  <img src="../docs/art/algorithms.svg?v=grid" width="100%" align="middle" alt="Algorithms">
 </picture>
+</p>
 
 | Module | Origin | Measured result | Baseline | When to use it |
 |:--|:--|:--|:--|:--|
@@ -33,10 +37,12 @@ Open a module for setup instructions. See [zmap](zmap/) for the optional string 
 | [Routed literal search](../docs/benchmarks/routing/) | Zuse | **1.144–1.157×** | daachorse 5.1.0 | Reuse 16 patterns across short records when only a yes or no is needed. |
 | [zio](zio/) | Zuse | **1.98–2.03× vs Rust, 1.06× vs bstr** | Rust BufRead::read_until and bstr 1.14.0 on five warm files | Read lines with a known size limit when a record can span buffers or a read can block partway through. |
 
+<p>
 <picture>
   <source media="(prefers-reduced-motion: no-preference)" srcset="../docs/art/crates-motion.svg?v=grid">
-  <img src="../docs/art/crates.svg?v=grid" width="100%" alt="Crates">
+  <img src="../docs/art/crates.svg?v=grid" width="100%" align="middle" alt="Crates">
 </picture>
+</p>
 
 | Module | Origin | Measured result | Baseline | When to use it |
 |:--|:--|:--|:--|:--|
@@ -50,10 +56,12 @@ Open a module for setup instructions. See [zmap](zmap/) for the optional string 
 | [hashbrown](hashbrown/) | Third-party | **2.42–3.10×** | Rust HashMap::entry with owned strings on repeated keys | Use entry_ref when counting recurring string keys in an owned map. Compare a borrowed Rust lookup before adding a dependency. |
 | [zstd](zstd/) | Third-party | **3.46–3.50× · full-frame decoding** | zstd 0.14.5 vs ruzstd 0.9.1 on five identical Zstandard frames, Apple Silicon | Test zstd when decoding many small Zstandard frames and native dependencies are acceptable. Keep ruzstd when pure Rust is required. |
 
+<p>
 <picture>
   <source media="(prefers-reduced-motion: no-preference)" srcset="../docs/art/systems-motion.svg?v=grid">
-  <img src="../docs/art/systems.svg?v=grid" width="100%" alt="Systems">
+  <img src="../docs/art/systems.svg?v=grid" width="100%" align="middle" alt="Systems">
 </picture>
+</p>
 
 | Module | Origin | Measured result | Baseline | When to use it |
 |:--|:--|:--|:--|:--|

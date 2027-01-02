@@ -75,10 +75,12 @@ At the end of the run, you can [contribute to Zuse Research](docs/FEEDBACK.md) b
 
 We developed and benchmarked the implementations below. For example, our `zsort` algorithm selects a page of results while preserving the order of ties, and our `zpeg` patches speed up `pest` by delaying work on error messages until needed. The **Origin** column distinguishes our own implementations from patches and integrations. Each speedup applies to the operation shown. [Setup and trade-offs](zuse-research/).
 
+<p>
 <picture>
   <source media="(prefers-reduced-motion: no-preference)" srcset="docs/art/algorithms-motion.svg?v=grid">
-  <img src="docs/art/algorithms.svg?v=grid" width="100%" alt="Algorithms">
+  <img src="docs/art/algorithms.svg?v=grid" width="100%" align="middle" alt="Algorithms">
 </picture>
+</p>
 
 | Module | Origin | Measured result | Baseline | When to use it |
 |:--|:--|:--|:--|:--|
@@ -91,10 +93,12 @@ We developed and benchmarked the implementations below. For example, our `zsort`
 | [Routed literal search](docs/benchmarks/routing/) | Zuse | **1.144–1.157×** | daachorse 5.1.0 | Reuse 16 patterns across short records when only a yes or no is needed. |
 | [zio](zuse-research/zio/) | Zuse | **1.98–2.03× vs Rust, 1.06× vs bstr** | Rust BufRead::read_until and bstr 1.14.0 on five warm files | Read lines with a known size limit when a record can span buffers or a read can block partway through. |
 
+<p>
 <picture>
   <source media="(prefers-reduced-motion: no-preference)" srcset="docs/art/crates-motion.svg?v=grid">
-  <img src="docs/art/crates.svg?v=grid" width="100%" alt="Crates">
+  <img src="docs/art/crates.svg?v=grid" width="100%" align="middle" alt="Crates">
 </picture>
+</p>
 
 | Module | Origin | Measured result | Baseline | When to use it |
 |:--|:--|:--|:--|:--|
@@ -106,10 +110,12 @@ We developed and benchmarked the implementations below. For example, our `zsort`
 | [zminiz](zuse-research/zminiz/) | Zuse patch | **38.5% less memory** | miniz_oxide 7600725, level 1 after reset | Use for many level 1 streams. Switching compression levels can increase active memory. |
 | [zembed](zuse-research/zembed/) | Zuse patch | **1.371× short prose, 1.483× paragraphs** | Hugging Face TEI 1.10.1, MiniLM CPU inference | Pack short CPU embedding requests when they vary in length and padding wastes computation. |
 
+<p>
 <picture>
   <source media="(prefers-reduced-motion: no-preference)" srcset="docs/art/systems-motion.svg?v=grid">
-  <img src="docs/art/systems.svg?v=grid" width="100%" alt="Systems">
+  <img src="docs/art/systems.svg?v=grid" width="100%" align="middle" alt="Systems">
 </picture>
+</p>
 
 | Module | Origin | Measured result | Baseline | When to use it |
 |:--|:--|:--|:--|:--|
