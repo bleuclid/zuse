@@ -3,9 +3,10 @@
   .flow-narrow{display:none}
   .flow-main{transform:translate(158px,34px)}
   .flow-ink{transform:translate(calc(100% - 246px),16px)}
-  @media(max-width:849px){.flow-ink{transform:translate(calc(100% - 206px),16px) scaleX(.84)}}
-  @media(max-width:789px){.flow-ink{transform:translate(calc(100% - 146px),16px) scaleX(.6)}}
-  @media(max-width:729px){.flow-ink{display:none}.flow-main{transform:translate(calc(50% - 142px),34px)}}
+  .mid-ink,.small-ink{display:none}
+  @media(max-width:859px){.wide-ink{display:none}.mid-ink{display:inline}.flow-ink{transform:translate(calc(100% - 206px),16px)}}
+  @media(max-width:819px){.mid-ink{display:none}.small-ink{display:inline}.flow-ink{transform:translate(calc(100% - 146px),16px)}}
+  @media(max-width:759px){.flow-ink{display:none}.flow-main{transform:translate(calc(50% - 142px),34px)}}
   @media(max-width:619px){
     .flow-wide{display:none}
     .flow-narrow{display:inline}
@@ -58,4 +59,4 @@
     <text y="161" font-size="16" fill="#555555">and benchmark results</text>
   </g>
 </g>
-<g class="flow-ink">@STRIP@</g>
+<g class="flow-ink"><g class="wide-ink">@STRIP@</g><g class="mid-ink">@MID@</g><g class="small-ink">@SMALL@</g></g>

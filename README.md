@@ -1,6 +1,6 @@
 <picture>
-  <source media="(prefers-reduced-motion: no-preference)" srcset="docs/art/zuse-motion.svg?v=rect">
-  <img src="docs/art/zuse.svg?v=rect" width="100%" alt="Zuse — Rust performance research">
+  <source media="(prefers-reduced-motion: no-preference)" srcset="docs/art/zuse-motion.svg?v=grid">
+  <img src="docs/art/zuse.svg?v=grid" width="100%" alt="Zuse — Rust performance research">
 </picture>
 
 **Zuse helps coding agents make Rust programs faster.** Your agent profiles the code, then tries one change at a time. It keeps a change only if tests pass and the speedup holds on a second input.
@@ -33,7 +33,7 @@ Your agent reports before-and-after timings, trade-offs and what it tried.
 
 ### Zuse vs. plain prompting
 
-[<img src="docs/art/rounds.svg?v=rect" width="100%" height="320" alt="Speedup over the original code by round. Zuse rises from 1× to 3.70× and plain prompting from 1× to 2.83×.">](docs/benchmarks/zuse-engine/)
+[<img src="docs/art/rounds.svg?v=grid" width="100%" height="320" alt="Speedup over the original code by round. Zuse rises from 1× to 3.70× and plain prompting from 1× to 2.83×.">](docs/benchmarks/zuse-engine/)
 
 We measured wall-clock execution time, including process startup, across 61 synthetic Rust applications on Apple Silicon. After ten optimization rounds, the geometric mean speedup over the original builds was **3.70× with Zuse** and 2.83× with repeated plain prompting. In a separate head-to-head test on held-out inputs, **Zuse was 29.8% faster** than plain prompting and won 56 of 61 benchmarks. [See the method and timings](docs/benchmarks/zuse-engine/).
 
@@ -44,8 +44,8 @@ We measured wall-clock execution time, including process startup, across 61 synt
 [Zuse Engine](engine/) is the experiment harness behind your coding agent. **Your agent proposes and writes changes. Zuse tests them and tracks the fastest verified build.** By default, the agent runs up to ten cycles. What it measures in one cycle determines what it tries next.
 
 <picture>
-  <source media="(prefers-reduced-motion: no-preference)" srcset="docs/art/workflow-tree-motion.svg?v=methods">
-  <img src="docs/art/workflow-tree.svg?v=methods" width="100%" height="365" alt="Zuse Engine profiles the application, consults Zuse MCP and Zuse Research, benchmarks candidates against the fastest verified build, then profiles again.">
+  <source media="(prefers-reduced-motion: no-preference)" srcset="docs/art/workflow-tree-motion.svg?v=grid">
+  <img src="docs/art/workflow-tree.svg?v=grid" width="100%" height="365" alt="Zuse Engine profiles the application, consults Zuse MCP and Zuse Research, benchmarks candidates against the fastest verified build, then profiles again.">
 </picture>
 
 **Inside each cycle**
@@ -76,8 +76,8 @@ At the end of the run, you can [contribute to Zuse Research](docs/FEEDBACK.md) b
 We developed and benchmarked the implementations below. For example, our `zsort` algorithm selects a page of results while preserving the order of ties, and our `zpeg` patches speed up `pest` by delaying work on error messages until needed. The **Origin** column distinguishes our own implementations from patches and integrations. Each speedup applies to the operation shown. [Setup and trade-offs](zuse-research/).
 
 <picture>
-  <source media="(prefers-reduced-motion: no-preference)" srcset="docs/art/algorithms-motion.svg?v=rect">
-  <img src="docs/art/algorithms.svg?v=rect" width="100%" alt="Algorithms">
+  <source media="(prefers-reduced-motion: no-preference)" srcset="docs/art/algorithms-motion.svg?v=grid">
+  <img src="docs/art/algorithms.svg?v=grid" width="100%" alt="Algorithms">
 </picture>
 
 | Module | Origin | Measured result | Baseline | When to use it |
@@ -92,8 +92,8 @@ We developed and benchmarked the implementations below. For example, our `zsort`
 | [zio](zuse-research/zio/) | Zuse | **1.98–2.03× vs Rust, 1.06× vs bstr** | Rust BufRead::read_until and bstr 1.14.0 on five warm files | Read lines with a known size limit when a record can span buffers or a read can block partway through. |
 
 <picture>
-  <source media="(prefers-reduced-motion: no-preference)" srcset="docs/art/crates-motion.svg?v=rect">
-  <img src="docs/art/crates.svg?v=rect" width="100%" alt="Crates">
+  <source media="(prefers-reduced-motion: no-preference)" srcset="docs/art/crates-motion.svg?v=grid">
+  <img src="docs/art/crates.svg?v=grid" width="100%" alt="Crates">
 </picture>
 
 | Module | Origin | Measured result | Baseline | When to use it |
@@ -107,8 +107,8 @@ We developed and benchmarked the implementations below. For example, our `zsort`
 | [zembed](zuse-research/zembed/) | Zuse patch | **1.371× short prose, 1.483× paragraphs** | Hugging Face TEI 1.10.1, MiniLM CPU inference | Pack short CPU embedding requests when they vary in length and padding wastes computation. |
 
 <picture>
-  <source media="(prefers-reduced-motion: no-preference)" srcset="docs/art/systems-motion.svg?v=rect">
-  <img src="docs/art/systems.svg?v=rect" width="100%" alt="Systems">
+  <source media="(prefers-reduced-motion: no-preference)" srcset="docs/art/systems-motion.svg?v=grid">
+  <img src="docs/art/systems.svg?v=grid" width="100%" alt="Systems">
 </picture>
 
 | Module | Origin | Measured result | Baseline | When to use it |

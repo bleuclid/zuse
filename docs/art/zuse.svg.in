@@ -21,4 +21,4 @@
 <path d="M0 0H295V58L103 225H295V294H0V234L190 69H0Z" fill="#efefef" stroke="#111111" stroke-width="1.5"/>
 <g clip-path="url(#face)">@FACE@</g>
 </g>
-<g transform="translate(1061.5 306.815) scale(-1 1)">@STRIP@</g>
+<g transform="translate(1062 307) scale(-1 1)">@STRIP@</g>

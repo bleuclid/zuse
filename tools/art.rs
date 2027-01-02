@@ -21,7 +21,7 @@ const THEME: &str = r##"<style>
   [fill="#c4c6c8"]{fill:#58616b}
   [stroke="#101112"],[stroke="#111111"]{stroke:#f0f3f6}
   [stroke="#595b5e"],[stroke="#555555"],[stroke="#6e6d6c"]{stroke:#adb6c0}
-  [fill="#dedfe0"]{fill:#373e47}
+  [fill="#f7f8f9"]{fill:#1a2028}
   [stroke="#dedfe0"]{stroke:#373e47}
 }
 </style>"##;
@@ -71,16 +71,22 @@ fn label(
         r#"<text x="{x}" y="{y}" font-family="RobotoMono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="{color}" font-size="{size}" letter-spacing="{spacing}">{t}</text>"#
     )
 }
-fn dither(rect: [usize; 4], motion: bool, ink: &str, shade: impl Fn(f64, f64) -> f64) -> String {
+fn dither<const CELL: usize>(
+    rect: [usize; 4],
+    motion: bool,
+    ink: &str,
+    shade: impl Fn(f64, f64) -> f64,
+) -> String {
     const BAYER: [u8; 16] = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
     let [x, y, w, h] = rect;
+    assert!(w % CELL == 0 && h % CELL == 0, "dither needs whole cells");
     // First-seen order keeps the rendered paths stable. Zero is solid.
     let mut groups: [String; 41] = std::array::from_fn(|_| String::new());
     let mut order = vec![];
-    for j in 0..h.div_ceil(3) {
-        for i in 0..w.div_ceil(3) {
-            let u = (i * 3) as f64 / w as f64;
-            let v = (j * 3) as f64 / h as f64;
+    for j in 0..h / CELL {
+        for i in 0..w / CELL {
+            let u = (i * CELL) as f64 / w as f64;
+            let v = (j * CELL) as f64 / h as f64;
             let value = shade(u, v);
             let delta = value - (BAYER[(j % 4) * 4 + i % 4] as f64 + 0.5) / 16.;
             let active = motion && value > 0.03 && value < 0.97 && delta.abs() < 0.16;
@@ -97,7 +103,13 @@ fn dither(rect: [usize; 4], motion: bool, ink: &str, shade: impl Fn(f64, f64) ->
             if groups[id].is_empty() {
                 order.push(id)
             }
-            write!(groups[id], "M{} {}h3v3h-3Z", x + 3 * i, y + 3 * j).unwrap();
+            write!(
+                groups[id],
+                "M{} {}h{CELL}v{CELL}h-{CELL}Z",
+                x + CELL * i,
+                y + CELL * j
+            )
+            .unwrap();
         }
     }
     let mut s = String::new();
@@ -110,18 +122,23 @@ fn dither(rect: [usize; 4], motion: bool, ink: &str, shade: impl Fn(f64, f64) ->
                 r#" class="zuse-{kind}" opacity="{alpha}" style="animation-delay:{delay:.2}s""#
             )
         }
-        write!(s, r#"<path fill="{ink}"{a} d="{}"/>"#, groups[id]).unwrap();
+        write!(
+            s,
+            r#"<path shape-rendering="crispEdges" fill="{ink}"{a} d="{}"/>"#,
+            groups[id]
+        )
+        .unwrap();
     }
     s
 }
 // A solid paper layer keeps all four edges visible, even between animation frames.
 fn panel(w: usize, h: usize) -> String {
-    format!(r##"<rect width="{w}" height="{h}" fill="#dedfe0"/>"##)
+    format!(r##"<rect width="{w}" height="{h}" fill="#f7f8f9"/>"##)
 }
-fn strip(rect: [usize; 4], motion: bool, k: f64) -> String {
+fn strip<const CELL: usize>(rect: [usize; 4], motion: bool, k: f64) -> String {
     panel(rect[2], rect[3])
-        + &dither(rect, motion, "#292a2b", |x, y| {
-            (0.21 + x * 0.82 + 0.12 * (9. * x + 3. * y + k).cos()).max(0.21)
+        + &dither::<CELL>(rect, motion, "#292a2b", |x, y| {
+            (0.11 + x * 0.92 + 0.12 * (9. * x + 3. * y + k).cos()).max(0.11)
         })
 }
 fn banners(motion: bool) -> Result<()> {
@@ -129,11 +146,11 @@ fn banners(motion: bool) -> Result<()> {
         .replace('\n', "")
         .replace(
             "@FACE@",
-            &dither([0, 0, 297, 297], motion, "#090a09", |x, y| {
+            &dither::<3>([0, 0, 297, 297], motion, "#090a09", |x, y| {
                 1.17 - y * 0.8 - 0.3 * x + 0.15 * ((x + y) * 5.).sin()
             }),
         )
-        .replace("@STRIP@", &strip([0, 0, 489, 54], motion, 1.));
+        .replace("@STRIP@", &strip::<3>([0, 0, 489, 54], motion, 1.));
     save(
         "zuse",
         open(1200, 428, "Zuse · Rust performance research", motion) + &hero,
@@ -143,27 +160,30 @@ fn banners(motion: bool) -> Result<()> {
         .iter()
         .enumerate()
     {
-        let mut s = open(1040, 91, &format!("Zuse · {name}"), motion);
+        let mut s = open(1041, 93, &format!("Zuse · {name}"), motion);
         // Keep the title on solid ink. Only the pixels beyond it shimmer.
-        s += r##"<style>@media(prefers-color-scheme:dark){.paper{fill:#adb6c0}}</style><rect class="paper" width="1040" height="91" fill="#dedfe0"/><rect width="217" height="91" fill="#090909"/>"##;
-        s += &dither([216, 0, 825, 93], motion, "#090909", |x, y| {
+        s += r##"<style>@media(prefers-color-scheme:dark){.paper{fill:#cdd4dc}}</style><rect class="paper" width="1041" height="93" fill="#f7f8f9"/><rect shape-rendering="crispEdges" width="219" height="93" fill="#090909"/>"##;
+        s += &dither::<3>([216, 0, 825, 93], motion, "#090909", |x, y| {
             let phase = i as f64 * 1.57;
             let diagonal = x + 0.13 * (y - 0.5);
-            1.07 - 0.85 * diagonal + 0.15 * (diagonal * 16. + phase).sin() * (4. * x * (1. - x))
+            1.07 - 0.96 * diagonal + 0.15 * (diagonal * 16. + phase).sin() * (4. * x * (1. - x))
         });
-        s += &label(34, 54, name, 24, "#fff", 0.25);
+        s += &label(34, 55, name, 24, "#fff", 0.25);
         save(&name.to_lowercase(), s, motion)?;
     }
+    // Render the breakpoints on their own grids instead of stretching square cells.
+    let flow_panel = |width| {
+        panel(width, 333)
+            + &dither::<3>([0, 0, width, 333], motion, "#292a2b", |x, y| {
+                (0.11 + 0.89 * x + 0.14 * (6. * y + 1.).cos() + 0.09 * (15. * x - 9. * y).sin())
+                    .max(0.11)
+            })
+    };
     let flow = include_str!("../docs/art/workflow-tree.svg.in")
         .replace('\n', "")
-        .replace(
-            "@STRIP@",
-            &(panel(228, 333)
-                + &dither([0, 0, 228, 333], motion, "#292a2b", |x, y| {
-                    (0.22 + 0.78 * x + 0.14 * (6. * y + 1.).cos() + 0.09 * (15. * x - 9. * y).sin())
-                        .max(0.2)
-                })),
-        );
+        .replace("@STRIP@", &flow_panel(228))
+        .replace("@MID@", &flow_panel(192))
+        .replace("@SMALL@", &flow_panel(129));
     save(
         "workflow-tree",
         canvas(
@@ -193,7 +213,7 @@ fn curves() -> Result<()> {
     .narrow{display:none}
     .legend{transform:translateX(calc(100% - 164px))}
     .engine{transform:translateY(42px)}
-    .flap{transform:translate(50px,-12px) scale(.666667)}
+    .flap{transform:translate(50px,-12px)}
     .plain{transform:translateY(134px)}
     @media(max-width:759px){
       .wide{display:none}
@@ -201,7 +221,7 @@ fn curves() -> Result<()> {
       .legend{transform:none;text-anchor:middle}
       .engine{transform:translate(25%,22px)}
       .engine .name{transform:translateX(-34px)}
-      .flap{transform:translate(-6px,-12px) scale(.5,.666667)}
+      .flap{transform:translate(-6px,-12px)}
       .plain{transform:translate(73%,22px)}
     }
     @media(max-width:344px){.odd{display:none}}
@@ -272,9 +292,16 @@ fn curves() -> Result<()> {
         write!(s, r#"<g class="{class}">"#)?;
         s += &label(0, 0, name, 16, color, 0.).replace("<text ", "<text class=\"name\" ");
         if class == "engine" {
-            s += r#"<g class="flap"><g transform="translate(126 0) scale(-1 1)">"#;
-            s += &strip([0, 0, 126, 21], true, 2.);
-            s += "</g></g>";
+            s += r#"<g class="flap">"#;
+            for (mode, width) in [("wide", 84), ("narrow", 62)] {
+                write!(
+                    s,
+                    r#"<g class="{mode}" transform="translate({width} 0) scale(-1 1)">"#
+                )?;
+                s += &strip::<2>([0, 0, width, 14], true, 2.);
+                s += "</g>";
+            }
+            s += "</g>";
         }
         s += &label(0, 29, format!("{:.3}×", data[10][i]), 16, color, 0.)
             .replace("<text ", "<text class=\"value\" ");

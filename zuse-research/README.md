@@ -9,8 +9,8 @@ Open a module for setup instructions. See [zmap](zmap/) for the optional string 
 **Origin** distinguishes Zuse code and patches from standard tools and third-party crates. Some measurements used previously compiled binaries. Speedups apply to individual workloads and cannot be multiplied together.
 
 <picture>
-  <source media="(prefers-reduced-motion: no-preference)" srcset="../docs/art/build-motion.svg?v=rect">
-  <img src="../docs/art/build.svg?v=rect" width="100%" alt="Build">
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../docs/art/build-motion.svg?v=grid">
+  <img src="../docs/art/build.svg?v=grid" width="100%" alt="Build">
 </picture>
 
 | Module | Origin | Measured result | Baseline | When to use it |
@@ -18,8 +18,8 @@ Open a module for setup instructions. See [zmap](zmap/) for the optional string 
 | [zbuild](zbuild/) | Cargo | **1.220×** | Cargo release defaults, nom_parse | Try ThinLTO when parsing dominates CPU time and longer release builds are acceptable. |
 
 <picture>
-  <source media="(prefers-reduced-motion: no-preference)" srcset="../docs/art/algorithms-motion.svg?v=rect">
-  <img src="../docs/art/algorithms.svg?v=rect" width="100%" alt="Algorithms">
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../docs/art/algorithms-motion.svg?v=grid">
+  <img src="../docs/art/algorithms.svg?v=grid" width="100%" alt="Algorithms">
 </picture>
 
 | Module | Origin | Measured result | Baseline | When to use it |
@@ -34,8 +34,8 @@ Open a module for setup instructions. See [zmap](zmap/) for the optional string 
 | [zio](zio/) | Zuse | **1.98–2.03× vs Rust, 1.06× vs bstr** | Rust BufRead::read_until and bstr 1.14.0 on five warm files | Read lines with a known size limit when a record can span buffers or a read can block partway through. |
 
 <picture>
-  <source media="(prefers-reduced-motion: no-preference)" srcset="../docs/art/crates-motion.svg?v=rect">
-  <img src="../docs/art/crates.svg?v=rect" width="100%" alt="Crates">
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../docs/art/crates-motion.svg?v=grid">
+  <img src="../docs/art/crates.svg?v=grid" width="100%" alt="Crates">
 </picture>
 
 | Module | Origin | Measured result | Baseline | When to use it |
@@ -51,8 +51,8 @@ Open a module for setup instructions. See [zmap](zmap/) for the optional string 
 | [zstd](zstd/) | Third-party | **3.46–3.50× · full-frame decoding** | zstd 0.14.5 vs ruzstd 0.9.1 on five identical Zstandard frames, Apple Silicon | Test zstd when decoding many small Zstandard frames and native dependencies are acceptable. Keep ruzstd when pure Rust is required. |
 
 <picture>
-  <source media="(prefers-reduced-motion: no-preference)" srcset="../docs/art/systems-motion.svg?v=rect">
-  <img src="../docs/art/systems.svg?v=rect" width="100%" alt="Systems">
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../docs/art/systems-motion.svg?v=grid">
+  <img src="../docs/art/systems.svg?v=grid" width="100%" alt="Systems">
 </picture>
 
 | Module | Origin | Measured result | Baseline | When to use it |
