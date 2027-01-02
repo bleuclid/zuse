@@ -63,14 +63,6 @@ Before tuning starts, the agent sets aside an input. Once the cycles end, Zuse c
 
 ### Zuse Toolkit
 
-You can use the [Rust library](docs/USAGE.md#try-the-library) directly. Here, `page_by` skips the cheapest item and returns the indices of the next two. Equal prices keep their original order.
-
-```rust
-let prices = [20, 10, 20, 30];
-let page = zuse::sort::page_by(&prices, 1, 2, Ord::cmp);
-assert_eq!(page, [0, 2]);
-```
-
 The [full toolkit](zuse-toolkit/) includes setup instructions and trade-offs. Each result below measures one operation. **Zuse patch** means the result requires changes to an upstream crate.
 
 <picture>
