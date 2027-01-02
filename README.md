@@ -67,7 +67,7 @@ For example, a search page might spend most of its time sorting thousands of res
 
 Before tuning starts, the agent sets aside an input. Once the cycles end, Zuse compares the fastest verified build with the original on that unseen input. Your report shows the measured speedup, what the agent kept or rejected, and the costs in memory, build time and binary size.
 
-At the end of the run, you can [contribute to Zuse Research](docs/FEEDBACK.md) by sharing code changes and benchmark results from each optimization cycle. Even changes that didn’t help can teach us when to try a different approach.
+At the end of the run, you can [contribute to Zuse Research](docs/FEEDBACK.md) by sharing code changes and benchmark results from each optimization cycle. Even changes that didn’t help can teach Zuse when to try a different approach.
 
 <br>
 
