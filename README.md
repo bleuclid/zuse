@@ -51,7 +51,7 @@ We measured wall-clock execution time, including process startup, across 61 synt
 **Inside each cycle**
 
 1. **Profile the current winner.** Start with the original release build. Measure where the application spends its time and review what earlier attempts taught the agent.
-2. **Try one change.** The agent targets the largest measured bottleneck in an isolated copy. It can eliminate unnecessary work, write a custom algorithm, use Zuse Research or test a Rust crate.
+2. **Try one change.** The agent targets the largest measured bottleneck in an isolated copy. It can eliminate unnecessary work, write a custom algorithm, use Zuse Research or test Rust crates with Zuse MCP.
 3. **Race the two builds.** Zuse runs the tests, checks that outputs match and alternates the two builds on two inputs. By default, a change must reach a median speedup of at least 1.03× and win at least 75% of timing pairs on each input.
 4. **Profile again.** A winner becomes the next baseline. If the change loses, Zuse records why and keeps the previous build. The agent uses that history to choose its next experiment.
 
