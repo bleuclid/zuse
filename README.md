@@ -33,12 +33,12 @@ We measured wall-clock execution time, including process startup, across 61 synt
 
 ### How Zuse works
 
+[Zuse Engine](engine/) is the experiment harness behind your coding agent. **Your agent proposes and writes changes. Zuse tests them and tracks the fastest verified build.** By default, the agent runs up to ten cycles. What it measures in one cycle determines what it tries next.
+
 <picture>
   <source media="(prefers-reduced-motion: no-preference)" srcset="docs/art/workflow-tree-motion.svg?v=research">
   <img src="docs/art/workflow-tree.svg?v=research" width="100%" height="365" alt="Zuse Engine profiles the application, consults Zuse MCP and Zuse Research, benchmarks candidates against the fastest verified build, then profiles again.">
 </picture>
-
-[Zuse Engine](engine/) is the experiment harness behind your coding agent. **Your agent proposes and writes changes. Zuse tests them and tracks the fastest verified build.** By default, the agent runs up to ten cycles. What it measures in one cycle determines what it tries next.
 
 **Inside each cycle**
 
