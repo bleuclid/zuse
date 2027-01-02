@@ -1,4 +1,7 @@
-![Algorithms](../../docs/art/algorithms.svg)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../../docs/art/algorithms-motion.svg?v=grid">
+  <img src="../../docs/art/algorithms.svg?v=grid" width="100%" alt="Algorithms">
+</picture>
 
 # ztext · Identifier conversion, search and formatting
 
@@ -16,6 +19,4 @@ Build `zuse::find::Finder` once for repeated substring searches. Reuse `zuse::it
 
 [Search](../src/find.rs) · [Formatting](../src/itoa.rs). The two separate patches target heck 0.5.0 and nu-ansi-term 0.50.3. Keep CRLF source endings for the ANSI patch. Check Unicode case boundaries, customized styles and short or failing writers.
 
-```text
-░░▒▒▓▓██    ZTEXT
-```
+[Zuse Research](../) [Crate Map](../../docs/ROUTER.md) [Benchmark guide](../../docs/BASELINES.md)

@@ -1,4 +1,7 @@
-![Crates](../../docs/art/crates.svg)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../../docs/art/crates-motion.svg?v=grid">
+  <img src="../../docs/art/crates.svg?v=grid" width="100%" alt="Crates">
+</picture>
 
 # zstd · Zstandard compression
 
@@ -24,3 +27,5 @@ We compressed each file once at level 3 and gave both decoders the same bytes. B
 | Geometric mean | **3.50×** | **3.46×** |
 
 Each cell is the median of 24 paired ratios of ruzstd time divided by zstd time after two warmups. The second run reversed file order and which decoder went first. zstd won all 240 pairs on this machine. Inputs ranged from 6,987 to 115,479 uncompressed bytes. Large streams, reused decoder contexts, dictionaries and compression speed were outside this test.
+
+[Zuse Research](../) [Crate Map](../../docs/ROUTER.md) [Benchmark guide](../../docs/BASELINES.md)

@@ -1,4 +1,7 @@
-![Crates](../../docs/art/crates.svg)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../../docs/art/crates-motion.svg?v=grid">
+  <img src="../../docs/art/crates.svg?v=grid" width="100%" alt="Crates">
+</picture>
 
 # zunicode · Unicode normalization
 
@@ -16,6 +19,4 @@ Fast paths for composable starters, Hangul and cached combining classes target u
 
 Check stock.sha256, apply vs-stock.patch, then copy shared.bin to src/. The generator is included for review. Run the conformance suite and check all four normalization forms. Keep ICU for Qwen. The separate unicode-bidi 0.3.18 patch adds an ASCII class table.
 
-```text
-░░▒▒▓▓██    ZUNICODE
-```
+[Zuse Research](../) [Crate Map](../../docs/ROUTER.md) [Benchmark guide](../../docs/BASELINES.md)

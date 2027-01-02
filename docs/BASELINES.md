@@ -2,7 +2,9 @@
 
 ## Zuse Engine and plain prompting
 
-The [study](benchmarks/zuse-engine/) includes the paired timings behind the [README graph](../README.md), the per-task results and the calculation method. The curve follows 61 tasks with valid builds in every round. The final comparison uses 63 tasks on held-out inputs. Compare speed ratios with the same baseline and input set.
+The [README graph](../README.md#zuse-vs-plain-prompting) follows **61 applications** with valid builds in all ten rounds. The graph compares each method with the original build. The 29.8% advantage comes from a separate set of paired timings on held-out inputs for those same 61 applications.
+
+The [full study](benchmarks/zuse-engine/) also reports 63 final comparisons. Two applications had valid finalists but lacked intermediate builds. They appear only in the larger sample. All results measure program execution time, including startup. Agent time and compilation time are excluded.
 
 ## Choosing an optimization
 

@@ -1,8 +1,12 @@
-# Zuse project guide
+# Zuse documentation
+
+**Start here** [Connect Zuse MCP](../mcp/#connect-an-mcp-client) [Copy the prompt](../README.md#optimize-your-rust-project)
+
+Your agent writes changes. Zuse Engine measures them against the fastest verified build. Zuse Research provides algorithms, patches and benchmark results to try.
 
 | Goal | Start here |
 |---|---|
-| Optimize an existing Rust project | [Connect and optimize](../README.md#optimize-your-rust-project) · [Agent instructions](../OPTIMIZE.md) |
+| Run optimization cycles | [Agent instructions](../OPTIMIZE.md) · [Manual setup](ENGINE.md) |
 | Use Zuse without an agent | [Library example](USAGE.md#try-the-library) · [Cargo demo](USAGE.md#run-the-demo) |
 | Search crates or contribute results | [Connect Zuse](../mcp/#connect-an-mcp-client) · [What gets shared](FEEDBACK.md) |
 | Find a faster operation | [Crate Map](ROUTER.md) · [Workload comparisons](../zuse-research/README.md) · [Known regressions](COVERAGE.md) |

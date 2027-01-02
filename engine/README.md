@@ -1,6 +1,12 @@
-# Native Zuse Engine
+# Zuse Engine
 
-This Rust CLI scans projects, looks up local comparisons, checks reports, and runs isolated optimization trials. Build it in a full Zuse checkout with Rust 1.88 or newer. Keep the checkout in place. Checklist compatibility uses the guide, catalog and engine sources, and parser eligibility uses the actual parser sources and Cargo wiring. Neither requires executing Python.
+Zuse Engine profiles a Rust application, tests each proposed change in isolation and keeps the fastest verified build. Your coding agent writes the changes.
+
+**Optimizing a project?** [Connect Zuse MCP and paste the prompt](../README.md#optimize-your-rust-project). The commands below are for running the engine yourself.
+
+## Build the CLI
+
+Use Rust 1.88 or newer and a full checkout. Keep it available throughout the run. The engine checks the guide, catalog and sources when validating checklists and verifying the typed JSON parser.
 
 ```sh
 cargo build --manifest-path engine/Cargo.toml --locked --release --bins --examples
@@ -8,7 +14,7 @@ cargo test --manifest-path engine/Cargo.toml --locked --release
 engine/target/release/zuse-engine --help
 ```
 
-If you set `CARGO_TARGET_DIR`, use its release directory instead. The zuse crate and its default dependencies are unchanged.
+If you set `CARGO_TARGET_DIR`, use its release directory instead.
 
 <picture>
   <source media="(prefers-reduced-motion: no-preference)" srcset="../docs/art/workflow-tree-motion.svg?v=grid">
@@ -43,7 +49,7 @@ ZUSE="$PWD/engine/target/release/zuse-engine"
 
 Read the last decision in `history`. If profiling was interrupted after judging, use `profile ../new-run` in the `profile` phase. Keep the config and executable unchanged. A lock prevents concurrent judges in one directory. Never resume someone else's untrusted state.
 
-To enable hosted research, set `"hosted_mcp": true` or run `"$ZUSE" lookup hash-map --hosted`. Only public catalog IDs and crate names go to the [Zuse MCP server](../mcp/#connect-an-mcp-client) via curl. Check `source` for `hosted` or `bundled`. A failed request falls back to the local snapshot. Unmatched topics return null.
+To enable hosted research, set `"hosted_mcp": true` or run `"$ZUSE" lookup hash-map --hosted`. Only public catalog IDs and crate names go to the [Zuse MCP server](../mcp/#connect-an-mcp-client) via curl. Check `source` for `hosted` or `bundled`. The CLI falls back to the bundled snapshot if the request fails. In an [agent run](../OPTIMIZE.md#verify-zuse-mcp-first), ask before continuing offline. Unmatched topics return null.
 
 ## Optimize a trusted local project
 

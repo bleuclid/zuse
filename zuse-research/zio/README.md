@@ -1,4 +1,7 @@
-![Algorithms](../../docs/art/algorithms.svg)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../../docs/art/algorithms-motion.svg?v=grid">
+  <img src="../../docs/art/algorithms.svg?v=grid" width="100%" alt="Algorithms">
+</picture>
 
 # zio · Resumable byte lines
 
@@ -12,11 +15,7 @@ Read lines with a known size limit when a record can span buffers or a read can 
 
 The [Apple Silicon comparison](../../docs/benchmarks/router/matched-controls/) used 64 KiB buffers with all records fitting. It measured in-memory scans. The earlier comparison found a 4.5% gain over bstr.
 
-Visit byte records with a configurable payload bound while retaining unfinished lines across WouldBlock.
-
-Check the precise record and callback behavior below. The component includes exhaustive small-input tests.
-
-# Bounded byte lines
+## Bounded byte lines
 
 An experimental component for processing records in a synchronous Rust `BufRead` reader. Lines terminated within one input buffer borrow that buffer. Fragments spanning reads and the final unterminated line use reusable storage. All implementation code is safe Rust.
 
@@ -46,3 +45,5 @@ The visitor stores at most the configured number of payload bytes plus one pendi
 - `VisitError` converts to `std::io::Error` for callers that stop on any failure. Match the typed error to distinguish the failure source before conversion when retrying.
 
 Run `cargo test` for unit, consumer and documentation examples. The only runtime dependency is memchr.
+
+[Zuse Research](../) [Crate Map](../../docs/ROUTER.md) [Benchmark guide](../../docs/BASELINES.md)

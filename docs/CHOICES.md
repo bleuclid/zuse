@@ -1,6 +1,6 @@
-# Existing options and Zuse experiments
+# Choosing a baseline
 
-Start with the operation that costs time in your application. Compare your current implementation with the established option, then test the Zuse candidate against both. If you already use the established option, the first gain may already be in your application.
+Start with the operation that costs time in your application. Compare your current implementation with the established option, then test the Zuse candidate against both. If your application already uses the established option, measure any additional gain against it.
 
 ## Memory allocation
 

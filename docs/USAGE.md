@@ -135,9 +135,6 @@ Enabling a feature alone leaves existing calls unchanged. Prefer a direct upstre
 
 ## Try the tuner
 
-<details>
-<summary>Install, compare builds and check the chosen profile</summary>
-
 Use [cargo zuse select](ROUTING.md#build-time-selection) for feature-gated implementations and `cargo zuse tune` for compiler profiles. Both use the same installation.
 
 Run the install command from the repository root. It builds a local Cargo subcommand. No package has been published.
@@ -172,8 +169,6 @@ cargo --config ../zuse-run/recommended.toml build --release --locked
 
 **Limits.** Allow disk space for four separate release builds. Run only programs you trust that terminate on their own and are safe to run repeatedly. With default settings Zuse launches the program up to 54 times. The tuner supplies closed stdin, inherits the environment and working directory, and limits each direct workload process to 60 seconds by default. Set `--timeout SECONDS` for slower programs. Build steps and descendants are outside that limit. Avoid programs that start subprocesses. It checks exact nonblank stdout up to 1 MiB and successful exit codes. It does not compare stderr or files, verify numerical tolerances or check all application behavior. Avoid servers and commands with side effects. Measurements include process startup. Use representative data, quiet hardware and a second workload. The command rejects CARGO_PROFILE_RELEASE_LTO and CARGO_PROFILE_RELEASE_CODEGEN_UNITS overrides. Check other build flags before interpreting results. Build cost and executable size are reported separately from runtime. Zuse writes its results to a new directory and does not rewrite Cargo.toml.
 
-</details>
-
 ## Library
 
 With the [default path dependency](#try-the-library), you can also select ranks, search text and sort by an integer key.
@@ -191,9 +186,6 @@ assert_eq!(rows[1], (3, "a"));
 Use `cargo test --locked --release` here. To try whole-program optimization in a consumer, pass `--config /path/to/package/zuse-research/profiles/lto.toml` to Cargo before `build --release`. Measure build time, memory and runtime for your application. The profile leaves CPU targeting alone.
 
 ## Optional typed JSON parsing
-
-<details>
-<summary>Parse text-heavy records with zjson-parse</summary>
 
 Use a sibling Zuse checkout or the extracted source bundle. For a Git dependency, pin the reviewed commit in your project. Keep your existing serde_json dependency for other call sites.
 
@@ -220,12 +212,7 @@ This experimental feature bundles [a modified serde_json 1.0.157](../zuse-resear
 
 Agents should [check the backend](TYPED-JSON.md#agent-decision) and automatically benchmark compatible text-heavy typed imports. Keep serde_json for [integer arrays](TYPED-JSON.md#integer-arrays) unless the full release application shows a repeatable gain. To also use the dynamic helpers, enable `features = ["zjson-parse", "zjson"]`. Neither feature replaces the application's parser automatically.
 
-</details>
-
 ## Optional JSON lookups
-
-<details>
-<summary>Read and edit dynamic fields with zjson</summary>
 
 Enable `zjson` when your application already parses JSON into a `serde_json::Value` and reads or edits many paths that change per request. This feature works independently of the Cargo tuner.
 
@@ -258,12 +245,7 @@ cargo run --release --locked --features zjson --example zjson -- order.json path
 
 The example reads both files and edits only in memory. Each line gives operation, path count, round, repetitions, standard elapsed ns and helper elapsed ns. It includes parsing and dropping the document.
 
-</details>
-
 ## Choosing an API
-
-<details>
-<summary>Select pages, ranks and text operations</summary>
 
 - For many ranks on the same input, call `stats::nth_many_u32` once. Ranks are zero-based and may repeat. Invalid ranks panic. Bounded selection uses one usize per bucket up to 2²⁰ bins. Larger bounds use the general algorithm after validation.
 - For small records with few varying key bytes, measure `sort::copy_by_u64`. The general `sort::by_u64` keeps indices for non-Copy values. Both have linear scratch costs. Compare against standard stable sorting on your inputs.
@@ -286,12 +268,7 @@ Choose `page_by` for a small page of a large unsorted collection. It returns ori
 
 Run the library tests with `cargo test --release --locked --all-features`.
 
-</details>
-
-## Phase three research
-
-<details>
-<summary>Experimental sort, UTF-8, formatting and search APIs</summary>
+## Experimental batch operations
 
 The Cargo feature `phase3` exposes both [calibrated routes](ROUTING.md) and the four direct functions below. Existing calls stay unchanged. See [controls, recorded losses and raw timings](benchmarks/phase-three/).
 
@@ -310,5 +287,3 @@ assert!(set.is_match(b"GET /index"));
 ```
 
 Reuse output buffers and compile dictionaries outside the loop. Unsupported dictionaries return None. Keep the original search path available. Use a validator with error offsets when the caller needs diagnostics.
-
-</details>

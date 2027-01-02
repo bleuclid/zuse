@@ -1,4 +1,7 @@
-![Crates](../../docs/art/crates.svg)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../../docs/art/crates-motion.svg?v=grid">
+  <img src="../../docs/art/crates.svg?v=grid" width="100%" alt="Crates">
+</picture>
 
 # zminiz · DEFLATE buffers
 
@@ -14,6 +17,4 @@ On miniz_oxide source 7600725, 01-slim.patch bounds one-shot storage. The option
 
 Apply in numeric order. Level 1 resident memory after reset fell from 312.0 to 191.9 KiB per stream. Verify exact output, reset, level changes and wraparound. The separate inflate.patch targets short matches. These patches are independent experiments. Do not submit them upstream.
 
-```text
-░░▒▒▓▓██    ZMINIZ
-```
+[Zuse Research](../) [Crate Map](../../docs/ROUTER.md) [Benchmark guide](../../docs/BASELINES.md)

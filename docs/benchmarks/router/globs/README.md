@@ -6,6 +6,6 @@ Compile the patterns once. Compare the entire list of matching rule IDs, includi
 
 **globset** against glob 0.3.4.
 
-24.35–30.91× for 32 precompiled patterns. Only precompiled compatible patterns. Check Unicode wildcards and braces.
+24.35–30.91× for 32 precompiled patterns with matching behavior. Check Unicode wildcards and braces.
 
 [Crate Map](../../../ROUTER.md) · [Measurement scope](../../../BASELINES.md)

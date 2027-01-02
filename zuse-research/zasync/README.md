@@ -1,4 +1,7 @@
-![Systems](../../docs/art/systems.svg)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../../docs/art/systems-motion.svg?v=grid">
+  <img src="../../docs/art/systems.svg?v=grid" width="100%" alt="Systems">
+</picture>
 
 # zasync · Async responsiveness
 
@@ -14,6 +17,4 @@ The Tokio prototype hands CPU-heavy handlers to one bounded Rayon worker. A perm
 
 The diff needs Rayon and application-specific admission control. Bound incoming work and cancellation separately.
 
-```text
-░░▒▒▓▓██    ZASYNC
-```
+[Zuse Research](../) [Crate Map](../../docs/ROUTER.md) [Benchmark guide](../../docs/BASELINES.md)

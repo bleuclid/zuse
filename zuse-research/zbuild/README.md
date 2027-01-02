@@ -1,4 +1,7 @@
-![Build](../../docs/art/build.svg)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../../docs/art/build-motion.svg?v=grid">
+  <img src="../../docs/art/build.svg?v=grid" width="100%" alt="Build">
+</picture>
 
 # zbuild · Build profiles
 
@@ -26,3 +29,5 @@ The 12 build pairs used unmodified registry dependencies and empty target direct
 | lsp-types 0.97.0 | 10.4% less time, 4/4 wins | 9.6% less time, 2/2 wins |
 
 Each percentage compares mean wall time with and without the profile. Other work shared CPU time in the first series, including one OCI build that took 4.7% longer with the profile. In the second series, only the two sibling threads of one physical core were reserved. The profile trades dependency debugging information and incremental compilation for shorter clean builds. Runtime performance was outside this test.
+
+[Zuse Research](../) [Crate Map](../../docs/ROUTER.md) [Benchmark guide](../../docs/BASELINES.md)

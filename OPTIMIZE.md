@@ -154,8 +154,7 @@ Use the [Cargo guide](docs/USAGE.md) to install the optional tuner. Only run it 
 
 Follow the [routing guide](docs/ROUTING.md) for commands. Never tune in build.rs. Compare the original build, tuning alone, each source change alone and the combined version in isolated targets. Hold the allocator fixed unless testing allocation. Preserve portability, panic semantics and existing profile settings.
 
-<details>
-<summary>Checks for common workloads</summary>
+### Checks for common workloads
 
 - For pages and percentiles check ties, original indices, duplicate ranks, nearest-rank rounding, outliers and boundary pages. Include index construction.
 - Check string separators, overflow, Unicode, key ownership and retained capacity for buffer reuse. For fixed literals try Rust string methods before glob engines. Verify separator rules, decoder limits and pixel equality.
@@ -167,8 +166,6 @@ Follow the [routing guide](docs/ROUTING.md) for commands. Never tune in build.rs
 - The bundled parser uses serde_json 1.0.157 defaults and has a distinct error type. Check resolved features, float behavior, raw values, error contracts and borrowed strings first. Preserve stock parsing when a required feature or return type is incompatible. For [integer arrays](docs/TYPED-JSON.md#integer-arrays), keep stock serde_json unless the target release application shows a repeatable gain. The earlier scanner alone was near parity in the larger application. A numeric-only benchmark gave a different result.
 - Check valid, malformed, truncated, escaped and multilingual inputs against the application baseline. Compare selected fields, errors and positions. Time the actual release executable and a held-out workload, including numeric controls and binary size. Keep stock if correctness changes, a relevant workload regresses or the retention threshold below fails.
 - For many dynamic fields, compare `zjson` and its `zuse::zjson::{resolve, resolve_mut}` helpers against standard lookups and prepared paths. Hold parsing constant. If both features fit, test them separately and together. Enabling either feature leaves existing calls unchanged.
-
-</details>
 
 ## Release criteria
 

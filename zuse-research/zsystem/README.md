@@ -1,4 +1,7 @@
-![Systems](../../docs/art/systems.svg)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../../docs/art/systems-motion.svg?v=grid">
+  <img src="../../docs/art/systems.svg?v=grid" width="100%" alt="Systems">
+</picture>
 
 # zsystem · Reusable buffers and key counts
 
@@ -38,3 +41,5 @@ The retention limit applies to each buffer at the start of the next write. A sin
 ## Measurements
 
 The full allocation benchmark ran 1.317× as fast as stock Rust on Apple Silicon. A [separate formatter](../../docs/benchmarks/record-reuse/) measured 3.27–3.35× against fresh strings, temporary formatting and owned keys. Both comparisons include direct integer formatting. Neither isolates the byte buffer API.
+
+[Zuse Research](../) [Crate Map](../../docs/ROUTER.md) [Benchmark guide](../../docs/BASELINES.md)

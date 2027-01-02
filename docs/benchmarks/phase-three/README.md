@@ -1,6 +1,6 @@
-# Phase three · source studies and benchmarks
+# Byte sorting, UTF-8 validation, decimal output and search
 
-Four experimental Rust implementations combine techniques found in earlier crate screens. Each exposes one narrow operation under [the optional phase3 feature](../../USAGE.md#phase-three-research). The [routing layer](../../ROUTING.md) uses these measurements to prioritize comparisons and selects implementations after local calibration. All four have losing workloads.
+Four experimental Rust implementations combine techniques found in earlier crate screens. Each exposes one narrow operation under [the optional phase3 feature](../../USAGE.md#experimental-batch-operations). The [routing layer](../../ROUTING.md) uses these measurements to prioritize comparisons and selects implementations after local calibration. All four have losing workloads.
 
 ## What held up
 
@@ -38,4 +38,4 @@ The confirmation seeds were 6178739 for sort, 527 for UTF-8, 76201 for search an
 
 ## Full rerun
 
-A [second pass](repeat/results.csv) ran the same three seeds from the rerun script. **32 of 92** cases met both criteria on all six measurements. The 16-byte fixed ASCII case fell to 14 wins in 20 rounds once. Treat this as a repeatability check on the same data. Across both passes the 83-byte clustered sort measured 3.30–3.48×, variable ASCII 1.89–2.01×, 16-pattern trace search 1.18–1.20× and round ID formatting 1.249–1.258×. Recompute the second pass with `cargo run --quiet --locked --manifest-path ../../../tools/Cargo.toml -- suite phase-three "$PWD/repeat" | cmp - repeat/results.csv`.
+A [second pass](repeat/results.csv) ran the same three seeds with [the Rust runner](rerun.rs). **32 of 92** cases met both criteria on all six measurements. The 16-byte fixed ASCII case fell to 14 wins in 20 rounds once. Treat this as a repeatability check on the same data. Across both passes the 83-byte clustered sort measured 3.30–3.48×, variable ASCII 1.89–2.01×, 16-pattern trace search 1.18–1.20× and round ID formatting 1.249–1.258×. Recompute the second pass with `cargo run --quiet --locked --manifest-path ../../../tools/Cargo.toml -- suite phase-three "$PWD/repeat" | cmp - repeat/results.csv`.

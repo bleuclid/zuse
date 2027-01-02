@@ -1,4 +1,7 @@
-![Systems](../../docs/art/systems.svg)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../../docs/art/systems-motion.svg?v=grid">
+  <img src="../../docs/art/systems.svg?v=grid" width="100%" alt="Systems">
+</picture>
 
 # mimalloc · Response buffer allocation
 
@@ -17,3 +20,5 @@ A separate four-buffer test was nearly tied at 2.19 ms and 2.16 ms respectively.
 The simulation used repeated local reads, CRC checks and a warm file cache. In a broader comparison, mimalloc used over 25% more peak resident memory than System in 36 of 54 configurations. Test your own traffic, including bursts and buffer reuse.
 
 Zuse does not install an allocator. A global allocator affects the entire process. Get approval before changing it, and keep the choice in the application.
+
+[Zuse Research](../) [Crate Map](../../docs/ROUTER.md) [Benchmark guide](../../docs/BASELINES.md)

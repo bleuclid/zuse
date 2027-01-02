@@ -1,6 +1,6 @@
 # Repeated keys and byte lines
 
-Apple Silicon, Rust 1.100.1, Cargo release defaults, Zuse revision controls. A ratio above one favors the named target. Each range spans two runs. The machine was unpinned.
+We compared the implementations on Apple Silicon with Rust 1.100.1 and Cargo release defaults. A ratio above one favors the named target. Each range spans two runs. The machine was unpinned.
 
 ## Repeated keys
 

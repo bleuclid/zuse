@@ -2,7 +2,7 @@
 
 Check the exact output dimensions, RGBA bytes and limits. Include noisy images as well as smooth tiles. Keep the existing decoder when orientation, color handling or metadata differ.
 
-## JPEG to owned RGBA8
+## Direct RGBA output
 
 **zune-jpeg 0.5.17 with direct RGBA output** against image 0.25.10.
 

@@ -1,4 +1,7 @@
-![Algorithms](../../docs/art/algorithms.svg)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../../docs/art/algorithms-motion.svg?v=grid">
+  <img src="../../docs/art/algorithms.svg?v=grid" width="100%" alt="Algorithms">
+</picture>
 
 # zsort · Partial selection
 
@@ -26,6 +29,4 @@ A few extreme prices can crowd the remaining prices into a single bucket. On the
 
 To run a standalone check from the repository root, compile `rustc --edition 2021 -O -C overflow-checks=yes zuse-research/zsort/check_numeric.rs -o /tmp/zuse-check-numeric` and run `/tmp/zuse-check-numeric 906704`. Each seed compares 12,000 pages with stable sorting.
 
-```text
-░░▒▒▓▓██    ZSORT
-```
+[Zuse Research](../) [Crate Map](../../docs/ROUTER.md) [Benchmark guide](../../docs/BASELINES.md)

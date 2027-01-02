@@ -1,6 +1,6 @@
 # Crate Map
 
-Browse all 50 workload comparisons. Expand a group and select a workload to see its evidence. The baseline names the alternative that was timed. The “Crates to match” column gives search hints.
+Browse all 50 workload comparisons. Select a workload to see its evidence. The engine matches these comparisons locally. [Zuse MCP](../mcp/) searches the wider registry index. The baseline names the alternative that was timed. The “Crates to match” column gives search hints.
 
 **Find matches in your project** with Rust 1.88+ from the Zuse checkout.
 
@@ -10,10 +10,11 @@ cargo run --release --quiet --locked --manifest-path engine/Cargo.toml -- router
 
 The scan reads local files. Confirm each hint with a profiler. Some results use previously compiled binaries. See the [benchmark guide](BASELINES.md) for origins, hardware and limits.
 
+## Workload comparisons
+
 [How to interpret the comparisons](BASELINES.md)
 
-<details>
-<summary>Build settings, memory and I/O · 8</summary>
+### Build settings, memory and I/O
 
 | Workload | Crates to match | Try first | Origin | Baseline | Evidence | Check before switching |
 |:--|:--|:--|:--|:--|:--|:--|
@@ -26,10 +27,7 @@ The scan reads local files. Confirm each hint with a profiler. Some results use 
 | [I/O · Registry lines, 7-byte buffer](COVERAGE.md) | bstr, zuse-byte-lines | bstr | Third-party | Rust BufRead with a seven-byte buffer | 6.59 ms vs 6.83 ms with a seven-byte buffer | Verify line limits and recovery after a stall. |
 | [I/O · Fragmented messages](CHOICES.md#fragmented-network-reads) | bytes | BytesMut with 4 KiB | Third-party | Empty BytesMut in bytes 1.12.2 | 2.91–3.14× vs empty on 1–57 byte fragments | Keep existing 8 KiB buffers if memory permits. |
 
-</details>
-
-<details>
-<summary>JSON parsing and field lookups · 4</summary>
+### JSON parsing and field lookups
 
 | Workload | Crates to match | Try first | Origin | Baseline | Evidence | Check before switching |
 |:--|:--|:--|:--|:--|:--|:--|
@@ -38,10 +36,7 @@ The scan reads local files. Confirm each hint with a profiler. Some results use 
 | [JSON · Borrowed dynamic reads](../zuse-research/zjson/) | serde_json, simd-json | simd-json | Third-party | serde_json::Value and pointer | 2.68–2.69× on nine documents with borrowed data | Requires mutable input and borrowed lifetimes. Include copy costs. |
 | [JSON · Owned dynamic paths](../zuse-research/zjson/) | serde_json, simd-json | zjson | Zuse | serde_json 1.0.157 pointer and pointer_mut | 1.500–1.514× vs serde_json on nine documents | Test path reuse. Prepared paths can win. |
 
-</details>
-
-<details>
-<summary>Sorting, pagination and percentiles · 6</summary>
+### Sorting, pagination and percentiles
 
 | Workload | Crates to match | Try first | Origin | Baseline | Evidence | Check before switching |
 |:--|:--|:--|:--|:--|:--|:--|
@@ -52,10 +47,7 @@ The scan reads local files. Confirm each hint with a profiler. Some results use 
 | [Statistics · Three latency percentiles](COVERAGE.md) | zuse | Compare Rust selection and zstats | Zuse + Rust | Rust select_nth_unstable, median first | zstats reached 1.119–1.144× on two 16,384-sample traces. A separate trace was effectively tied. | Repeat on other sizes and distributions. |
 | [Statistics · 128 narrow integer ranks](../zuse-research/zstats/) | zuse | zstats counting | Zuse | Rust sort_unstable on a copy | 13.45–13.77× on Apple Silicon vs sort_unstable on a copy | Check span, requested ranks and memory. |
 
-</details>
-
-<details>
-<summary>Search, UTF-8, formatting and string keys · 11</summary>
+### Search, UTF-8, formatting and string keys
 
 | Workload | Crates to match | Try first | Origin | Baseline | Evidence | Check before switching |
 |:--|:--|:--|:--|:--|:--|:--|
@@ -71,10 +63,7 @@ The scan reads local files. Confirm each hint with a profiler. Some results use 
 | [Text · Count registry keys](COVERAGE.md) | hashbrown, str-aggregate | Rust borrowed probe | Rust | Rust HashMap::entry with owned keys | 428 µs vs 842 µs for the registry field | Measure unique keys and use the same hasher. |
 | [Text · Identifier case](../zuse-research/ztext/) | heck | ztext | Zuse patch | heck 0.5.0 | 3.227× vs heck on Python identifiers | Check Unicode and acronym splits. |
 
-</details>
-
-<details>
-<summary>Grammars and path matching · 5</summary>
+### Grammars and path matching
 
 | Workload | Crates to match | Try first | Origin | Baseline | Evidence | Check before switching |
 |:--|:--|:--|:--|:--|:--|:--|
@@ -84,10 +73,7 @@ The scan reads local files. Confirm each hint with a profiler. Some results use 
 | [Paths · Single fixed substring](benchmarks/router/literals/) | glob, globset, fast-glob | Rust contains | Rust | globset 0.4.22 | 9.48–11.66× for the literal src/ anywhere in a path | Only when both stars can cross separators. No general glob syntax. |
 | [Paths · Match existing paths](../zuse-research/zglob/) | glob | zglob | Zuse patch | glob 0.3.4 | 4.55–4.60× vs glob on mixed patterns | Excludes directory traversal. Test terminal stars. |
 
-</details>
-
-<details>
-<summary>Inference, web handlers, Unicode and allocation · 6</summary>
+### Inference, web handlers, Unicode and allocation
 
 | Workload | Crates to match | Try first | Origin | Baseline | Evidence | Check before switching |
 |:--|:--|:--|:--|:--|:--|:--|
@@ -98,10 +84,7 @@ The scan reads local files. Confirm each hint with a profiler. Some results use 
 | [Text · Warm WordPiece IDs](../zuse-research/ztoken/) | tokenizers | ztoken with upstream WordPiece work | Zuse + upstream | Hugging Face tokenizers 1.0.0 | Full stack · 3.396–3.402× BERT, 2.773–2.776× MiniLM vs tokenizers 1.0.0 | Keep legacy punctuation off for 1.0.0 behavior. Check model and language. Keep upstream for offsets. |
 | [Memory · 24 queued responses](CHOICES.md#memory-allocation) | mimalloc | mimalloc | Third-party | Rust System | 8.03 ms vs System 30.02 ms on a warm Linux test | Check peak RSS and get approval for global allocator changes. |
 
-</details>
-
-<details>
-<summary>Base64, JPEG and compression · 5</summary>
+### Base64, JPEG and compression
 
 | Workload | Crates to match | Try first | Origin | Baseline | Evidence | Check before switching |
 |:--|:--|:--|:--|:--|:--|:--|
@@ -111,10 +94,7 @@ The scan reads local files. Confirm each hint with a profiler. Some results use 
 | [Compression · Warm raw LZ4 blocks](benchmarks/router/lz4-paired/) | lz4, lz4_flex | lz4 1.28.1 if native code is allowed | Third-party | lz4_flex 0.11.7 | 1.13–1.30× for 128-byte and 4 KiB raw blocks with reusable output | The Zuse zlz4 feature re-exports lz4_flex only. Test invalid input and size limits. |
 | [Compression · Zstandard frames](../zuse-research/zstd/) | zstd, ruzstd | zstd | Third-party | ruzstd 0.9.1 | 3.46–3.50× vs ruzstd 0.9.1 on five small frames on Apple Silicon | Check native dependency constraints, dictionaries and complete frame output. |
 
-</details>
-
-<details>
-<summary>Adaptive batches and dashboard queries · 5</summary>
+### Adaptive batches and dashboard queries
 
 | Workload | Crates to match | Try first | Origin | Baseline | Evidence | Check before switching |
 |:--|:--|:--|:--|:--|:--|:--|
@@ -123,8 +103,6 @@ The scan reads local files. Confirm each hint with a profiler. Some results use 
 | [Text · Decimal lines with LF](benchmarks/phase-three/decimal/) | itoap, itoa, lexical-write-integer | Compare append_u32_lines with itoap | Zuse | itoap 1.0.1 | 1.249–1.258× on small round IDs vs itoap | Full-width values lost. Require unsigned decimal with LF. |
 | [Text · Reusable boolean dictionary](benchmarks/phase-three/search/) | aho-corasick, daachorse, memchr | Compare AdaptiveSet on repeated queries | Zuse | daachorse 5.1.0 | 1.18–1.20× vs daachorse on 16-pattern traces | Prebuilt sets only. Keep packed search for small sets. |
 | [Statistics · Percentiles and top rows together](benchmarks/phase-two/#dashboard) | zuse | Compare percentiles_with_top with tuned selection | Zuse | Rust HashMap::get_mut and select_nth_unstable | 1.121–1.137× for 24,576 rows and 64 recurring keys. Wide values lost at 0.981–0.982×. | The full dashboard includes parsing and aggregation. Keep tuned Rust for wide values. |
-
-</details>
 
 ## Search locally
 
@@ -136,19 +114,13 @@ cargo run --release --quiet --locked --manifest-path engine/Cargo.toml -- router
 cargo run --release --quiet --locked --manifest-path engine/Cargo.toml -- router --html > crate-map.html
 ```
 
-<details>
-<summary>Scanner limits and advanced filters</summary>
+### Scanner limits and advanced filters
 
 The scan skips symlinks, hidden paths, target, vendor and node_modules. A lockfile includes optional and transitive packages. Literal matches can include comments and miss aliases or generated code. A dash in the table means there is no dependency name filter.
 
 Use `--lock PATH` for a single lockfile or `--area algorithms --query pagination` to narrow the catalog. Four operations have 92 measured profiles. Use `--profiles` to list them and `--route decimal/full --json` to check one. Only 32 passed all six original trials. Test the controls first for the others.
 
-</details>
-
 ## How agents extend the map
-
-<details>
-<summary>Measurement rules, research history and future comparisons</summary>
 
 When changing a comparison, update this table and the matching entry in [recipes.rs](../engine/src/recipes.rs). Regenerate the engine catalog with `cargo run --release --quiet --locked --manifest-path engine/Cargo.toml -- router --catalog > engine/optimizations.json.next && mv engine/optimizations.json.next engine/optimizations.json` and run `cargo run --locked --manifest-path tools/Cargo.toml -- audit` from the checkout.
 
@@ -159,9 +131,9 @@ When changing a comparison, update this table and the matching entry in [recipes
 
 ### Finding contenders
 
-The research team searches names, descriptions, categories and keywords from the [crates.io data export](https://crates.io/data-access). Its first full snapshot covered 418,128 crates. Search relevance, adoption and optimization terms help choose candidates for testing. The map includes only measured comparisons. The local router uses this table and needs no registry database.
+Search [Zuse MCP](../mcp/#available-tools) by operation, crate name and symbol. Check candidate versions against the current registry. The local router uses the measured comparisons in this table and needs no registry database.
 
-Search crates.io by operation and API, then inspect the crate documentation and source. For example, this round used `cargo search --limit 8` with each of `glob matching`, `utf8 validation`, `substring search` and `top k smallest`. Results can change. Search position and authors’ performance claims are leads only. Check whether each candidate can match the required outputs before adding it to a benchmark.
+Search crates.io by operation and API, then inspect the crate documentation and source. For example, try `cargo search --limit 8` with each of `glob matching`, `utf8 validation`, `substring search` and `top k smallest`. Results can change. Search position and authors’ performance claims are leads only. Check whether each candidate can match the required outputs before adding it to a benchmark.
 
 ### Next comparisons
 
@@ -175,5 +147,3 @@ These are research candidates. No performance ranking is implied.
 - [simdutf](https://docs.rs/simdutf/) on malformed and mixed-language text, with comparable error reporting.
 - [tpt-simd-sort](https://docs.rs/tpt-simd-sort/) if stable original indices can be returned with all preparation costs included.
 - [icu_normalizer](https://docs.rs/icu_normalizer/latest/icu_normalizer/) for matching Unicode versions and output ownership.
-
-</details>

@@ -2,13 +2,13 @@
 
 Reuse output storage on both sides. Include allocation in a separate trial if the caller needs a fresh buffer.
 
-## Padded Base64
+## Encoding
 
 **base64-simd** against base64 0.23.1.
 
 2.92–2.99× vs base64 0.23.1 on 1, 4 and 64 KiB inputs. Standard alphabet and reused output slices. Check actual sizes.
 
-## Padded Base64
+## Decoding
 
 **base64-simd** against base64 0.23.1.
 

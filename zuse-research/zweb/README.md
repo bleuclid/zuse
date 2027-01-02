@@ -1,4 +1,7 @@
-![Systems](../../docs/art/systems.svg)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../../docs/art/systems-motion.svg?v=grid">
+  <img src="../../docs/art/systems.svg?v=grid" width="100%" alt="Systems">
+</picture>
 
 # zweb · HTTP handlers
 
@@ -10,7 +13,7 @@
 
 Use partial selection when an HTTP handler sorts every match to return one page, the top few results or a few percentiles.
 
-The latest run used saved binaries to measure HTTP throughput on the same workload. The experiment held compiler settings and the allocator constant. It used Rust’s standard library directly in the handlers, with no new crate dependency.
+This comparison used saved binaries to measure HTTP throughput on the same workload. The experiment held compiler settings and the allocator constant. It used Rust’s standard library directly in the handlers, with no new crate dependency.
 
 | Change against the same full-sort server | Throughput |
 | --- | ---: |
@@ -25,6 +28,4 @@ The diff illustrates the experiment against the Zuse benchmark app.
 
 The saved server binaries reached 1.462× for page selection and 1.525× for the three changes together. All 100,000 measured requests matched the reference digest. The [page API](../zsort/) implements the same approach.
 
-```text
-░░▒▒▓▓██    ZWEB
-```
+[Zuse Research](../) [Crate Map](../../docs/ROUTER.md) [Benchmark guide](../../docs/BASELINES.md)

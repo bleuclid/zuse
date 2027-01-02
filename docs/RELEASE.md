@@ -1,4 +1,4 @@
-# Zuse 0.1.0-alpha.3 · Source preview
+# Zuse 0.1.0-alpha.3
 
 Use the complete Git checkout. The root package depends on local crates and has registry publication disabled. The [MIT License](../LICENSE) covers Zuse’s original code and documentation. Review the [separate terms and upstream notices](../NOTICE.md) before redistribution.
 
@@ -20,4 +20,4 @@ The scanner supports operation filters and compact summaries. The build-time sel
 
 - Check latency and throughput together when changing HTTP handlers.
 - Test tokenizer punctuation and offsets against your current model. Keep stock serde_json on integer-heavy input unless measurements justify changing it.
-- A full application benchmark requires private fixtures. The repository includes saved results and validation scripts. The performance review identifies measurements made with previously compiled binaries.
+- The [engine study](benchmarks/zuse-engine/) includes timings and calculation tools. Rebuilding every application requires fixtures outside this repository. See [what the measurements cover](BASELINES.md).

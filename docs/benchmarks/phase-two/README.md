@@ -1,4 +1,4 @@
-# Phase two measurements
+# Dashboard queries, path matching and JPEG decoding
 
 Run one query when a dashboard needs both percentiles and top rows from the same u32 batch. The packaged path is experimental. These numbers are for Apple Silicon, rustc 1.100.1, release settings and a local development build. They are throughput ratios for specific operations. Do not extrapolate to whole applications.
 

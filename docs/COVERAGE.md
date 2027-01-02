@@ -1,8 +1,8 @@
 # Where engine recommendations can regress
 
-[Source index](INDEX.md) · [Original baselines](BASELINES.md)
+[Documentation](INDEX.md) · [Original baselines](BASELINES.md)
 
-We audited an earlier Zuse Research snapshot. We filled gaps in the published measurements and checked several faster alternatives. Results below apply to individual workloads on a shared Linux x86-64 machine. They do not certify safety, portability or a gain across an application.
+These comparisons come from an earlier Zuse Research run on a shared Linux x86-64 machine. Use the losing cases to choose a second input for your own tests. Verify correctness and speed on the deployment hardware.
 
 ## Where the choice changes
 

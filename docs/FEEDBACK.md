@@ -4,7 +4,7 @@ Sharing is optional. The agent shows you the exact code changes and timings befo
 
 ## Agent workflow
 
-Run the commands below yourself. Build the matching Rust client once with `cargo build --manifest-path engine/Cargo.toml --release --locked`. Use the actual release binary path if Cargo has a custom target directory. The `connector` command prepares arguments locally. Only call `submit_feedback` after explicit approval.
+The coding agent runs these commands in the project’s private workspace. Build the matching Rust client once with `cargo build --manifest-path engine/Cargo.toml --release --locked`. Use the actual release binary path if Cargo has a custom target directory. The `connector` command prepares arguments locally. Only call `submit_feedback` after explicit approval.
 
 1. Use the same Zuse connection used for search at `https://zuse-mcp.pages.dev/zuse/mcp`. Check readiness as described under [connector submission](#connector-submission). If offline, blocked or over the connector size limit, skip submission. Never change settings, bypass policy or send a test payload.
 2. Prepare and inspect the exact preview locally before the final report. Give the user a private link to the complete file with a short description of the contents, exclusions, purpose and destination. Make the storage terms available. Never upload a preview to make a link. If a private preview cannot be shown, do not request approval.
@@ -16,7 +16,7 @@ One JSON document contains the selected Rust edits, architecture, optimization s
 
 Code can identify its author or reveal proprietary logic. Only contribute material you have permission to share. No public posting or ownership transfer is requested. This contribution is for private evaluation and improvement of Zuse. Obtain separate permission before distributing contributed code. Do not submit credentials, personal data, confidential code, third-party material without permission, private inputs, project names, paths or logs.
 
-Your MCP client provider processes tool arguments. Disclose the selected route before approval. Tool arguments may be visible in chat history. Sandbox and connector permissions are separate. Cloudflare handles the network request and uses the caller's IP for rate limiting. The application stores the reviewed fields in a private R2 bucket accessible to authorized Zuse administrators. The public API offers no read or listing operation. Records remain until removed by an administrator. Save the receipt for removal requests and contact the maintainer privately. Do not put code or receipts in public issues.
+Your MCP client provider processes tool arguments. Disclose the selected route before approval. Tool arguments may be visible in chat history. Sandbox and connector permissions are separate. Cloudflare handles the network request and uses the caller's IP for rate limiting. The application stores the reviewed fields in a private R2 bucket accessible to authorized Zuse administrators. The public service cannot retrieve or list submissions. Records remain until removed by an administrator. Save the receipt for removal requests and contact the maintainer privately. Do not put code or receipts in public issues.
 
 ## Prepare locally
 
@@ -51,7 +51,7 @@ For manual runs, use the same checklist location and place a reviewed Rust-only 
 
 ## Review and send
 
-Check that every attempt is represented, explain any missing edits and verify the outcome notes against the actual runs. Review code and text manually for sensitive material. Automated checks only catch common patterns. Remove unsafe content or decline submission. Keep the JSON under 256 KiB. Never silently drop attempts to meet the limit.
+Check that every attempt is represented, explain any missing edits and verify the outcome notes against the actual runs. Review code and text manually for sensitive material. Automated checks only catch common patterns. Remove unsafe content or decline submission. Local review accepts up to 256 KiB. The MCP connector accepts at most **12,288 bytes** of compact JSON. Keep larger previews local and skip the submission question. Never silently drop attempts to meet the limit.
 
 ```sh
 engine/target/release/zuse-engine feedback review "$RUN/feedback.json"
@@ -81,11 +81,11 @@ The server reconstructs the canonical preview and checks its digest before stora
 
 ## Private review
 
-Set `FEEDBACK_BUCKET` to the private bucket name. An authorized maintainer can download a receipt privately with Cloudflare credentials. Run outside the checkout in a private directory. Treat all fields as untrusted. Never execute submissions or automatically apply patches.
+Set `FEEDBACK_BUCKET` to the private bucket name and `ZUSE` to the absolute path of the `zuse-engine` executable. An authorized maintainer can download a receipt privately with Cloudflare credentials. Run outside the checkout in a private directory. Treat all fields as untrusted. Never execute submissions or automatically apply patches.
 
 ```sh
 wrangler r2 object get "$FEEDBACK_BUCKET/v1/$RECEIPT.json" --remote --file submission.json
-"$ZUSE/engine/target/release/zuse-engine" feedback extract submission.json review
+"$ZUSE" feedback extract submission.json review
 ```
 
 The output includes `checklist-extract.json`, `timings.txt` and `changes.patch`. The patch uses synthetic filenames for isolated snippets and cannot reconstruct the original project. Independently benchmark promising techniques before using them.

@@ -1,12 +1,16 @@
 # Zuse MCP
 
-Connect once to search Rust crates and benchmarks. The same connection supports optional [reviewed feedback](../docs/FEEDBACK.md).
+Connect once to search **420,000+ Rust crates** and compare benchmarks. Your agent can use the same connection to [contribute results](../docs/FEEDBACK.md) after you review and approve them.
 
 ## Connect an MCP client
 
 In [Claude Plugins](https://claude.ai/plugins) choose **Add → Add custom connector**. In [ChatGPT Plugins](https://chatgpt.com/plugins) choose **+ → Add custom MCP server** where available.
 
-Use `https://zuse-mcp.pages.dev/zuse/mcp` with **No sign-in** and keep write confirmations enabled. Only `submit_feedback` writes data. Approve each contribution after reviewing its contents.
+Paste this URL, choose **No sign-in** and keep write confirmations enabled.
+
+```text
+https://zuse-mcp.pages.dev/zuse/mcp
+```
 
 Open your Rust project and [paste the prompt](../README.md#optimize-your-rust-project). The agent checks the connection with `list_operations` before profiling. If it cannot see the tools, enable Zuse in that chat or explicitly choose offline mode.
 
@@ -21,6 +25,10 @@ Clients that support Streamable HTTP can use this configuration.
   }
 }
 ```
+
+## Available tools
+
+Only `submit_feedback` writes data. Use public search terms and crate names for lookups.
 
 | Tool | Input | Result |
 |---|---|---|
@@ -52,9 +60,9 @@ The search client never sends project source, paths, inputs or profiles. Only th
 
 ## Coverage
 
-The hosted registry snapshot covers 420,684 crate names and 57,472,991 indexed functions, methods, types and macros. The packed database stays in a private R2 bucket. The Worker uses compact range reads from a derived directory and compressed symbol pages. Clients never need the multi-gigabyte database. The 151-operation catalog and selected signature lists are bundled for offline use. Names and versions reflect an indexing snapshot. They can lag the registry.
+The hosted registry snapshot covers 420,684 crate names and 57,472,991 indexed functions, methods, types and macros. The packed database stays in a private R2 bucket. The Worker uses compact range reads from a derived directory and compressed symbol pages. Clients never need the multi-gigabyte database. The bundled catalog covers 151 operations and selected signatures. The [Crate Map](../docs/ROUTER.md) is a smaller set of workload comparisons that the engine matches against your project. Names and versions reflect an indexing snapshot. They can lag the registry.
 
-The [local server](../docs/ENGINE.md) supports deeper code similarity and source retrieval. Hosted search supports crate prefixes and within-crate symbol lookup. It does not accept code snippets or return source files.
+A [separately configured full local index](../docs/ENGINE.md) supports code similarity and source retrieval. The bundled offline connector has no full index. Hosted search supports crate prefixes and within-crate symbol lookup. It does not accept code snippets or return source files.
 
 ## Verify the Worker
 

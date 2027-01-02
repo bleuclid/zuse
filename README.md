@@ -53,7 +53,7 @@ We measured wall-clock execution time, including process startup, across 61 synt
 
 For example, a search page might spend most of its time sorting thousands of results to display just 20. The agent could try `zsort` to select only that page. If it wins and JSON serialization now takes the most time, the next cycle targets serialization.
 
-**How the agent searches 400,000+ Rust crates**
+**How the agent searches 420,000+ Rust crates**
 
 [Zuse MCP](mcp/) gives the agent access to a snapshot of **420,684 crate names** and **57.5 million functions, methods, types and macros**. The agent can look up crate names and relevant functions without downloading the full index. Searches use public terms, crate names and symbols.
 

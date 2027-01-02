@@ -1,4 +1,7 @@
-![Crates](../../docs/art/crates.svg)
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="../../docs/art/crates-motion.svg?v=grid">
+  <img src="../../docs/art/crates.svg?v=grid" width="100%" alt="Crates">
+</picture>
 
 # ztoken · BERT WordPiece
 
@@ -31,9 +34,6 @@ Compare IDs, row lengths, masks, padding, truncation, special tokens and any req
 
 ## Comparison with tokenizers 1.0.0
 
-<details>
-<summary>Model results and multilingual tests</summary>
-
 | Model and paired samples | Files | Forward | Reverse | IDs checked |
 |:--|--:|--:|--:|--:|
 | BERT-base-uncased | 36 | 3.396× | 3.402× | 3,891,500 |
@@ -44,8 +44,6 @@ Compare IDs, row lengths, masks, padding, truncation, special tokens and any req
 Every timed file matched [Hugging Face tokenizers 1.0.0](https://docs.rs/crate/tokenizers/1.0.0) on every ID and row length. These are **warm, single-threaded throughput ratios** with automatic special tokens off. They exclude model loading, inference and byte offsets. MiniLM pads or truncates each row to 128 tokens.
 
 Benchmark each model on the languages you serve. On 3,923 Traditional Chinese lines, BERT-base-uncased reached 2.62–2.63× and cased multilingual BERT reached 1.72×.
-
-</details>
 
 ## Choose punctuation rules
 
@@ -59,9 +57,6 @@ The 36 timed files did not expose the difference between punctuation modes. The 
 
 ## Test the patches
 
-<details>
-<summary>Patch order, files and verification steps</summary>
-
 Use a disposable checkout of [the pinned upstream commit](https://github.com/huggingface/tokenizers/commit/7ad599ee6582dd9b27e6982aa3fde94245bbcd75). These patches are outside Zuse’s default dependency graph.
 
 1. From the upstream `tokenizers/` directory, check and apply [01-guarded.patch](01-guarded.patch) using the [patch guide](../../docs/VERIFY.md#dependency-patches). Verify [base.sha256](base.sha256) after this step.
@@ -71,4 +66,4 @@ Use a disposable checkout of [the pinned upstream commit](https://github.com/hug
 
 Keep the standalone 0.23.2 patch separate from this three-patch experiment.
 
-</details>
+[Zuse Research](../) [Crate Map](../../docs/ROUTER.md) [Benchmark guide](../../docs/BASELINES.md)
