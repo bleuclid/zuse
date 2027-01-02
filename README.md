@@ -123,7 +123,7 @@ We developed and benchmarked the implementations below. For example, our `zsort`
 | [zweb](zuse-research/zweb/) | Zuse integration | **1.525× combined, 1.462× page only** | Rust sort_unstable_by and sort_unstable in HTTP handlers | Use partial selection when an HTTP handler sorts every match to return one page, the top few results or a few percentiles. |
 | [zasync](zuse-research/zasync/) | Zuse integration | **14.07 → 1.26 ms p99** | Inline CPU work on one Tokio event loop, eight streams | Use a bounded worker when CPU work stalls a Tokio event loop. Throughput fell 1.63% in this test. |
 
-[Documentation](docs/INDEX.md) [Crate Map](docs/ROUTER.md) [Contributing](CONTRIBUTING.md) [MIT License](LICENSE) [Third-party terms](NOTICE.md#separate-terms)
+[Documentation](docs/INDEX.md) [Contributing](CONTRIBUTING.md) [MIT License](LICENSE) [Third-party terms](NOTICE.md#separate-terms)
 
 ```text
     ██████  ██  ██  ██████  ██████        ░░▒▒▓███    "Automation must bite its own tail, that is,
