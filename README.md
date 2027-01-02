@@ -76,8 +76,8 @@ Before tuning starts, the agent sets aside an input. Once the cycles end, Zuse c
 The [full research library](zuse-research/) includes setup instructions and trade-offs. Each result below measures one operation. **Zuse patch** means the result requires changes to an upstream crate.
 
 <picture>
-  <source media="(prefers-reduced-motion: no-preference)" srcset="docs/art/algorithms-motion.svg?v=transparent">
-  <img src="docs/art/algorithms.svg?v=transparent" width="100%" alt="Algorithms">
+  <source media="(prefers-reduced-motion: no-preference)" srcset="docs/art/algorithms-motion.svg?v=ink">
+  <img src="docs/art/algorithms.svg?v=ink" width="100%" alt="Algorithms">
 </picture>
 
 | Module | Origin | Measured result | Baseline | When to use it |
@@ -92,8 +92,8 @@ The [full research library](zuse-research/) includes setup instructions and trad
 | [zio](zuse-research/zio/) | Zuse | **1.98–2.03× vs Rust, 1.06× vs bstr** | Rust BufRead::read_until and bstr 1.14.0 on five warm files | Read lines with a known size limit when a record can span buffers or a read can block partway through. |
 
 <picture>
-  <source media="(prefers-reduced-motion: no-preference)" srcset="docs/art/crates-motion.svg?v=transparent">
-  <img src="docs/art/crates.svg?v=transparent" width="100%" alt="Crates">
+  <source media="(prefers-reduced-motion: no-preference)" srcset="docs/art/crates-motion.svg?v=ink">
+  <img src="docs/art/crates.svg?v=ink" width="100%" alt="Crates">
 </picture>
 
 | Module | Origin | Measured result | Baseline | When to use it |
@@ -107,8 +107,8 @@ The [full research library](zuse-research/) includes setup instructions and trad
 | [zembed](zuse-research/zembed/) | Zuse patch | **1.371× short prose, 1.483× paragraphs** | Hugging Face TEI 1.10.1, MiniLM CPU inference | Pack short CPU embedding requests when they vary in length and padding wastes computation. |
 
 <picture>
-  <source media="(prefers-reduced-motion: no-preference)" srcset="docs/art/systems-motion.svg?v=transparent">
-  <img src="docs/art/systems.svg?v=transparent" width="100%" alt="Systems">
+  <source media="(prefers-reduced-motion: no-preference)" srcset="docs/art/systems-motion.svg?v=ink">
+  <img src="docs/art/systems.svg?v=ink" width="100%" alt="Systems">
 </picture>
 
 | Module | Origin | Measured result | Baseline | When to use it |

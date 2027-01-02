@@ -138,8 +138,15 @@ fn banners(motion: bool) -> Result<()> {
         .enumerate()
     {
         let mut s = open(1040, 91, &format!("Zuse · {name}"), motion);
-        s += &label(34, 54, name, 24, INK, 0.25);
-        s += &strip([528, 19, 490, 54], motion, (i + 1) as f64);
+        // Keep the title on solid ink. Only the pixels beyond it shimmer.
+        s += r##"<style>@media(prefers-color-scheme:dark){.paper{fill:#adb6c0}}</style><rect class="paper" width="1040" height="91" fill="none"/><rect width="217" height="91" fill="#090909"/>"##;
+        s += &dither([216, 0, 825, 93], motion, "#090909", |x, y| {
+            let phase = i as f64 * 1.57;
+            let diagonal = x + 0.13 * (y - 0.5);
+            1.08 - 1.16 * diagonal
+                + 0.16 * (diagonal * 16. + phase).sin() * (4. * x * (1. - x))
+        });
+        s += &label(34, 54, name, 24, "#fff", 0.25);
         save(&name.to_lowercase(), s, motion)?;
     }
     let flow = include_str!("../docs/art/workflow-tree.svg.in")
