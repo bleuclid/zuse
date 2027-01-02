@@ -133,7 +133,7 @@ pub fn parser_action() -> &'static str {
 }
 pub(crate) fn parser_action_at(root: &Path) -> &'static str {
     if parser_digest(root).ok().as_deref()
-        == Some("66176121ddf3cc55c671d6947f49edcf2fa576f722f2c4c550450ec3ac0eb37e")
+        == Some("029ebc4e52491b152319cfd692d59d276e417cac026ac4624dcce1709edf8e72")
     {
         "benchmark_if_compatible"
     } else {
